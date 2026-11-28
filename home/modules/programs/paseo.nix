@@ -29,7 +29,12 @@ let
     # The Nix build is unpackaged Electron; a worktree cwd would select a
     # separate development profile and bypass the running desktop's lock.
     cd ${lib.escapeShellArg config.home.homeDirectory}
-    exec ${lib.getExe cfg.desktop.package} "$@"
+    # Isolate the desktop process tree from launcher services (e.g. noctalia.service)
+    # so restarting a user service during Home Manager switch does not close Paseo.
+    exec ${pkgs.systemd}/bin/systemd-run --user --quiet --scope --collect \
+      --unit="app-paseo-desktop-$$" \
+      --description="Paseo Desktop" \
+      -- ${lib.getExe cfg.desktop.package} "$@"
   '';
   pluginDirectory = "paseo/plugins";
   pluginEntries = builtins.toJSON (
