@@ -28,6 +28,10 @@ in
         extraArgs = [ "--session" ];
       };
       services.displayManager.defaultSession = "niri-uwsm";
+      # Noctalia drives fprintd itself over D-Bus while locked; using a
+      # dedicated PAM service without pam_fprintd avoids blocking password
+      # unlock behind a second fingerprint prompt.
+      security.pam.services.noctalia.fprintAuth = false;
     }
     {
       environment.systemPackages = with pkgs; [

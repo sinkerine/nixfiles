@@ -9,6 +9,14 @@
 let
   noctaliaUnwrapped = pkgs.noctalia.overrideAttrs (old: {
     patches = (old.patches or [ ]) ++ [ ./screenshot-open.patch ];
+    # Use a dedicated PAM service without pam_fprintd so password unlock does
+    # not block behind PAM's fingerprint prompt while Noctalia drives fprintd.
+    # Switch to `-Dpam_service=noctalia` once nixpkgs Noctalia carries that option.
+    postPatch = (old.postPatch or "") + ''
+      substituteInPlace src/shell/lockscreen/lock_screen.cpp \
+        --replace-fail 'const std::string pamService = "login";' \
+                       'const std::string pamService = "noctalia";'
+    '';
   });
   # Noctalia's IPC client defaults to wayland-0 when WAYLAND_DISPLAY is unset,
   # while Niri typically serves wayland-1. Auto-discover the single active
