@@ -555,8 +555,9 @@ in
       source = ./pi-coding-agent-extensions/e2e-feature-routing.ts;
       force = true;
     };
-    home.file.".pi/agent/skills/pi-artifacts/SKILL.md" = {
-      source = ./pi-coding-agent-skills/pi-artifacts/SKILL.md;
+    home.file.".pi/agent/skills/pi-artifacts" = {
+      source = ./pi-coding-agent-skills/pi-artifacts;
+      recursive = true;
       force = true;
     };
     home.file.".pi/agent/skills/merge-and-archive/SKILL.md" = {
