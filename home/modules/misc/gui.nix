@@ -206,7 +206,6 @@ in
           webos-dev-manager
           wechat
           discord
-          prusa-slicer
           repomix
         ];
 
