@@ -490,6 +490,9 @@ in
       };
     };
 
+    home.file."${config.programs.pi-coding-agent.configDir}/APPEND_SYSTEM.md".source =
+      ./pi-coding-agent-prompts/omp.md;
+
     home.file."${config.programs.pi-coding-agent.configDir}/model-prompts.json".text = builtins.toJSON {
       rules = [
         {
