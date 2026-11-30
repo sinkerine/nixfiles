@@ -2,13 +2,13 @@
 
 stdenvNoCC.mkDerivation {
   pname = "pi-btw";
-  version = "0.1.0-unstable-2026-11-26";
+  version = "0.1.0-unstable-2026-11-30";
 
   src = fetchFromGitHub {
     owner = "sinkerine";
     repo = "pi-btw";
-    rev = "e9cd61fddb3a1aa3fdd3b872571956cc917a28d4";
-    hash = "sha256-2dAHcWtcjPan6s+NdAMINAxS5UOgKe3a2zFTqCVAK/4=";
+    rev = "62f07413e7bdcb0b47a6821bb83b7439803c07d8";
+    hash = "sha256-sy7alCqbhDzmoY7RcqmJxxUp52ry/yCwVHPA21uUMdk=";
   };
 
   dontConfigure = true;
