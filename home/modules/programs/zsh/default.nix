@@ -19,11 +19,6 @@ in {
       defaultText = literalExpression "pkgs.zsh";
       description = "The zsh package to use.";
     };
-    isXorg = mkOption {
-      type = types.bool;
-      default = false;
-      description = "Is XOrg";
-    };
   };
 
   config = mkIf cfg.enable ({
@@ -63,9 +58,6 @@ in {
           export PATH="$PATH:$HOME/local/bin:/usr/local/bin:/usr/bin";
           export EDITOR="${editorValue}";
           export TERM="foot";
-          export TLDR_COLOR_BLANK="blue";
-          export TLDR_COLOR_DESCRIPTION="green";
-          export TLDR_COLOR_PARAMETER="blue";
           export ZSH_AUTOSUGGEST_USE_ASYNC=true;
           export ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=#a8a8a8,underline";
           export GPG_TTY="$(tty)"
@@ -123,10 +115,7 @@ in {
         ew = "$EDITOR";
         # Misc
         op = (if isLinux then "xdg-open" else "open");
-        pst = (if isLinux then
-          (if cfg.isXorg then "xclip -o" else "wl-paste")
-        else
-          "pbpaste");
+        pst = (if isLinux then "wl-paste" else "pbpaste");
         dockerrl = "DOCKER_HOST=unix://$XDG_RUNTIME_DIR/docker.sock docker";
       } // optionalAttrs isLinux {
         sc = "sudo systemctl";

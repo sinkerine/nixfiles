@@ -1,7 +1,6 @@
 {
   imports = [
     ./syncthing.nix
-    ./polybar.nix
     ./gammastep.nix
     ./waybar
     ./copyq.nix
@@ -13,9 +12,7 @@
     ./network-manager-applet.nix
     ./easyeffects.nix
     ./flameshot.nix
-    ./redshift
     ./openrgb.nix
-    ./dunst
     ./cliphist.nix
     ./cua-driver.nix
     ./gpg.nix

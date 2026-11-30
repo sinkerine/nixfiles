@@ -6,7 +6,6 @@
     ./keychain.nix
     ./navi.nix
     ./set-theme
-    ./i3
     ./nixGL.nix
     ./hm-switch.nix
     ./fontconfig

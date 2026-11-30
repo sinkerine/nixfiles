@@ -13,9 +13,6 @@ else
   export EDITOR="vim"
 fi
 
-export TLDR_COLOR_BLANK="blue"
-export TLDR_COLOR_DESCRIPTION="green"
-export TLDR_COLOR_PARAMETER="blue"
 export ZSH_AUTOSUGGEST_USE_ASYNC=true
 export ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=#a8a8a8,underline"
 export GPG_TTY="$(tty)"

@@ -1,6 +1,6 @@
 # Design System & Editorial Bar
 
-Read this reference before authoring any `kind: "html"` presentation artifact. It provides a restrained, self-contained visual base and strict editorial discipline so results read like crisp technical publications rather than generic AI-styled pages.
+Read this reference before authoring any `kind: "html"` or `kind: "react"` presentation artifact. It provides a restrained, self-contained visual base, dynamic light/dark theming, and strict editorial discipline so results read like crisp technical publications rather than generic AI-styled pages.
 
 ## 1. Editorial Discipline (Read Every Time)
 
@@ -44,7 +44,7 @@ Embed this compact base in `<style>` (zero external fonts or CDN requests). Add 
   --radius: 6px;
 }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg: #121214;
     --surface: #1b1b1f;
     --surface-subtle: #232329;
@@ -62,8 +62,27 @@ Embed this compact base in `<style>` (zero external fonts or CDN requests). Add 
     --info-bg: #0c1f3f;
   }
 }
+:root[data-theme="dark"] {
+  --bg: #121214;
+  --surface: #1b1b1f;
+  --surface-subtle: #232329;
+  --ink: #ececef;
+  --ink-muted: #a1a1aa;
+  --border: #2e2e36;
+  --accent: #f59e0b;
+  --good: #4ade80;
+  --good-bg: #052e16;
+  --warn: #facc15;
+  --warn-bg: #2e2305;
+  --bad: #f87171;
+  --bad-bg: #350c0c;
+  --info: #60a5fa;
+  --info-bg: #0c1f3f;
+}
 *, *::before, *::after { box-sizing: border-box; }
 html { color-scheme: light dark; }
+html[data-theme="light"] { color-scheme: light; }
+html[data-theme="dark"] { color-scheme: dark; }
 body {
   margin: 0;
   background: var(--bg);
@@ -102,10 +121,23 @@ figcaption { margin-top: 8px; font-size: 0.86rem; color: var(--ink-muted); }
 
 Include `<link rel="icon" href="data:,">` in `<head>` to avoid noisy `/favicon.ico` 404s.
 
+### Dynamic Theme Contract (Browser `prefers-color-scheme`)
+
+- **Default to `auto` (follow browser live):** omit `data-theme` on `<html>` so the page reacts immediately whenever the viewer's OS/browser switches between light and dark mode. Never read the agent host's theme state (the viewer browser may run on a different host or timezone).
+- **Optional URL override (`?theme=light|dark`):** include this tiny script in `<head>` so a viewer can force a mode via query parameter without flashing:
+  ```html
+  <script>(function(){var t=new URLSearchParams(location.search).get('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;})();</script>
+  ```
+- **No hardcoded surface or text hex colors:** use the CSS custom properties (`--bg`, `--surface`, `--surface-subtle`, `--ink`, `--ink-muted`, `--border`, `--accent`, `--good`/`--warn`/`--bad`/`--info`) everywhere — including inside inline `<svg>` (`fill="var(--ink)"`, `stroke="var(--border)"`, `fill="var(--surface)"`).
+- **React & Recharts (`kind: "react"`):**
+  - `@tailwindcss/browser` (Tailwind v4) activates `dark:` variants automatically from `prefers-color-scheme`. Always pair light utilities with `dark:` counterparts on page backgrounds, cards, borders, and text (or import a small local CSS file defining the `:root` tokens above and `html { color-scheme: light dark; }`).
+  - Style Recharts `<CartesianGrid>`, `<XAxis>`, `<YAxis>`, and `<Tooltip>` with CSS variables (e.g. `stroke="var(--border)"`, `tick={{ fill: "var(--ink-muted)" }}`, `contentStyle={{ background: "var(--surface)", borderColor: "var(--border)", color: "var(--ink)" }}`) or subscribe to `window.matchMedia('(prefers-color-scheme: dark)')` so charts adapt live without reload.
+
 ## 3. Pre-Publish Verification Checklist
 
 Before calling `artifact_publish`:
 1. **Fact-check against evidence:** every cited file path, symbol name, metric, command, and date matches observed repository/tool output. Do not polish speculation into authoritative-looking numbers.
 2. **Self-contained:** no external CDN scripts, stylesheets, or remote fonts.
-3. **Layout sanity:** wide tables and `<pre>` blocks sit inside scrollable containers (`.table-wrap`, `overflow-x: auto`) so `body` never overflows horizontally on narrow viewports.
-4. **Sanitization:** no leaked tokens, secrets, or unrelated local paths; HTML entities in code snippets are properly escaped.
+3. **Dynamic light/dark theme:** follows `prefers-color-scheme` via `color-scheme: light dark` and semantic CSS tokens / `dark:` utilities (including inline SVGs and Recharts); no hardcoded light-only or dark-only backgrounds or text.
+4. **Layout sanity:** wide tables and `<pre>` blocks sit inside scrollable containers (`.table-wrap`, `overflow-x: auto`) so `body` never overflows horizontally on narrow viewports.
+5. **Sanitization:** no leaked tokens, secrets, or unrelated local paths; HTML entities in code snippets are properly escaped.

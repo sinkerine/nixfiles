@@ -44,10 +44,6 @@ with lib;
       flags.color = if mode == "light" then "gruvbox-light" else "gruvbox";
     });
   programs.zoxide = { enable = true; };
-  programs.tealdeer = {
-    enable = true;
-    settings = { updates = { auto_update = true; }; };
-  };
   programs.ripgrep = {
     enable = true;
     arguments = [ "--smart-case" ];
