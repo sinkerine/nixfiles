@@ -31,7 +31,7 @@ Infer the best presentation format directly from the conversation context and so
 3. **Core presentation rules (always enforce):**
    - **First viewport = the answer:** lead with the verdict, conclusion, or primary visual/table; never use decorative gradient hero banners.
    - **High signal, restrained colour:** use semantic colours only for status/severity/delta; never add self-referential metadata cards ("12 sections found") or wrap ordinary sentences in callouts.
-   - **Dynamic light/dark theme:** always follow the viewer browser's `prefers-color-scheme` live (`color-scheme: light dark`, CSS custom properties, Tailwind `dark:` utilities, and CSS variables / `matchMedia` for inline SVGs and Recharts). Never hardcode a single light-only or dark-only palette, and never read the agent host's theme state (the viewer browser may run on another host/timezone). Only lock `data-theme="light"` or `data-theme="dark"` when the user explicitly asks for a fixed mode.
+   - **Light theme by default, override on request:** default to the light palette (`color-scheme: light` and the light CSS tokens) without automatic `prefers-color-scheme` switching. Support explicit overrides via `data-theme="dark"` (when the user asks for dark mode) or `?theme=dark` / `?theme=light` in the URL.
    - **Fact-check before publishing:** verify every cited file path, symbol name, metric, and timestamp against observed evidence so clean typography never masks inaccuracies.
 
 ## Create and publish
@@ -47,7 +47,7 @@ Example tool arguments (replace the work path with the current session directory
 {"title":"Auth options comparison","kind":"html","entrypoint":"/absolute/session/work/auth-compare/index.html","files":["/absolute/session/work/auth-compare/index.html"]}
 ```
 
-React entrypoints must default-export a component. Available packaged imports are `react`, `react-dom`, `lucide-react`, `recharts`, and their public subpaths. Tailwind v4 utilities (`@tailwindcss/browser`, where `dark:` tracks `prefers-color-scheme` automatically) are available locally. Include local CSS and asset imports in `files`. Use relative asset URLs. Do not install dependencies or depend on a public CDN for these libraries. HTML and Markdown may also include explicitly listed relative assets. Style React roots, Tailwind classes, and Recharts elements to follow `prefers-color-scheme` dynamically (see [Design System & Editorial Bar](references/design-system.md)).
+React entrypoints must default-export a component. Available packaged imports are `react`, `react-dom`, `lucide-react`, `recharts`, and their public subpaths. Tailwind v4 utilities (`@tailwindcss/browser`) are available locally. Include local CSS and asset imports in `files`. Use relative asset URLs. Do not install dependencies or depend on a public CDN for these libraries. HTML and Markdown may also include explicitly listed relative assets. Default React and Recharts styling to the light theme without `prefers-color-scheme` auto-switching, using CSS tokens so explicit dark overrides work when requested (see [Design System & Editorial Bar](references/design-system.md)).
 
 Use `kind: "react"` for dashboards, stateful UI mockups, and `recharts` data visuals rather than wrapping Archify's viewer in React. For scientific/publication figures, create a standalone export with appropriate plotting tools.
 
