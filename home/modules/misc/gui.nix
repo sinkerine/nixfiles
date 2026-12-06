@@ -455,6 +455,21 @@ in
               SingleMainWindow = "true";
             };
           };
+          # Force Wayland text-input-v3 so fcitx5 classicui renders the candidate panel
+          # instead of WeChat's bundled fcitx5-qt (which leaks border color at fractional scale).
+          wechat = {
+            name = "wechat";
+            exec = "env -u QT_IM_MODULES QT_QPA_PLATFORM=wayland QT_IM_MODULE=text-input-unstable-v3 wechat %U";
+            icon = "wechat";
+            terminal = false;
+            categories = [ "Utility" ];
+            comment = "Wechat Desktop";
+            settings = {
+              "Name[zh_CN]" = "微信";
+              "Comment[zh_CN]" = "微信桌面版";
+              StartupNotify = "true";
+            };
+          };
         };
 
         home.pointerCursor = {
