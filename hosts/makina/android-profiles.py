@@ -275,15 +275,17 @@ def hk_profile(config, tailnet_auth_key=None, *, always_proxy=False):
         "outbounds": [vless("hk-direct-v6", config["direct_uuid"], server=MICHIRU_PROXY_HOST_V6),
                       vless("hk-direct-v4", config["direct_uuid"], server=host),
                       {"type": "urltest", "tag": "hk-direct",
-                       "outbounds": ["hk-direct-v6", "hk-direct-v4"],
+                       "outbounds": ["hk-direct-v4", "hk-direct-v6"],
                        "url": "https://www.gstatic.com/generate_204",
-                       "interval": "30s", "tolerance": 100},
+                       # Prefer IPv4: mobile IPv6 paths to Michiru can stall
+                       # TCP dials; use IPv6 only after IPv4 fails its test.
+                       "interval": "30s", "tolerance": 5000},
                       vless("hk-us-v6", config["us_uuid"], server=MICHIRU_PROXY_HOST_V6),
                       vless("hk-us-v4", config["us_uuid"], server=host),
                       {"type": "urltest", "tag": "hk-us",
-                       "outbounds": ["hk-us-v6", "hk-us-v4"],
+                       "outbounds": ["hk-us-v4", "hk-us-v6"],
                        "url": "https://www.gstatic.com/generate_204",
-                       "interval": "30s", "tolerance": 100},
+                       "interval": "30s", "tolerance": 5000},
                       # SFA 1.14.2 rejects detours to a direct outbound without
                       # an explicit timeout (for example managed DNS bootstrap).
                       {"type": "direct", "tag": "direct", "connect_timeout": "5s"}],
