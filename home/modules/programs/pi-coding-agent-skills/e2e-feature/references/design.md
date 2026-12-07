@@ -24,7 +24,7 @@ Record the design agent id, workspace, model/thinking, independence evidence and
 
 ## Design, approval and handoff brief
 
-Require the design agent to explore the code and maintain `docs/features/<feature>-plan.md` with all sections required by the v2 skill. It may ask the user for missing requirements. Default to one coherent executor task; extra sequential milestones need justified dependency/checkpoint boundaries. Keep implementation, setup/tooling and repair ownership with the executor, and independent review/verification with separate children.
+Require the design agent to explore the code and maintain `docs/features/<feature>-plan.md` with all sections required by the v2 skill, within the skill's plan size and heading rules. It may ask the user for missing requirements. Default to one coherent executor task; extra sequential milestones need justified dependency/checkpoint boundaries. Keep implementation, setup/tooling and repair ownership with the executor, and independent review/verification with separate children.
 
 Once the plan is complete, the design agent presents its file link, design summary, acceptance criteria and material tradeoffs to the user in its own tab. It calls `ask_user` for final approval of that exact plan, offering approval or requested changes, and waits for an explicit approving answer. If changes are requested, revise and ask again. Do not send `PLAN_READY` until approval exists.
 

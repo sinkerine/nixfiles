@@ -15,15 +15,23 @@ export default function (pi: ExtensionAPI) {
         : entry.message.content.some((part) => part.type === "text" && part.text.startsWith(skillBlock))),
     );
 
+  // Re-check on every input of a run: a host such as Paseo can restore its stored model when it resumes the agent.
   pi.on("input", async (event, ctx) => {
-    if (!invocation.test(event.text)) return;
+    const invoked = hasInvocation(ctx);
+    if (!invocation.test(event.text) && !invoked) return;
 
-    const continuing = hasInvocation(ctx) && ctx.model?.provider === provider && models.includes(ctx.model.id);
-    if (!continuing && (ctx.model?.provider !== provider || ctx.model.id !== models[0])) {
+    const routed = ctx.model?.provider === provider && models.includes(ctx.model.id);
+    if (invoked && routed) {
+      if (pi.getThinkingLevel() !== "medium") pi.setThinkingLevel("medium");
+      return;
+    }
+    if (ctx.model?.provider !== provider || ctx.model.id !== models[0]) {
       const primary = ctx.modelRegistry.find(provider, models[0]);
       if (!primary || !await pi.setModel(primary)) {
         ctx.ui.notify("E2E feature could not select Pi Opus. Check the Magpie model and credentials.", "error");
-        return { action: "handled" };
+        // Block only a new invocation; never drop a message delivered to a running orchestrator.
+        if (!invoked) return { action: "handled" };
+        return;
       }
     }
     pi.setThinkingLevel("medium");

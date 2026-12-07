@@ -132,6 +132,14 @@ let
         ${pkgs.nodejs}/bin/node --experimental-strip-types --test ${./pi-coding-agent-extensions/stale-extensions.test.mjs}
     '';
   };
+  e2eFeatureRoutingExtension = pkgs.writeTextFile {
+    name = "e2e-feature-routing.ts";
+    text = builtins.readFile ./pi-coding-agent-extensions/e2e-feature-routing.ts;
+    checkPhase = ''
+      E2E_FEATURE_ROUTING_EXTENSION=$out \
+        ${pkgs.nodejs}/bin/node --experimental-strip-types --test ${./pi-coding-agent-extensions/e2e-feature-routing.test.mjs}
+    '';
+  };
   piHindsight = pkgs.pi-hindsight;
   piWebAccess = pkgs.pi-web-access;
   piWebAccessConfig = builtins.toJSON {
@@ -555,7 +563,7 @@ in
       force = true;
     };
     home.file.".pi/agent/extensions/e2e-feature-routing.ts" = {
-      source = ./pi-coding-agent-extensions/e2e-feature-routing.ts;
+      source = e2eFeatureRoutingExtension;
       force = true;
     };
     home.file.".pi/agent/skills/pi-artifacts" = {
