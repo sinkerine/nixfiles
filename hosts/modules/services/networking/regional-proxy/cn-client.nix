@@ -2,6 +2,20 @@
 
 let
   cfg = config.my.services.regionalProxy;
+  tunDnsUp = pkgs.writeShellScript "sing-box-hk-tun-dns-up" ''
+    set -euo pipefail
+    for _ in $(${pkgs.coreutils}/bin/seq 1 150); do
+      if ${pkgs.iproute2}/bin/ip link show dev singtun-hk0 >/dev/null 2>&1; then
+        printf 'nameserver 198.18.0.2\n' | ${pkgs.openresolv}/bin/resolvconf -x -a singtun-hk0
+        exit 0
+      fi
+      if [ -n "''${MAINPID:-}" ] && ! kill -0 "$MAINPID" 2>/dev/null; then
+        exit 0
+      fi
+      ${pkgs.coreutils}/bin/sleep 0.2
+    done
+    exit 1
+  '';
 in
 {
   systemd.services.sing-box-hk-tun = lib.mkIf cfg.cnClient {
@@ -21,6 +35,8 @@ in
       ];
       ExecStartPre = "${pkgs.python3}/bin/python ${./asako-hk.py} ${config.sops.templates."asako-hk.json".path} /run/asako-hk/config.json ${../../../../makina/android-profiles.py}";
       ExecStart = "${pkgs.sing-box}/bin/sing-box run -c /run/asako-hk/config.json";
+      ExecStartPost = "+${tunDnsUp}";
+      ExecStopPost = "+-${pkgs.openresolv}/bin/resolvconf -f -d singtun-hk0";
       Restart = "on-failure";
       RestartSec = "3s";
       User = "root";

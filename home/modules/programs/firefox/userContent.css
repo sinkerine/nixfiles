@@ -1,0 +1,10 @@
+@-moz-document regexp("moz-extension://[^/]+/sidebar/sidebar\\.html.*") {
+    /* Hide Sidebery tab audio/mute buttons and keep normal title indent */
+    .Tab .audio {
+        display: none !important;
+    }
+
+    .Tab .t-box {
+        --tabs-title-indent-audio: var(--tabs-title-indent) !important;
+    }
+}

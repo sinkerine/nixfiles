@@ -82,6 +82,7 @@ in {
         id = 0;
         name = "default";
         userChrome = (builtins.readFile ./userChrome.css);
+        userContent = (builtins.readFile ./userContent.css);
         settings = {
           "sidebar.backupState" = builtins.toJSON {
             command = "_3c078156-979c-498b-8990-85f7987dd929_-sidebar-action";

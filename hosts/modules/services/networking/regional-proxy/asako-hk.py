@@ -27,11 +27,14 @@ def render(profile_path, android_profiles_path):
     # LAN DNS can bypass the TUN on Linux. Recover HTTP/TLS hostnames before
     # domain rules so home-service and manual US overrides still take effect.
     config["route"]["rules"].insert(0, {"action": "sniff"})
-    # Resolve the relay and remote rule-set hosts with the system resolver.
-    # A numeric bootstrap DNS server with no detour follows route.final, which
-    # is HK-direct; resolving the HK relay that way can recurse through itself.
+    # System /etc/resolv.conf points exclusively at the TUN peer (198.18.0.2)
+    # while sing-box-hk-tun is active so LAN/ISP DNS cannot poison lookups.
+    # Using type="local" here would loop back into the TUN; query a direct
+    # public CN resolver instead.
     config["dns"]["servers"] = [
-        server for server in config["dns"].get("servers", [])
+        {"type": "udp", "tag": "local-dns", "server": "223.5.5.5", "detour": "direct"}
+        if server.get("tag") == "local-dns" else server
+        for server in config["dns"].get("servers", [])
         if server.get("tag") != "bootstrap"
     ]
     config["route"]["default_domain_resolver"] = "local-dns"

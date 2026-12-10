@@ -6,6 +6,20 @@ let
     ASAKO_IPTABLES = "${pkgs.iptables}/bin/iptables";
     ASAKO_IP6TABLES = "${pkgs.iptables}/bin/ip6tables";
   };
+  tunDnsUp = pkgs.writeShellScript "sing-box-tun-dns-up" ''
+    set -euo pipefail
+    for _ in $(${pkgs.coreutils}/bin/seq 1 150); do
+      if ${pkgs.iproute2}/bin/ip link show dev singtun0 >/dev/null 2>&1; then
+        printf 'nameserver 198.18.0.2\n' | ${pkgs.openresolv}/bin/resolvconf -x -a singtun0
+        exit 0
+      fi
+      if [ -n "''${MAINPID:-}" ] && ! kill -0 "$MAINPID" 2>/dev/null; then
+        exit 0
+      fi
+      ${pkgs.coreutils}/bin/sleep 0.2
+    done
+    exit 1
+  '';
 in
 with lib;
 
@@ -49,6 +63,8 @@ with lib;
       wants = [ "network-online.target" ];
       serviceConfig = {
         ExecStart = "${pkgs.sing-box}/bin/sing-box run -c ${config.sops.templates."sing-box-tun.json".path}";
+        ExecStartPost = "+${tunDnsUp}";
+        ExecStopPost = "+-${pkgs.openresolv}/bin/resolvconf -f -d singtun0";
         Restart = "on-failure";
         User = "root";
         CapabilityBoundingSet = "CAP_NET_ADMIN CAP_NET_BIND_SERVICE";

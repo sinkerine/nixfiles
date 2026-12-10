@@ -48,6 +48,11 @@ class AsakoHKConfigTests(unittest.TestCase):
         self.assertIn("103.117.101.12/32", config["inbounds"][0]["route_exclude_address"])
         self.assertIn("2403:18c0:4:3cb:be24:11ff:fe2e:3260/128", config["inbounds"][0]["route_exclude_address"])
         self.assertEqual(config["dns"]["strategy"], "ipv4_only")
+        dns_servers = {s["tag"]: s for s in config["dns"]["servers"]}
+        self.assertEqual(
+            dns_servers["local-dns"],
+            {"type": "udp", "tag": "local-dns", "server": "223.5.5.5", "detour": "direct"},
+        )
         self.assertEqual(config["dns"]["rules"][1], {"rule_set": ["geosite-google"], "server": "managed-dns"})
         self.assertEqual(config["dns"]["rules"][2]["server"], "local-dns")
         self.assertIn("key-from-runtime", json.dumps(config))
