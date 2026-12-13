@@ -140,6 +140,17 @@ let
         ${pkgs.nodejs}/bin/node --experimental-strip-types --test ${./pi-coding-agent-extensions/e2e-feature-routing.test.mjs}
     '';
   };
+  speckitInitExtension = pkgs.writeTextFile {
+    name = "speckit-init.ts";
+    text = builtins.replaceStrings
+      [ "@SPECIFY_BIN@" ]
+      [ "${pkgs.spec-kit}/bin/specify" ]
+      (builtins.readFile ./pi-coding-agent-extensions/speckit-init.ts);
+    checkPhase = ''
+      SPECKIT_INIT_EXTENSION=$out \
+        ${pkgs.nodejs}/bin/node --experimental-strip-types --test ${./pi-coding-agent-extensions/speckit-init.test.mjs}
+    '';
+  };
   piHindsight = pkgs.pi-hindsight;
   piWebAccess = pkgs.pi-web-access;
   piWebAccessConfig = builtins.toJSON {
@@ -566,6 +577,10 @@ in
       source = e2eFeatureRoutingExtension;
       force = true;
     };
+    home.file.".pi/agent/extensions/speckit-init.ts" = {
+      source = speckitInitExtension;
+      force = true;
+    };
     home.file.".pi/agent/skills/agent-artifacts" = {
       source = ./pi-coding-agent-skills/agent-artifacts;
       recursive = true;
@@ -637,6 +652,7 @@ in
       # Moves active workspace agent tabs between hosts; also provides the e2e-dispatch alias
       # that the e2e-feature skill uses to register runs.
       pkgs.workspace-dispatch
+      pkgs.spec-kit
       e2eFeatureRun
       e2eReviewBenchmark
     ] ++ optional config.my.programs.claude-code.enable claudeReviewer;

@@ -208,8 +208,3 @@ end
 function onClick()
 	noctalia.runAsync("niri msg action toggle-overview")
 end
-
-function onScroll(axis: string, steps: number, startsGesture: boolean)
-	local action: string = (steps > 0) and "focus-workspace-down" or "focus-workspace-up"
-	noctalia.runAsync(`niri msg action {action}`)
-end

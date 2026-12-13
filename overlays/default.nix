@@ -59,7 +59,7 @@ in
           version = "${old.version}-${paseo.shortRev}";
           __intentionallyOverridingVersion = true;
         });
-      inherit (llmAgentsPkgs) codex;
+      inherit (llmAgentsPkgs) codex spec-kit;
       "claude-code" = llmAgentsPkgs.claude-code;
       inherit (fcitx5VinputFor final.stdenv.hostPlatform.system) fcitx5-vinput;
     };
