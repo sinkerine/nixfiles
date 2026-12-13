@@ -215,6 +215,8 @@ in
     "net.bridge.bridge-nf-call-iptables" = 0;
     "net.bridge.bridge-nf-call-ip6tables" = 0;
     "net.bridge.bridge-nf-call-arptables" = 0;
+    "net.core.default_qdisc" = "fq";
+    "net.ipv4.tcp_congestion_control" = "bbr";
   };
 
   systemd.network.netdevs."10-${brIf}" = {
@@ -268,6 +270,7 @@ in
   boot.kernelModules = [
     "coretemp"
     "kvm-intel"
+    "tcp_bbr"
   ];
 
   my.services.docker = {
