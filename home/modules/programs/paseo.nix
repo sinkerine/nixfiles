@@ -114,6 +114,7 @@ in
     plugins = lib.mkOption {
       type = lib.types.attrsOf lib.types.package;
       default = {
+        better-paseo = pkgs.better-paseo;
         session-recovery = pkgs.paseo-session-recovery;
       };
       description = "Directory plugins to install and enable, keyed by plugin id.";
