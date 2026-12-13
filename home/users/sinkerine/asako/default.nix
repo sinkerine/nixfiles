@@ -7,6 +7,14 @@
 
   my.profiles.trusted.enable = true;
 
+  services.agent-artifacts = {
+    enable = true;
+    mode = "client";
+    enablePiExtension = true;
+    publicUrl = "https://artifacts.sachi.m.mado.moe";
+    serviceUrl = "https://artifacts.sachi.m.mado.moe";
+  };
+
   my.programs.paseo = {
     enable = true;
     daemon.enable = true;

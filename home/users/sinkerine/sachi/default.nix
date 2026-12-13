@@ -7,6 +7,17 @@
 
   my.profiles.trusted.enable = true;
 
+  # Server for all hosts (Traefik route in hosts/sachi) and local client.
+  services.agent-artifacts = {
+    enable = true;
+    mode = "server";
+    enablePiExtension = true;
+    bindAddress = "127.0.0.1";
+    port = 4317;
+    publicUrl = "https://artifacts.sachi.m.mado.moe";
+    serviceUrl = "http://127.0.0.1:4317";
+  };
+
   my.programs.paseo = {
     enable = true;
     daemon.enable = true;

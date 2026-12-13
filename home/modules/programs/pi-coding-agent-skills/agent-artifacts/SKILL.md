@@ -5,7 +5,7 @@ description: Create and publish visual HTML, React/TSX, and Markdown artifacts w
 
 # Agent artifacts
 
-Use the `artifact_publish`, `artifact_list`, and `artifact_get` tools supplied by the agent-artifacts Pi extension. Discover them through tool search when they are not in the current tool list. The service and extension are installed through Nix Home Manager on kazuki. The gallery is https://artifacts.kazuki.m.mado.moe and is reachable through the LAN/Tailscale gateway.
+Use the `artifact_publish`, `artifact_list`, and `artifact_get` tools supplied by the agent-artifacts Pi extension. Discover them through tool search when they are not in the current tool list. The extension is installed through Nix Home Manager on sachi, asako and kazuki; the service runs only on sachi and every host publishes to it. The gallery is https://artifacts.sachi.m.mado.moe and is reachable through the LAN/Tailscale gateway.
 
 ## When to publish vs. reply in plain text
 
@@ -61,6 +61,6 @@ Call `artifact_get({"id":"<uuid>"})` to read saved sources for the branch's revi
 
 ## Availability and trust
 
-The extension publishes to the configured internal service URL; the service has no publish token, so access is limited by its loopback bind and the gateway. If tools are missing after activation, reload or restart Pi. If publication cannot reach the service, inspect `systemctl --user status agent-artifacts` and `journalctl --user -u agent-artifacts`; do not launch a second writer or change the configured bind address. The default config path is discovered even when an existing Pi/Paseo process has not inherited `AGENT_ARTIFACTS_CONFIG`.
+The extension publishes to the configured internal service URL; the service has no publish token, so access is limited by its loopback bind and the gateway. If tools are missing after activation, reload or restart Pi. If publication cannot reach the service, inspect `systemctl --user status agent-artifacts` and `journalctl --user -u agent-artifacts` on sachi; do not launch a second writer or change the configured bind address. The default config path is discovered even when an existing Pi/Paseo process has not inherited `AGENT_ARTIFACTS_CONFIG`.
 
 Published browser content executes without sandboxing. Read endpoints expose saved sources to clients allowed by the gateway. Publish trusted content, exclude credentials and private unrelated files, and keep the service bound to loopback. Do not alter Nix configuration, activate services or expose the backend merely to produce an artifact.

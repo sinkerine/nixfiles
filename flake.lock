@@ -10,11 +10,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797133599,
-        "narHash": "sha256-CgQVuJ5lyUnPN7RV7i+rm5yJYmlIqXO4gqAm6NDEawY=",
+        "lastModified": 1797137206,
+        "narHash": "sha256-slNVvBsDRQ346x5MXPo/3AHcMliSz9I5M+u+j43YeIs=",
         "owner": "sinkerine",
         "repo": "agent-artifacts",
-        "rev": "f361fbddb1a5edeaec46943c052e63b6d0b4c58f",
+        "rev": "25a99da5ee45f9640d17d3caf27b759432b478e4",
         "type": "github"
       },
       "original": {

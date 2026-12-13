@@ -306,6 +306,21 @@ in
     ];
   };
   my.services.ipv6Dns.enable = true;
+  services.traefik.dynamicConfigOptions.http.routers = mkIf config.my.services.gateway.enable {
+    agent-artifacts = {
+      rule = "Host(`artifacts.${hostname}.m.mado.moe`)";
+      entryPoints = [ "websecure" ];
+      tls.certResolver = "default";
+      middlewares = [ "lan-only@file" ];
+      service = "agent-artifacts";
+    };
+  };
+  services.traefik.dynamicConfigOptions.http.services = mkIf config.my.services.gateway.enable {
+    agent-artifacts.loadBalancer = {
+      servers = [ { url = "http://127.0.0.1:4317"; } ];
+      responseForwarding.flushInterval = "-1ms";
+    };
+  };
   services.traefik.dynamicConfigOptions.http.middlewares = mkIf config.my.services.gateway.enable {
     mastodon-auth-proxy.redirectRegex = {
       permanent = true;

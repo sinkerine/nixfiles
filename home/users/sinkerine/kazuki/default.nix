@@ -13,11 +13,10 @@
 
   services.agent-artifacts = {
     enable = true;
+    mode = "client";
     enablePiExtension = true;
-    bindAddress = "127.0.0.1";
-    port = 4317;
-    publicUrl = "https://artifacts.kazuki.m.mado.moe";
-    serviceUrl = "http://127.0.0.1:4317";
+    publicUrl = "https://artifacts.sachi.m.mado.moe";
+    serviceUrl = "https://artifacts.sachi.m.mado.moe";
   };
 
   my.programs.vm-test.enable = true;

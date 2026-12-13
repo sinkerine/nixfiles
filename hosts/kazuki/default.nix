@@ -423,17 +423,6 @@ in
         responseForwarding.flushInterval = "-1ms";
       };
     };
-    routers.agent-artifacts = {
-      rule = "Host(`artifacts.${hostname}.m.mado.moe`)";
-      entryPoints = [ "websecure" ];
-      tls.certResolver = "default";
-      middlewares = [ "lan-only@file" ];
-      service = "agent-artifacts";
-    };
-    services.agent-artifacts.loadBalancer = {
-      servers = [ { url = "http://127.0.0.1:4317"; } ];
-      responseForwarding.flushInterval = "-1ms";
-    };
   };
 
   my.services.smartd.enable = true;

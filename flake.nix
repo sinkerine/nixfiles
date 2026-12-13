@@ -160,14 +160,20 @@
         };
         "sinkerine@asako" = {
           pkgs = packages."x86_64-linux";
-          modules = [ ./home/users/sinkerine/asako ] ++ noctaliaHomeModules;
+          modules = [
+            ./home/users/sinkerine/asako
+            self.inputs.agent-artifacts.homeManagerModules.default
+          ] ++ noctaliaHomeModules;
           extraSpecialArgs = {
             hostname = "asako";
           };
         };
         "sinkerine@sachi" = {
           pkgs = packages."x86_64-linux";
-          modules = [ ./home/users/sinkerine/sachi ];
+          modules = [
+            ./home/users/sinkerine/sachi
+            self.inputs.agent-artifacts.homeManagerModules.default
+          ];
           extraSpecialArgs = {
             hostname = "sachi";
           };
