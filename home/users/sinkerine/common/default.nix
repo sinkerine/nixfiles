@@ -28,7 +28,6 @@
     enable = true;
     ignores = [
       ".pi/"
-      "/.agents/skills/"
     ];
     settings = {
       user.name = "sinkerine";

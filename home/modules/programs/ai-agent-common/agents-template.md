@@ -15,6 +15,8 @@ When adding a build/test recipe, record any required scratch paths in the reposi
 
 ## Skills
 
+When writing or updating skills, avoid hardcoding URLs, endpoints, or authentication information (credentials, tokens, API keys) in the skill itself. Store them in an untracked `.env` file instead and have the skill load them from there.
+
 ### obsidian-cli
 
 Use the `obsidian` CLI to interact with a running Obsidian instance. Requires Obsidian to be open.
