@@ -80,7 +80,7 @@ class InstructionScopeTests(unittest.TestCase):
                         self.assertTrue(((FEATURE / relative).parent / target).exists(), target)
         skill = (FEATURE / "SKILL.md").read_text()
         implementation = skill.split("## Capability and implementation\n", 1)[1].split("## Independent test gate", 1)[0]
-        self.assertIn("executor uses `magpie/group/gemini-speed:medium` and owns all such edits", implementation)
+        self.assertIn("executor uses `magpie/group/sol:medium` and owns all such edits", implementation)
         self.assertIn("execute only through the independent verifier", implementation)
         self.assertIn("including ordinary non-qex commands", implementation)
         verification = (FEATURE / "references/verification.md").read_text()

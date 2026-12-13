@@ -1,6 +1,6 @@
 ---
 name: e2e-feature
-description: "Opt-in end-to-end feature workflow: Pi Opus orchestrates with Sol as the quota fallback, a separate visible Gemini Paseo tab designs, Gemini Speed implements and repairs in a subagent, and separate Sol children review and verify. The orchestrator coordinates without implementing."
+description: "Opt-in end-to-end feature workflow: Pi Opus orchestrates with Sol as the quota fallback, a separate visible Gemini Paseo tab designs, Sol implements and repairs in a subagent, and separate Sol children review and verify. The orchestrator coordinates without implementing."
 disable-model-invocation: true
 ---
 
@@ -14,7 +14,7 @@ Use only when the user explicitly invokes `/skill:e2e-feature <request>` or `/sk
 | --- | --- | --- | --- | --- |
 | Orchestrator | Main session | `magpie/group/opus` → `magpie/group/sol` on quota exhaustion | medium | Coordinate, inspect evidence, decide acceptance, track goals and deliver |
 | Design | Independent visible Paseo tab | `magpie/group/gemini` | high | Explore, write the plan and obtain human approval; no implementation |
-| Executor | Direct `worker` subagent | `magpie/group/gemini-speed` | medium | Implement, prepare tooling, write tests, diagnose and repair |
+| Executor | Direct `worker` subagent | `magpie/group/sol` | medium | Implement, prepare tooling, write tests, diagnose and repair |
 | Reviewer | Direct `reviewer` subagent | `magpie/group/sol` | medium | Independent read-only code review |
 | Verifier | Direct `worker` subagent | `magpie/group/sol` | medium | Independent checks, capability probes and E2E; no code repairs |
 
@@ -49,7 +49,7 @@ Use explicit `cwd: "<worktree>"`, file-backed briefs, `output` paths and `output
 ```js workflow
 const execution = await runs.run("execute-t1", {
   label: "Implement · T1", phase: "implementation", agent: "worker",
-  model: "magpie/group/gemini-speed:medium",
+  model: "magpie/group/sol:medium",
   task: "Act only as the executor. Read <run dir>/executor-brief.md and follow the executor contract. Implement the approved assignment, run permitted development checks and save a stable checkpoint. Do not subdelegate or perform independent acceptance.",
   notifyOnComplete: true,
   output: "<run dir>/execute-t1-result.md", outputMode: "file-only",
@@ -92,7 +92,7 @@ Plan handoff to children: never paste the plan into a brief. Give the plan path,
 
 Before substantial initial-feature implementation, prove the hardest representative test path on each materially different target environment. Assign setup/tooling and the smallest necessary vertical slice to the executor, then execution and observation to the verifier on frozen inputs. The probe must reach the real entry path, establish authoritative readiness, perform a representative action and collect evidence at the approved precision/cadence. A generic launch/version check is insufficient. Baseline feature assertions may fail; preserve evidence that observation works and the harness detects the failure. Resolve testability blockers through the executor before broad implementation. Preserve the resource-choice gate even for probes. Exempt/non-feature work does not acquire an E2E requirement from this phase.
 
-Use [references/executor.md](references/executor.md) for every implementation, tooling, documentation, diagnosis, conflict-resolution or repair assignment. The executor uses `magpie/group/gemini-speed:medium` and owns all such edits. The orchestrator coordinates milestones and inspects the executor's reports; it never takes over implementation. All Gradle builds and complete E2E stacks, including probes and reruns, execute only through the independent verifier under [references/verifier.md](references/verifier.md). Executor development checks that need neither run directly under existing locks.
+Use [references/executor.md](references/executor.md) for every implementation, tooling, documentation, diagnosis, conflict-resolution or repair assignment. The executor uses `magpie/group/sol:medium` and owns all such edits. The orchestrator coordinates milestones and inspects the executor's reports; it never takes over implementation. All Gradle builds and complete E2E stacks, including probes and reruns, execute only through the independent verifier under [references/verifier.md](references/verifier.md). Executor development checks that need neither run directly under existing locks.
 
 Reuse the existing runner and [shared verification recipe/receipt format](references/verification.md), [project recipe generators](references/projects.md) and [timing/evidence guidance](references/latency.md). Assign source/recipe generation and artifact preparation to the executor; independent acceptance checks, including ordinary non-qex commands and native helper invocation, to the verifier. The orchestrator only inspects the saved evidence. Pin artifacts before parallel readers; serialize shared generated outputs, endpoints/devices and Android build/emulator phases. Reuse matching receipts after read-only review; relevant source/environment/artifact changes invalidate affected evidence.
 
