@@ -1,5 +1,28 @@
 {
   "nodes": {
+    "agent-artifacts": {
+      "inputs": {
+        "home-manager": [
+          "home-manager"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797133599,
+        "narHash": "sha256-CgQVuJ5lyUnPN7RV7i+rm5yJYmlIqXO4gqAm6NDEawY=",
+        "owner": "sinkerine",
+        "repo": "agent-artifacts",
+        "rev": "f361fbddb1a5edeaec46943c052e63b6d0b4c58f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "sinkerine",
+        "repo": "agent-artifacts",
+        "type": "github"
+      }
+    },
     "bun2nix": {
       "inputs": {
         "flake-parts": [
@@ -576,29 +599,6 @@
         "type": "github"
       }
     },
-    "pi-artifacts": {
-      "inputs": {
-        "home-manager": [
-          "home-manager"
-        ],
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1795480374,
-        "narHash": "sha256-pHS0sexsl4FW2j7lJPG9bdT5chlkGa9wPn7s/Yz/izc=",
-        "owner": "sinkerine",
-        "repo": "pi-artifacts",
-        "rev": "5211f89eb5de692f2a344b552b433351c6647037",
-        "type": "github"
-      },
-      "original": {
-        "owner": "sinkerine",
-        "repo": "pi-artifacts",
-        "type": "github"
-      }
-    },
     "proxmox-nixos": {
       "inputs": {
         "flake-compat": "flake-compat_2",
@@ -638,6 +638,7 @@
     },
     "root": {
       "inputs": {
+        "agent-artifacts": "agent-artifacts",
         "cua": "cua",
         "deploy-rs": "deploy-rs",
         "disko": "disko",
@@ -656,7 +657,6 @@
         "nixvim": "nixvim",
         "noctalia": "noctalia",
         "paseo": "paseo",
-        "pi-artifacts": "pi-artifacts",
         "proxmox-nixos": "proxmox-nixos",
         "proxmox-nixpkgs": "proxmox-nixpkgs",
         "sops-nix": "sops-nix"

@@ -566,8 +566,8 @@ in
       source = e2eFeatureRoutingExtension;
       force = true;
     };
-    home.file.".pi/agent/skills/pi-artifacts" = {
-      source = ./pi-coding-agent-skills/pi-artifacts;
+    home.file.".pi/agent/skills/agent-artifacts" = {
+      source = ./pi-coding-agent-skills/agent-artifacts;
       recursive = true;
       force = true;
     };

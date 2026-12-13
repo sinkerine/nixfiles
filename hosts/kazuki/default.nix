@@ -423,14 +423,14 @@ in
         responseForwarding.flushInterval = "-1ms";
       };
     };
-    routers.pi-artifacts = {
+    routers.agent-artifacts = {
       rule = "Host(`artifacts.${hostname}.m.mado.moe`)";
       entryPoints = [ "websecure" ];
       tls.certResolver = "default";
       middlewares = [ "lan-only@file" ];
-      service = "pi-artifacts";
+      service = "agent-artifacts";
     };
-    services.pi-artifacts.loadBalancer = {
+    services.agent-artifacts.loadBalancer = {
       servers = [ { url = "http://127.0.0.1:4317"; } ];
       responseForwarding.flushInterval = "-1ms";
     };

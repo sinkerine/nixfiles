@@ -11,7 +11,7 @@
 
   imports = [ ../common ];
 
-  services.pi-artifacts = {
+  services.agent-artifacts = {
     enable = true;
     enablePiExtension = true;
     bindAddress = "127.0.0.1";

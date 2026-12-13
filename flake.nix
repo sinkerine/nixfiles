@@ -58,8 +58,8 @@
     cua = {
       url = "github:sinkerine/cua";
     };
-    pi-artifacts = {
-      url = "github:sinkerine/pi-artifacts";
+    agent-artifacts = {
+      url = "github:sinkerine/agent-artifacts";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.home-manager.follows = "home-manager";
     };
@@ -152,7 +152,7 @@
           pkgs = packages."x86_64-linux";
           modules = [
             ./home/users/sinkerine/kazuki
-            self.inputs.pi-artifacts.homeManagerModules.default
+            self.inputs.agent-artifacts.homeManagerModules.default
           ] ++ noctaliaHomeModules;
           extraSpecialArgs = {
             hostname = "kazuki";
