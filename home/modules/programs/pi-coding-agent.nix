@@ -132,14 +132,6 @@ let
         ${pkgs.nodejs}/bin/node --experimental-strip-types --test ${./pi-coding-agent-extensions/stale-extensions.test.mjs}
     '';
   };
-  e2eFeatureRoutingExtension = pkgs.writeTextFile {
-    name = "e2e-feature-routing.ts";
-    text = builtins.readFile ./pi-coding-agent-extensions/e2e-feature-routing.ts;
-    checkPhase = ''
-      E2E_FEATURE_ROUTING_EXTENSION=$out \
-        ${pkgs.nodejs}/bin/node --experimental-strip-types --test ${./pi-coding-agent-extensions/e2e-feature-routing.test.mjs}
-    '';
-  };
   speckitInitExtension = pkgs.writeTextFile {
     name = "speckit-init.ts";
     text = builtins.replaceStrings
@@ -564,10 +556,6 @@ in
     home.file.".pi/agent/skills/e2e-feature" = {
       source = ./pi-coding-agent-skills/e2e-feature;
       recursive = true;
-      force = true;
-    };
-    home.file.".pi/agent/extensions/e2e-feature-routing.ts" = {
-      source = e2eFeatureRoutingExtension;
       force = true;
     };
     home.file.".pi/agent/extensions/speckit-init.ts" = {
