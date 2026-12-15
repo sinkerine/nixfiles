@@ -12,8 +12,8 @@ buildNpmPackage {
   src = fetchFromGitHub {
     owner = "sinkerine";
     repo = "better-paseo";
-    rev = "7f1573052f916fe576bd2516449a9b5f25461fca";
-    hash = "sha256-HFRGCboKWELlq5DBtmQq/i20PNK+Od32ADrPcVB6BQ0=";
+    rev = "9047c8cddaf51ab71332abc28da530bd8614b179";
+    hash = "sha256-RFzUDzi5wG1+QoRpAzzXrRAQUDv5vzp7LJAMFGoIsXc=";
   };
 
   npmDepsHash = "sha256-DHIyXm7ntgz/SfKYZ+wvp+DNsiq4YuMUwKS0lL5V5XA=";

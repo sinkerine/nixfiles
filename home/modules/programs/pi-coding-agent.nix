@@ -178,7 +178,7 @@ let
     name = "pi-sol-jb";
     runtimeInputs = [ piCodingAgent ];
     text = ''
-      exec pi --provider magpie --model group/sol-6.1 "$@"
+      exec pi --provider magpie --model group/sol-jb "$@"
     '';
   };
   piAstra = pkgs.writeShellApplication {
@@ -366,7 +366,7 @@ in
             maxTokens = 128000;
           })
           (magpieCodexResponses // {
-            id = "group/sol-6.1";
+            id = "group/sol-jb";
             name = "sol-jb";
             reasoning = true;
             input = [ "text" "image" ];
@@ -523,13 +523,6 @@ in
             "gpt-6.2-sol"
           ];
           file = "${./pi-coding-agent-prompts/sol.md}";
-        }
-        {
-          id = "sol-jb";
-          match = [ "magpie/group/sol-6.1" ];
-          mode = "replace";
-          override = true;
-          file = "${./pi-coding-agent-prompts/sol-jb.md}";
         }
         {
           # These Antigravity-backed routes have rejected the original wording.
