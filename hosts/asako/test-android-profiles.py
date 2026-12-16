@@ -68,10 +68,10 @@ class AndroidProfileTests(unittest.TestCase):
             self.assertEqual(outbounds["hk-us"]["type"], "urltest")
             self.assertEqual(outbounds["hk-us"]["outbounds"], ["hk-us-v4", "hk-us-v6"])
             self.assertEqual([(outbounds[t]["server"], outbounds[t]["server_port"], outbounds[t]["uuid"]) for t in ("hk-direct-v6", "hk-direct-v4", "hk-us-v6", "hk-us-v4")], [
-                (android_profiles.MICHIRU_PROXY_HOST_V6, 443, profile_config["direct_uuid"]),
-                ("103.117.101.12", 443, profile_config["direct_uuid"]),
-                (android_profiles.MICHIRU_PROXY_HOST_V6, 443, profile_config["us_uuid"]),
-                ("103.117.101.12", 443, profile_config["us_uuid"]),
+                (android_profiles.MICHIRU_PROXY_HOST_V6, android_profiles.MICHIRU_PROXY_PORT, profile_config["direct_uuid"]),
+                ("103.117.101.12", android_profiles.MICHIRU_PROXY_PORT, profile_config["direct_uuid"]),
+                (android_profiles.MICHIRU_PROXY_HOST_V6, android_profiles.MICHIRU_PROXY_PORT, profile_config["us_uuid"]),
+                ("103.117.101.12", android_profiles.MICHIRU_PROXY_PORT, profile_config["us_uuid"]),
             ])
             self.assertEqual(outbounds["direct"], {
                 "type": "direct", "tag": "direct", "connect_timeout": "5s",

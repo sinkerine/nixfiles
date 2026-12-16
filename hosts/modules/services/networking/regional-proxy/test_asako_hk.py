@@ -35,7 +35,7 @@ class AsakoHKConfigTests(unittest.TestCase):
         self.assertEqual(outbounds["hk-direct"]["outbounds"], ["hk-direct-v4", "hk-direct-v6"])
         self.assertEqual(outbounds["hk-us"]["type"], "urltest")
         self.assertEqual(outbounds["hk-us"]["outbounds"], ["hk-us-v4", "hk-us-v6"])
-        self.assertEqual([outbounds[t]["server_port"] for t in ("hk-direct-v6", "hk-direct-v4", "hk-us-v6", "hk-us-v4")], [443, 443, 443, 443])
+        self.assertEqual([outbounds[t]["server_port"] for t in ("hk-direct-v6", "hk-direct-v4", "hk-us-v6", "hk-us-v4")], [10087] * 4)
         rules = config["route"]["rules"]
         self.assertEqual(rules[0]["action"], "sniff")
         self.assertEqual(rules[2]["domain_suffix"], ["mado.moe"])

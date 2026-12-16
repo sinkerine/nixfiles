@@ -74,10 +74,12 @@ destinations (`100.64.0.0/10`, `fd7a:115c:a1e0::/48`) through `hk-direct` (so
 Michiru's own Tailscale reaches the target peer, matching Asako), and sends
 other destinations through Michiru. It keeps the embedded Tailscale endpoint
 (reusing Makina's Sachi Tailscale identity because SFA runs only one profile at
-a time). Its `hk-direct` and `hk-us` outbounds use dual-stack IPv4/IPv6 TCP/443 `urltest`
+a time). Its `hk-direct` and `hk-us` outbounds use dual-stack IPv4/IPv6 TCP/10087 `urltest`
 groups (`103.117.101.12` and `2403:18c0:4:3cb:be24:11ff:fe2e:3260`) that prefer
 IPv4 and use IPv6 only when IPv4 fails its test, because mobile IPv6 paths to
-Michiru can stall TCP connections; encrypted
+Michiru can stall TCP connections. Port 10087 (Michiru's `public-reality-legacy`
+listener) avoids hotel Wi-Fi that intercepts and rewrites TLS on TCP/443, which
+breaks REALITY authentication; encrypted
 config still supplies credentials and TLS parameters. DNS remains `ipv4_only`
 with tailnet-only IPv6 TUN routing because Sachi's US exit is IPv4-only.
 

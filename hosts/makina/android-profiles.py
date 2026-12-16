@@ -46,7 +46,8 @@ SERVERS = {
 }
 MICHIRU_PROXY_HOST = "103.117.101.12"
 MICHIRU_PROXY_HOST_V6 = "2403:18c0:4:3cb:be24:11ff:fe2e:3260"
-MICHIRU_PROXY_PORT = 443
+# Michiru's legacy REALITY listener; some hotel Wi-Fi rewrites TLS on 443.
+MICHIRU_PROXY_PORT = 10087
 
 LAN_DIRECT_CIDRS = [
     "10.0.0.0/8", "100.64.0.0/10", "127.0.0.0/8", "169.254.0.0/16",
@@ -201,7 +202,7 @@ def hk_profile(config, tailnet_auth_key=None, *, always_proxy=False):
     if missing:
         raise ValueError("HK profile config missing: " + ", ".join(missing))
     # Keep proxy credentials and TLS parameters in the encrypted config while
-    # pinning Michiru's public relay address and TCP/443 port for Makina and Asako.
+    # pinning Michiru's public relay address and relay port for Makina and Asako.
     host, port = MICHIRU_PROXY_HOST, MICHIRU_PROXY_PORT
 
     def vless(tag, uuid, server=host, server_port=port):
