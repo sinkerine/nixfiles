@@ -208,7 +208,12 @@ def hk_profile(config, tailnet_auth_key=None, *, always_proxy=False):
     def vless(tag, uuid, server=host, server_port=port):
         return {
             "type": "vless", "tag": tag, "server": server, "server_port": server_port,
-            "uuid": uuid, "flow": "xtls-rprx-vision",
+            "uuid": uuid,
+            # Michiru's 10087 listener multiplexes app connections over a few
+            # padded TLS sessions; many parallel sessions to one IP triggered
+            # hotel detect-then-block filtering. Vision is incompatible with mux.
+            "multiplex": {"enabled": True, "protocol": "h2mux", "max_connections": 2,
+                          "min_streams": 8, "padding": True},
             "tls": {"enabled": True, "server_name": config.get("server_name") or PRIMARY_TARGETS["michiru"],
                     "utls": {"enabled": True, "fingerprint": "chrome"},
                     "reality": {"enabled": True, "public_key": config["public_key"],

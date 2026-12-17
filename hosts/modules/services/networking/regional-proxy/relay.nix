@@ -6,12 +6,14 @@ let
   primaryTargets = builtins.fromJSON (builtins.readFile ../../../../common/reality-primary-targets.json);
   credentialDir = "/etc/regional-proxy/credentials";
   configPath = "/run/sing-box-hk-relay/config.json";
-  publicRealityInbound = tag: listen: listen_port: {
+  # `mux` listeners serve multiplexed clients (few long-lived TLS sessions
+  # instead of one per app connection); Vision cannot be combined with mux.
+  publicRealityInbound = tag: listen: listen_port: mux: {
     type = "vless";
     inherit tag listen listen_port;
-    users = [
-      { name = "hk-direct"; uuid = "@HK_DIRECT_UUID@"; flow = "xtls-rprx-vision"; }
-      { name = "us-exit"; uuid = "@US_EXIT_UUID@"; flow = "xtls-rprx-vision"; }
+    users = map (user: user // lib.optionalAttrs (!mux) { flow = "xtls-rprx-vision"; }) [
+      { name = "hk-direct"; uuid = "@HK_DIRECT_UUID@"; }
+      { name = "us-exit"; uuid = "@US_EXIT_UUID@"; }
     ];
     tls = {
       enabled = true;
@@ -23,12 +25,12 @@ let
         short_id = "@REALITY_SHORT_ID@";
       };
     };
-  };
+  } // lib.optionalAttrs mux { multiplex = { enabled = true; padding = true; }; };
   singBoxConfig = builtins.toJSON {
     log.level = "warn";
     inbounds = [
-      (publicRealityInbound "public-reality" "::" 443)
-      (publicRealityInbound "public-reality-legacy" "::" 10087)
+      (publicRealityInbound "public-reality" "::" 443 false)
+      (publicRealityInbound "public-reality-legacy" "::" 10087 true)
       {
         type = "socks";
         tag = "tailnet-socks";

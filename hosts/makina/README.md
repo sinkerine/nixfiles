@@ -79,7 +79,9 @@ groups (`103.117.101.12` and `2403:18c0:4:3cb:be24:11ff:fe2e:3260`) that prefer
 IPv4 and use IPv6 only when IPv4 fails its test, because mobile IPv6 paths to
 Michiru can stall TCP connections. Port 10087 (Michiru's `public-reality-legacy`
 listener) avoids hotel Wi-Fi that intercepts and rewrites TLS on TCP/443, which
-breaks REALITY authentication; encrypted
+breaks REALITY authentication. That listener uses padded `h2mux` multiplexing
+instead of XTLS Vision, so apps share a few long-lived TLS sessions rather than
+opening many parallel ones that hotel filters flag and block; encrypted
 config still supplies credentials and TLS parameters. DNS remains `ipv4_only`
 with tailnet-only IPv6 TUN routing because Sachi's US exit is IPv4-only.
 
