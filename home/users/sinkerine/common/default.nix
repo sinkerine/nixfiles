@@ -37,6 +37,7 @@
       user.email = "git@15cm.net";
       core.excludesFile = "${config.xdg.configHome}/git/ignore";
       pull.rebase = true;
+      init.defaultBranch = "main";
     };
   };
 
