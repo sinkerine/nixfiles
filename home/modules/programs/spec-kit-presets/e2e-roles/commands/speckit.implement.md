@@ -13,18 +13,25 @@ test or repair anything in this session.
 ## Role Dispatch
 
 This section supersedes the Outline steps named in the role override above, including parallel `[P]`
-execution. Run the mandatory
+execution, which follows **Run a wave** below. Run the mandatory
 post-execution hooks and the Completion Report only after final acceptance.
 
 Invoking this command authorizes the subagents below. Launch them as direct children with the
-`subagent` tool. Children must not subdelegate. If `subagent` is unavailable or a launch fails, stop
-and report the exact error; do not implement in this session or through another CLI.
+`subagent` tool. Children must not subdelegate. If `subagent` is unavailable or a launch fails
+(other than the executor quota fallback below), stop and report the exact error; do not implement
+in this session or through another CLI.
 
 | Role | Agent | Model | Contract |
 | --- | --- | --- | --- |
-| Executor | `worker` | `magpie/group/sol:medium` | `.specify/presets/e2e-roles/references/executor.md` |
+| Executor | `worker` | `magpie/group/sol:medium` (fallback: `magpie/group/gemini:medium` when `sol` is out of quota) | `.specify/presets/e2e-roles/references/executor.md` |
 | Verifier | `worker` | `magpie/group/sol:medium` | `.specify/presets/e2e-roles/references/verifier.md` |
 | Reviewer | `reviewer` | `magpie/group/sol:medium` | `.specify/presets/e2e-roles/references/reviewer.md` |
+
+If an executor launch or run fails because `magpie/group/sol` is out of quota (or `sol` is already
+known to be out of quota), launch a fresh executor with `model: "magpie/group/gemini:medium"` (do
+not `resume` the failed `sol` run), record the fallback in `status.md`, and keep using
+`magpie/group/gemini:medium` for subsequent executor runs while `sol` remains out of quota. If the
+fallback also fails, stop and report the exact error.
 
 ### Prepare
 
@@ -35,7 +42,8 @@ and report the exact error; do not implement in this session or through another 
    `git rev-parse --absolute-git-dir`. Keep its `status.md` current: host, phase, active and accepted
    milestones, base commit, approval, child run ids, review rounds, rulings, E2E cost choices,
    evidence paths, any user pause, and the next action. If it already exists, resume from it and keep the
-   review counts. Confirm that any earlier executor has stopped before launching another.
+   review counts. Confirm that any earlier executor has stopped before launching another, except the
+   lanes of one wave.
 3. **Coverage**: check that each acceptance criterion maps to a task and a test or check. If not, stop
    and suggest `__SPECKIT_COMMAND_ANALYZE__` or `__SPECKIT_COMMAND_TASKS__`.
 4. **E2E**: read the root `AGENTS.md` for E2E instructions, exemptions and `qex-e2e` declarations. E2E
@@ -67,7 +75,7 @@ identity, the absolute contract path, the paths of spec.md, plan.md, tasks.md an
 `.specify/memory/constitution.md`, the task ids and criteria in scope, the owned paths, the exact
 commands and locks, and the report path. Give paths and line ranges instead of pasting documents.
 
-Use this shape for every role, changing the key, label, phase, agent and file names:
+Use this shape for every role, changing the key, label, phase, agent, model and file names:
 
 ```js workflow
 const child = await runs.run("execute-m1", {
@@ -84,11 +92,47 @@ Send it in the same reply as `subagent({workflow: true, async: true, cwd: "<work
 the same role, use a new key with `resume: "<latest run id>"` and omit `agent` and `model`. Never resume
 a child under another role. After launching, yield; completion wakes this session.
 
+### Run a wave
+
+A step in a tasks.md **Execution** table with more than one lane is a wave. Without such a table, run
+every task sequentially. Run each wave like this:
+
+1. **Check**: compare the lanes' owned paths. If they overlap, or a lane needs another lane's result,
+   run them in sequence and record why. Start fewer lanes when the host lacks memory or CPU for all.
+2. **Prepare**: have the integrator make the shared-file changes the lanes need, such as types and
+   migrations. Then commit the task-owned files, because managed worktrees start from a clean HEAD. The
+   command's invocation authorizes these checkpoint commits on the feature branch, not a push or merge.
+   If unrelated changes keep the worktree dirty, ask the user or run the lanes in sequence.
+3. **Launch**: start every lane from one workflow, each with its own brief, owned paths, ports,
+   databases and scratch directory. Use at most three lanes.
+4. **Join**: when every lane has stopped, read their reports. Brief the integrator with the patch and
+   handoff paths, the join order and the requested shared-file changes. If one lane fails, keep the
+   finished patches, repair or rerun only the failed lane, then join.
+5. **Commit** the joined result after its checks pass, then start the next step.
+
+```js workflow
+const lanes = await runs.all([
+  { key: "m1-s1-a", label: "Implement · M1 step 1 A", phase: "implementation", agent: "worker",
+    model: "magpie/group/sol:medium", worktree: true,
+    task: "Act only as a lane executor. Read <run dir>/m1-s1-a-brief.md and the contract it names, then complete the assignment. Do not subdelegate.",
+    output: "<run dir>/m1-s1-a-result.md", outputMode: "file-only" },
+  { key: "m1-s1-b", label: "Implement · M1 step 1 B", phase: "implementation", agent: "worker",
+    model: "magpie/group/sol:medium", worktree: true,
+    task: "Act only as a lane executor. Read <run dir>/m1-s1-b-brief.md and the contract it names, then complete the assignment. Do not subdelegate.",
+    output: "<run dir>/m1-s1-b-result.md", outputMode: "file-only" },
+]);
+return lanes.map((l) => ({ ok: l.ok, runId: l.runId, report: l.outputReference, artifacts: l.artifactPaths }));
+```
+
+Lane checks guide the lane only. Acceptance evidence comes from the integrated source. Do not remove a
+lane's worktree until its patch is joined and committed.
+
 ### Run the loop
 
-1. **Implement**: give the executor one tasks.md phase or milestone at a time, in dependency order.
+1. **Implement**: take one tasks.md milestone at a time and run its steps in order. Give a step with one
+   lane to the integrator, and run a step with several lanes as a wave.
    Its scope includes any project or ignore-file setup in the Outline.
-2. **Verify**: when the executor has stopped, launch the verifier on the frozen source. Failures go
+2. **Verify**: when every executor has stopped and the milestone is integrated, launch the verifier on the frozen source. Failures go
    back to the executor, then the affected checks run again. Read the evidence, not just the verdict.
 3. **Mark progress**: mark tasks `[X]` only after accepting their evidence, and only while no child is
    running. tasks.md is the only feature document this session edits.

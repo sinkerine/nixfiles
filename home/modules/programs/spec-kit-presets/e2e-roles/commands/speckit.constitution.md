@@ -15,7 +15,11 @@ Impact Report.
 ### Independent Roles (NON-NEGOTIABLE)
 
 - The orchestrator MUST NOT edit product code, tests or harnesses.
-- One executor MUST be the only source writer. Writing tasks MUST NOT run in parallel.
+- Every writing task MUST have exactly one executor. Executors MAY write at the same time only in
+  separate worktrees, on lanes that the task graph in tasks.md marks as independent and whose paths
+  do not overlap. At most three MAY run at once.
+- One executor MUST integrate each wave, and only it MAY write files shared between lanes. Nothing is
+  accepted until it is verified on the integrated source.
 - Verification and review MUST use separate fresh-context agents that did not write the change.
 - Source and HEAD MUST stay frozen while a verifier or reviewer reads them.
 
