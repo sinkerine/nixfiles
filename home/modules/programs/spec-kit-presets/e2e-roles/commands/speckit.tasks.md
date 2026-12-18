@@ -29,6 +29,9 @@ Give every milestone an **Execution** table that forms an acyclic graph:
   migrations, shared types, route or tool registries and planning documents. Lanes must not edit
   them. The integrating executor changes them before the lanes start or when it joins them.
 - Benchmarks, GPU measurements and other timing checks run alone.
+- E2E runs once per phase. Write its journeys in that phase's tasks, but run them only in the phase's
+  last Verifier task and in final acceptance. Other Verifier tasks say "without E2E" and use unit,
+  integration and contract tests.
 - Verifier, Reviewer and Owner tasks are steps of their own. Milestones stay sequential, because each
   one ends on frozen, verified source.
 

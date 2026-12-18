@@ -12,7 +12,8 @@ Use a named fenced JSON block for each distinct E2E environment/worker variant. 
 ## E2E testing
 
 The agent runs E2E when a feature is first added. Future pushes and deployments
-of the existing feature do not require rerunning E2E. Existing unit tests still run.
+of the existing feature do not require rerunning E2E. Work planned in
+phases runs E2E once at the end of each phase, not for each task. Existing unit tests still run.
 
 Browser E2E uses one Playwright worker and isolated daemon state/ports. The estimate
 covers cold Metro setup, Chromium, test daemons and test-launched agents through

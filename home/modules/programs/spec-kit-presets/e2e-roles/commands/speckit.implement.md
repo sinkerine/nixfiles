@@ -47,7 +47,9 @@ fallback also fails, stop and report the exact error.
 3. **Coverage**: check that each acceptance criterion maps to a task and a test or check. If not, stop
    and suggest `__SPECKIT_COMMAND_ANALYZE__` or `__SPECKIT_COMMAND_TASKS__`.
 4. **E2E**: read the root `AGENTS.md` for E2E instructions, exemptions and `qex-e2e` declarations. E2E
-   runs when a feature is first added, unless the repository says otherwise. If the journey is
+   runs when a feature is first added, unless the repository says otherwise, and only once each phase
+   is complete: in the last verification of the phase and in final verification, never for single
+   tasks, waves or other milestones. Without phases, it runs once in final verification. If the journey is
    missing, ask for it or for an explicit exemption. Before a new declaration or workload variant
    runs, including a probe, propose its CPU, RAM, worker limits, scope and queueing effect, and wait
    for the user's choice. The executor records that choice in `AGENTS.md`.
@@ -134,6 +136,8 @@ lane's worktree until its patch is joined and committed.
    Its scope includes any project or ignore-file setup in the Outline.
 2. **Verify**: when every executor has stopped and the milestone is integrated, launch the verifier on the frozen source. Failures go
    back to the executor, then the affected checks run again. Read the evidence, not just the verdict.
+   Leave E2E out of the brief unless this milestone ends a phase. After repairs there, rerun only the
+   affected journeys.
 3. **Mark progress**: mark tasks `[X]` only after accepting their evidence, and only while no child is
    running. tasks.md is the only feature document this session edits.
 4. **Review**: after every milestone passes, save the complete diff against the base commit,

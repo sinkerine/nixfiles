@@ -3,7 +3,7 @@ schema_version: "1.0"
 preset:
   id: "e2e-roles"
   name: "E2E Roles"
-  version: "1.2.0"
+  version: "1.3.0"
   description: "Run /speckit.implement through separate executor, verifier and reviewer subagents"
   author: "nixfiles"
   license: "MIT"

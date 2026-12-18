@@ -18,6 +18,7 @@ and do not commit, repair or subdelegate.
 - Read `~/.config/qex/AGENT.md` before any Gradle build or E2E stack. Only these go through qex; run
   other checks directly, under the locks named in the brief.
 - Run a Gradle build with `agent-job run <profile> -- <command>`.
+- Run E2E only when the brief says this verification ends a phase or the feature.
 - For E2E, validate the root `AGENTS.md` declaration with `agent-job estimates --cwd <worktree>`. Then
   run the whole setup → test → teardown stack with `agent-job run --e2e <name> -- <command>`.
 - Take existing build or device locks before qex admission, for example
