@@ -1,0 +1,89 @@
+---
+description: Execute tasks.md through separate executor, verifier and reviewer subagents.
+strategy: wrap
+---
+
+**Role override**: this session is the orchestrator. Follow the prerequisite, checklist, context and
+hook steps below, but replace every Outline step that sets up, executes, tracks or validates the work
+(steps 4-9 in the default template) with the **Role Dispatch** section at the end. Do not implement,
+test or repair anything in this session.
+
+{CORE_TEMPLATE}
+
+## Role Dispatch
+
+This section supersedes the Outline steps named in the role override above, including parallel `[P]`
+execution. Run the mandatory
+post-execution hooks and the Completion Report only after final acceptance.
+
+Invoking this command authorizes the subagents below. Launch them as direct children with the
+`subagent` tool. Children must not subdelegate. If `subagent` is unavailable or a launch fails, stop
+and report the exact error; do not implement in this session or through another CLI.
+
+| Role | Agent | Model | Contract |
+| --- | --- | --- | --- |
+| Executor | `worker` | `magpie/group/sol:medium` | `.specify/presets/e2e-roles/references/executor.md` |
+| Verifier | `worker` | `magpie/group/sol:medium` | `.specify/presets/e2e-roles/references/verifier.md` |
+| Reviewer | `reviewer` | `magpie/group/sol:medium` | `.specify/presets/e2e-roles/references/reviewer.md` |
+
+### Prepare
+
+1. **Approval**: a human invoking this command approves the current spec.md, plan.md and tasks.md.
+   If an agent or hook invoked it, or those files changed materially since the human last saw them,
+   ask for explicit approval first. Material changes during the run need renewed approval.
+2. **Run directory**: use `<git dir>/speckit/<feature directory name>`, with `<git dir>` from
+   `git rev-parse --absolute-git-dir`. Record the base commit, approval, child run ids, review rounds,
+   rulings and evidence paths in its `status.md`. If it already exists, resume from it and keep the
+   review counts. Confirm that any earlier executor has stopped before launching another.
+3. **Coverage**: check that each acceptance criterion maps to a task and a test or check. If not, stop
+   and suggest `__SPECKIT_COMMAND_ANALYZE__` or `__SPECKIT_COMMAND_TASKS__`.
+4. **E2E**: read the root `AGENTS.md` for E2E instructions, exemptions and `qex-e2e` declarations. E2E
+   runs when a feature is first added, unless the repository says otherwise. If the journey is
+   missing, ask for it or for an explicit exemption. Before a new declaration or workload variant
+   runs, including a probe, propose its CPU, RAM, worker limits, scope and queueing effect, and wait
+   for the user's choice. The executor records that choice in `AGENTS.md`.
+
+### Launch children
+
+Write a brief to the run directory for each assignment. Include the absolute worktree, the source
+identity, the absolute contract path, the paths of spec.md, plan.md, tasks.md and
+`.specify/memory/constitution.md`, the task ids and criteria in scope, the owned paths, the exact
+commands and locks, and the report path. Give paths and line ranges instead of pasting documents.
+
+Use this shape for every role, changing the key, label, phase, agent and file names:
+
+```js workflow
+const child = await runs.run("execute-m1", {
+  label: "Implement · M1", phase: "implementation", agent: "worker",
+  model: "magpie/group/sol:medium",
+  task: "Act only as the executor. Read <run dir>/executor-brief.md and the contract it names, then complete the assignment. Do not subdelegate.",
+  notifyOnComplete: true,
+  output: "<run dir>/execute-m1-result.md", outputMode: "file-only",
+});
+return { ok: child.ok, runId: child.runId, report: child.outputReference };
+```
+
+Send it in the same reply as `subagent({workflow: true, async: true, cwd: "<worktree>"})`. To continue
+the same role, use a new key with `resume: "<latest run id>"` and omit `agent` and `model`. Never resume
+a child under another role. After launching, yield; completion wakes this session.
+
+### Run the loop
+
+1. **Implement**: give the executor one tasks.md phase or milestone at a time, in dependency order.
+   Its scope includes any project or ignore-file setup in the Outline.
+2. **Verify**: when the executor has stopped, launch the verifier on the frozen source. Failures go
+   back to the executor, then the affected checks run again. Read the evidence, not just the verdict.
+3. **Mark progress**: mark tasks `[X]` only after accepting their evidence, and only while no child is
+   running. tasks.md is the only feature document this session edits.
+4. **Review**: after every milestone passes, save the complete diff against the base commit,
+   including untracked files, and launch a fresh reviewer.
+5. **Repair**: judge each finding against the code and approved behavior, and record rejections with
+   reasons. Send accepted findings to the executor, then verify again. Review again only for changes
+   to state, lifecycle, external contracts or security. Allow at most three review rounds per scope;
+   after that, continue repairs and verification without new reviews.
+6. **Final verification**: run all required checks, and the complete E2E journey when it applies, on
+   the final source. Later source changes invalidate the affected evidence.
+
+Accept the feature only when every criterion has passing evidence on the final source and no confirmed
+Critical or Important finding remains. Commit only task-owned files, with no child running. Do not
+merge, push or archive unless the user asks. Report any check that did not run.

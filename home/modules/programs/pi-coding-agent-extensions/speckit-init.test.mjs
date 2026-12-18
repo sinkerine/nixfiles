@@ -10,7 +10,9 @@ const extPath = process.env.SPECKIT_INIT_EXTENSION
   : new URL("./speckit-init.ts", import.meta.url).href;
 const { default: speckitInit, parseArgs } = await import(extPath);
 
-function setup({ cwd, execResult = { code: 0, stdout: "", stderr: "" } }) {
+const ok = { code: 0, stdout: "", stderr: "" };
+
+function setup({ cwd, execResult = ok, rolesResult = ok }) {
   const commands = new Map();
   const calls = [];
   const notes = [];
@@ -20,7 +22,7 @@ function setup({ cwd, execResult = { code: 0, stdout: "", stderr: "" } }) {
     registerCommand: (name, def) => commands.set(name, def),
     exec: async (bin, args, opts) => {
       calls.push({ bin, args, opts });
-      return execResult;
+      return bin.endsWith("speckit-roles-install") ? rolesResult : execResult;
     },
   });
 
@@ -54,7 +56,9 @@ test("initializes a fresh workspace and reloads Pi", async () => {
   try {
     const h = setup({ cwd });
     await h.run("");
-    assert.equal(h.calls.length, 1);
+    assert.equal(h.calls.length, 2);
+    assert.match(h.calls[1].bin, /speckit-roles-install$/);
+    assert.equal(h.calls[1].opts.cwd, cwd);
     assert.deepEqual(h.calls[0].args, [
       "init",
       "--here",
@@ -120,9 +124,23 @@ test("reports errors and skips reload on non-zero exit", async () => {
       execResult: { code: 2, stdout: "", stderr: "invalid option" },
     });
     await h.run("--bad-flag");
+    assert.equal(h.calls.length, 1);
     assert.equal(h.reloaded, 0);
     assert.equal(h.notes.at(-1).level, "error");
     assert.match(h.notes.at(-1).msg, /exit 2.*invalid option/);
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
+  }
+});
+
+test("reports a failed preset install and skips reload", async () => {
+  const cwd = mkdtempSync(path.join(tmpdir(), "speckit-init-roles-fail-"));
+  try {
+    const h = setup({ cwd, rolesResult: { code: 1, stdout: "", stderr: "bad preset" } });
+    await h.run("");
+    assert.equal(h.reloaded, 0);
+    assert.equal(h.notes.at(-1).level, "error");
+    assert.match(h.notes.at(-1).msg, /e2e-roles.*exit 1.*bad preset/);
   } finally {
     rmSync(cwd, { recursive: true, force: true });
   }

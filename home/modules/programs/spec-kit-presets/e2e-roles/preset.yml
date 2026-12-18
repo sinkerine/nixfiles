@@ -1,0 +1,29 @@
+schema_version: "1.0"
+
+preset:
+  id: "e2e-roles"
+  name: "E2E Roles"
+  version: "1.0.0"
+  description: "Run /speckit.implement through separate executor, verifier and reviewer subagents"
+  author: "nixfiles"
+  license: "MIT"
+
+requires:
+  speckit_version: ">=1.4.0"
+
+provides:
+  templates:
+    - type: "command"
+      name: "speckit.implement"
+      file: "commands/speckit.implement.md"
+      description: "Delegate implementation, verification and review by role"
+      strategy: "wrap"
+    - type: "command"
+      name: "speckit.constitution"
+      file: "commands/speckit.constitution.md"
+      description: "Add the role and evidence principles to the constitution"
+      strategy: "wrap"
+
+tags:
+  - "subagents"
+  - "verification"

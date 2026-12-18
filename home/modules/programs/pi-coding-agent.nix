@@ -132,11 +132,35 @@ let
         ${pkgs.nodejs}/bin/node --experimental-strip-types --test ${./pi-coding-agent-extensions/stale-extensions.test.mjs}
     '';
   };
+  speckitRolesInstall = pkgs.writeShellApplication {
+    name = "speckit-roles-install";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.spec-kit
+    ];
+    # specify copies file modes, so installing straight from the read-only store fails.
+    text = ''
+      stage=$(mktemp -d)
+      trap 'rm -rf "$stage"' EXIT
+      cp -r --no-preserve=mode ${./spec-kit-presets/e2e-roles} "$stage/e2e-roles"
+      if [ -d .specify/presets/e2e-roles ]; then
+        specify preset update e2e-roles --dev "$stage/e2e-roles" --priority 5
+      else
+        specify preset add --dev "$stage/e2e-roles" --priority 5
+      fi
+    '';
+  };
   speckitInitExtension = pkgs.writeTextFile {
     name = "speckit-init.ts";
     text = builtins.replaceStrings
-      [ "@SPECIFY_BIN@" ]
-      [ "${pkgs.spec-kit}/bin/specify" ]
+      [
+        "@SPECIFY_BIN@"
+        "@SPECKIT_ROLES_BIN@"
+      ]
+      [
+        "${pkgs.spec-kit}/bin/specify"
+        "${speckitRolesInstall}/bin/speckit-roles-install"
+      ]
       (builtins.readFile ./pi-coding-agent-extensions/speckit-init.ts);
     checkPhase = ''
       SPECKIT_INIT_EXTENSION=$out \
