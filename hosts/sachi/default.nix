@@ -64,6 +64,14 @@ in
         owner = "sing-box";
         group = "sing-box";
       };
+      friendXrayClientId = {
+        owner = "sing-box";
+        group = "sing-box";
+      };
+      friendXrayPrivateKey = {
+        owner = "sing-box";
+        group = "sing-box";
+      };
     } // optionalAttrs config.my.services.regionalProxy.usExit {
       regionalProxySocksUser = {
         sopsFile = ./regional-proxy-secrets.yaml;
@@ -113,6 +121,21 @@ in
                 handshake = { server = "www.paypal.com"; server_port = 443; };
                 private_key = config.sops.placeholder.xrayPrivateKey;
                 short_id = "27323628";
+              }; };
+            }
+            {
+              listen = "::";
+              type = "vless";
+              tag = "reality-friend";
+              listen_port = config.my.ports.xray.friend;
+              users = [
+                { name = "friend"; uuid = config.sops.placeholder.friendXrayClientId; flow = "xtls-rprx-vision"; }
+              ];
+              tls = { enabled = true; server_name = primaryTargets.sachi; reality = {
+                enabled = true;
+                handshake = { server = primaryTargets.sachi; server_port = 443; };
+                private_key = config.sops.placeholder.friendXrayPrivateKey;
+                short_id = "01c886b3";
               }; };
             }
           ] ++ import ../common/reality-sni-inbounds.nix { inherit config lib; }
@@ -345,6 +368,7 @@ in
     inboundPorts = [
       config.my.ports.xray.listen
       config.my.ports.xray.mobileSachi
+      config.my.ports.xray.friend
     ];
   };
   systemd.services.sing-box-server = {
@@ -364,7 +388,7 @@ in
       PrivateTmp = true;
     };
   };
-  networking.firewall.allowedTCPPorts = [ config.my.ports.xray.listen config.my.ports.xray.mobileSachi ];
+  networking.firewall.allowedTCPPorts = [ config.my.ports.xray.listen config.my.ports.xray.mobileSachi config.my.ports.xray.friend ];
   my.services.proxmox = {
     enable = true;
     ipAddress = "192.168.88.30";

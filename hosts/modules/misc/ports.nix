@@ -63,5 +63,6 @@ in
     listen = 10087;
     mobileAmane = 10088;
     mobileSachi = 10089;
+    friend = 10099;
   };
 }
