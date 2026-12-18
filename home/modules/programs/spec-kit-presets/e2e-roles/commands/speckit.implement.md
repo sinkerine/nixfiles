@@ -32,8 +32,9 @@ and report the exact error; do not implement in this session or through another 
    If an agent or hook invoked it, or those files changed materially since the human last saw them,
    ask for explicit approval first. Material changes during the run need renewed approval.
 2. **Run directory**: use `<git dir>/speckit/<feature directory name>`, with `<git dir>` from
-   `git rev-parse --absolute-git-dir`. Record the base commit, approval, child run ids, review rounds,
-   rulings and evidence paths in its `status.md`. If it already exists, resume from it and keep the
+   `git rev-parse --absolute-git-dir`. Keep its `status.md` current: host, phase, active and accepted
+   milestones, base commit, approval, child run ids, review rounds, rulings, E2E cost choices,
+   evidence paths, any user pause, and the next action. If it already exists, resume from it and keep the
    review counts. Confirm that any earlier executor has stopped before launching another.
 3. **Coverage**: check that each acceptance criterion maps to a task and a test or check. If not, stop
    and suggest `__SPECKIT_COMMAND_ANALYZE__` or `__SPECKIT_COMMAND_TASKS__`.
@@ -42,6 +43,22 @@ and report the exact error; do not implement in this session or through another 
    missing, ask for it or for an explicit exemption. Before a new declaration or workload variant
    runs, including a probe, propose its CPU, RAM, worker limits, scope and queueing effect, and wait
    for the user's choice. The executor records that choice in `AGENTS.md`.
+
+### Resume after a host move
+
+`workspace-dispatch` moves the worktree and the run directory, but not running children. When a
+workspace handoff resumes this run:
+
+1. Read the handoff, `status.md` and the latest reports. Keep approvals, review counts, rulings, E2E
+   cost choices and any user pause. The move itself approves nothing and does not end a pause.
+2. Child run ids and qex job ids from the other host are dead. Launch fresh children with the same
+   roles and models. Tell a new executor to continue from the partial diff and the last report.
+3. Check that this host has the tools, devices and qex budget for the remaining work. Report what is
+   missing instead of lowering a check.
+4. Evidence still counts when the source matches and the check does not depend on the host. Run the
+   other checks again.
+5. Record the new host in `status.md`, then continue from the next action. Before any merge the user
+   asks for, return the workspace to its home host unless they say otherwise.
 
 ### Launch children
 

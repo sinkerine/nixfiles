@@ -45,6 +45,10 @@ REF_NS = "refs/e2e-dispatch"
 # Pi's goal files and subagent state are per host and per session; they never move.
 PI_STATE_DIR = ".pi"
 REWRITE_SUFFIXES = (".md", ".json", ".sh", ".txt", ".js")
+# Spec Kit state the worktree snapshot leaves behind: the gitignored feature pointer and
+# generated prompts under .pi. The role run records live in the Git directory instead.
+SPECKIT_FILTERS = ("--prune-empty-dirs", "--include=/.specify/", "--include=/.specify/feature.json",
+                   "--include=/.pi/", "--include=/.pi/prompts/", "--include=/.pi/prompts/speckit.*.md", "--exclude=*")
 SSH_OPTS = ["-o", "BatchMode=yes", "-o", "ConnectTimeout=15"]
 IN_PROGRESS_MARKERS = ("MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "REBASE_HEAD", "rebase-merge", "rebase-apply")
 
@@ -168,6 +172,13 @@ def h_worktree_state(worktree):
     head = git(worktree, "rev-parse", "HEAD").strip()
     branch = git(worktree, "symbolic-ref", "--short", "-q", "HEAD", check=False).strip()
     return {"head": head, "branch": branch, "gitDir": git_dir(worktree), "inProgress": operation_in_progress(worktree)}
+
+
+def h_speckit_state(worktree, git_directory=None):
+    """Whether the workspace uses Spec Kit, and where its /speckit.implement run records are."""
+    runs = os.path.join(git_directory, "speckit") if git_directory else None
+    return {"project": os.path.isdir(os.path.join(worktree, ".specify")),
+            "runs": runs if runs and os.path.isdir(runs) else None}
 
 
 def h_snapshot(worktree, feature, seq):
@@ -734,10 +745,10 @@ def transfer_directory(source, path, destination, target, *options):
     rsync(source.remote_path(path.rstrip("/") + "/"), destination.remote_path(target.rstrip("/") + "/"), *options)
 
 
-def resume_prompt(packet_path, args):
+def resume_prompt(packet_path, args, speckit_runs=None):
     if args.resume_prompt:
         return args.resume_prompt.format(packet=packet_path)
-    return (
+    prompt = (
         f"Continue the task from a workspace moved to this host. First read the handoff JSON at {packet_path} "
         "and the transcript it references. Recover the user's request, decisions, completed work, pending "
         "questions, and next steps from that history, then continue the authorized work. Files already "
@@ -748,6 +759,13 @@ def resume_prompt(packet_path, args):
         "host move itself does not authorize resuming paused work. If the history shows the task is "
         "complete, report its state without repeating completed actions."
     )
+    if speckit_runs:
+        prompt += (
+            f" Spec Kit run records were moved to {speckit_runs}. Only if this tab was the orchestrator of an "
+            "unfinished /speckit.implement run, read .pi/prompts/speckit.implement.md and that run's status.md, "
+            "then continue it under the prompt's 'Resume after a host move' rules. Do not restart the run."
+        )
+    return prompt
 
 
 def move(entry, source, destination, args):
@@ -866,6 +884,14 @@ def move(entry, source, destination, args):
         if entry["isGit"]:
             path_mapping[entry["gitDir"]] = destination_git_dir
         destination.call("rewrite_paths", run_dir=destination_run_dir, mapping=path_mapping)
+        speckit = source.call("speckit_state", worktree=source_worktree, git_directory=entry.get("gitDir"))
+        if speckit["project"]:
+            transfer_directory(source, source_worktree, destination, destination_worktree, *SPECKIT_FILTERS)
+        speckit_runs = None
+        if speckit["runs"]:
+            speckit_runs = destination.call("mkdir", path=os.path.join(destination_git_dir, "speckit"))
+            transfer_directory(source, speckit["runs"], destination, speckit_runs)
+            destination.call("rewrite_paths", run_dir=speckit_runs, mapping=path_mapping)
         for index, tab in enumerate(tabs):
             previous = source.paseo("inspect", tab["agentId"], "--json")
             provider, thinking = agent_launch_args(previous, args)
@@ -880,6 +906,7 @@ def move(entry, source, destination, args):
                 "head": snapshot["head"], "snapshot": snapshot["commit"], "wipStat": snapshot["wipStat"],
                 "worktree": destination_worktree,
                 "gitDir": destination_git_dir, "runDir": destination_run_dir, "sourceWorktree": source_worktree,
+                "speckitRuns": speckit_runs,
                 "transcript": transcript, "pathMapping": path_mapping, "warnings": warnings,
                 "previousOrchestrator": {"host": source.name, "agentId": tab["agentId"], "provider": provider, "thinking": thinking},
                 "previousGoals": previous_goals, "previousAgent": previous, "tabs": [item["name"] for item in tabs],
@@ -890,7 +917,7 @@ def move(entry, source, destination, args):
                 launch_args.extend(["--thinking", thinking])
             if previous.get("Mode") and previous["Mode"] != "default":
                 launch_args.extend(["--mode", previous["Mode"]])
-            launched = destination.paseo(*launch_args, resume_prompt(packet_path, args))
+            launched = destination.paseo(*launch_args, resume_prompt(packet_path, args, speckit_runs))
             agent_id = field(launched, "agentId", "id")
             if not agent_id:
                 raise Failure(f"unexpected agent launch reply: {launched}")

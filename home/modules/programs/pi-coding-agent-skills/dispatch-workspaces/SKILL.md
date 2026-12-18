@@ -13,6 +13,8 @@ The outgoing dispatch project denylist includes `tiny-llm`. Always leave its wor
 
 This starts replacement agents with transferred files and per-tab transcript handoffs. Live provider sessions, terminal processes, Pi goals, and subagent runtime IDs do not transfer. Each tab continues from its transcript without bypassing pending approvals.
 
+Spec Kit workspaces also move the active feature pointer, the generated `/speckit.*` prompts and the `/speckit.implement` run records in `<git dir>/speckit/`. No registration is needed. The tab that was running `/speckit.implement` continues from its `status.md` with approvals and review counts intact, and launches new subagents.
+
 ## Choose the command
 
 Check `hostname`. Run `out` on **kazuki**. Run `back` on **kazuki or sachi**; on sachi it forwards the same dispatcher source and options to kazuki over SSH. Kazuki drives the file transfers and must be awake for a return. Both hosts need batch-mode SSH access for a return initiated on sachi.
