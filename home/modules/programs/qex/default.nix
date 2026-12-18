@@ -129,7 +129,6 @@ in
     } cfg.settings);
     xdg.configFile."qex/profiles.json".source = profilesFile;
     xdg.configFile."qex/AGENT.md".source = ../pi-coding-agent-skills/qex/SKILL.md;
-    xdg.configFile."qex/e2e-resources.md".source =
-      ../pi-coding-agent-skills/e2e-feature/references/qex-resources.md;
+    xdg.configFile."qex/e2e-resources.md".source = ../pi-coding-agent-skills/qex/e2e-resources.md;
   };
 }

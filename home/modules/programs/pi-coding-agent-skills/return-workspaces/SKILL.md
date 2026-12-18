@@ -17,7 +17,7 @@ Invoke this skill from a **different workspace** than the workspace being return
 /skill:return-workspaces <dispatch-id>
 ```
 
-Accept one or more dispatch IDs, exact workspace names, or registered feature names; prefer the dispatch IDs shown by `status`. With no selector, return all eligible dispatched workspaces. A preview-only request must not perform a move.
+Accept one or more dispatch IDs or exact workspace names; prefer the dispatch IDs shown by `status`. With no selector, return all eligible dispatched workspaces. A preview-only request must not perform a move.
 
 1. Check `hostname` and establish the invoking tab's identity from `PASEO_AGENT_ID`. Preserve this environment variable on every command; the dispatcher forwards it over SSH. If absent, resolve the current tab through Paseo and set it explicitly. Stop if its identity cannot be established.
 2. Run `workspace-dispatch status`. Identify the requested records and record their source project display names and workspace titles. Always exclude the invoking tab's entire workspace, even when explicitly selected. If the user wants that workspace returned, explain that they must invoke this skill from another workspace; never bypass the exclusion.

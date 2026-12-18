@@ -82,28 +82,6 @@ let
       max = null;
     };
   };
-  e2eFeatureRun = pkgs.writeShellApplication {
-    name = "e2e-feature-run";
-    runtimeInputs = [ pkgs.python3 pkgs.git pkgs.bash ];
-    text = ''
-      exec python3 -B ${./pi-coding-agent-skills/e2e-feature/scripts}/verify.py "$@"
-    '';
-  };
-  e2eReviewBenchmark = pkgs.writeShellApplication {
-    name = "e2e-review-benchmark";
-    runtimeInputs = [ pkgs.python3 pkgs.git piCodingAgent ];
-    text = ''
-      exec python3 -B ${./pi-coding-agent-skills/e2e-feature/scripts}/benchmark.py \
-        --pi ${piCodingAgent}/bin/pi \
-        --manifest ${./pi-coding-agent-skills/e2e-feature/benchmarks/review-cases.json} "$@"
-    '';
-  };
-  e2eVerificationExtension = pkgs.writeText "e2e-verification.ts" (
-    builtins.replaceStrings
-      [ "@SUBAGENTS@" "@E2E_RUNNER@" ]
-      [ "${piSubagents}/lib/node_modules/pi-subagents" "${e2eFeatureRun}" ]
-      (builtins.readFile ./pi-coding-agent-extensions/e2e-verification.ts)
-  );
   qexWaitExtension = pkgs.writeTextFile {
     name = "qex-wait.ts";
     text = builtins.replaceStrings
@@ -569,17 +547,8 @@ in
       force = true;
     };
 
-    home.file.".pi/agent/extensions/e2e-verification.ts" = {
-      source = e2eVerificationExtension;
-      force = true;
-    };
     home.file.".pi/agent/extensions/qex-wait.ts" = {
       source = qexWaitExtension;
-      force = true;
-    };
-    home.file.".pi/agent/skills/e2e-feature" = {
-      source = ./pi-coding-agent-skills/e2e-feature;
-      recursive = true;
       force = true;
     };
     home.file.".pi/agent/extensions/speckit-init.ts" = {
@@ -654,12 +623,9 @@ in
       piAgyOpus
       piLunaFast
       piQwen
-      # Moves active workspace agent tabs between hosts; also provides the e2e-dispatch alias
-      # that the e2e-feature skill uses to register runs.
+      # Moves active workspace agent tabs between hosts.
       pkgs.workspace-dispatch
       pkgs.spec-kit
-      e2eFeatureRun
-      e2eReviewBenchmark
     ] ++ optional config.my.programs.claude-code.enable claudeReviewer;
   };
 }

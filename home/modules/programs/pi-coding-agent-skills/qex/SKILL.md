@@ -1,12 +1,12 @@
 ---
 name: qex
-description: Explicit reference for the e2e-feature independent verifier only. Read when assigned its verification-only brief; do not auto-apply to orchestrators, implementation workers or other workflows.
+description: Explicit reference for the /speckit.implement independent verifier only. Read when assigned its verification-only brief; do not auto-apply to orchestrators, implementation workers or other workflows.
 disable-model-invocation: true
 ---
 
 # Shared resource queue
 
-This reference is installed at `~/.config/qex/AGENT.md`, outside the global Pi skill catalog. Only the independent verifier in `/skill:e2e-feature` loads these instructions. The Sol executor implements and runs normal development checks directly under existing locks, while the orchestrator coordinates and inspects evidence; all independent acceptance checks belong to the separate Sol verifier. The verifier reports evidence and never owns product or harness fixes.
+This reference is installed at `~/.config/qex/AGENT.md`, outside the global Pi skill catalog. Only the independent verifier launched by `/speckit.implement` loads these instructions. The Sol executor implements and runs normal development checks directly under existing locks, while the orchestrator coordinates and inspects evidence; all independent acceptance checks belong to the separate Sol verifier. The verifier reports evidence and never owns product or harness fixes.
 
 Use the Nix-installed `agent-job` wrapper and `qex` CLI. All projects for this user on this machine share one coordinator, configuration and budget. Nixfiles owns the profile table and verifier reference; projects do not install their own queue. The wrapper pins the coordinator's XDG configuration and state roots even in project development shells, while `submit` and `run` preserve the caller's XDG roots inside the command's environment. Each physical host has its own coordinator; a job ID belongs to the host that accepted it.
 
@@ -77,7 +77,7 @@ For a deterministic verification runner that needs streamed output and the comma
 
 Queue either the complete stack or its independently runnable leaf commands, never both a parent runner and the commands it waits for. A child of `agent-job` inherits `AGENT_JOB_ACTIVE=1`; the wrapper rejects recursive submissions to prevent nested reservations. Run those child commands directly, under the parent's reservation. Do not unset this guard to bypass it.
 
-For `e2e-feature`, keep dependency scheduling, artifact fingerprints and receipt validation in the existing verification helper. Put `agent-job run` around Gradle build and E2E leaf commands in the recipe, using a central profile for Gradle or `--e2e <name>` for E2E. Run other checks directly. Keep the helper itself outside qex. Existing build/output/device locks still apply; exactly one layer acquires each lock. Acquire existing external locks before qex admission, as in `flock --close <build-lock> agent-job run <profile> -- <command>`. Never reserve qex capacity and then wait for an external lock that another check can hold while awaiting qex. Work guarded by an external lock must use synchronous `agent-job run` under that lock, or use a qex `--lock` that stays held with the job. Never wrap asynchronous `agent-job submit` in `flock`: submission returns before execution and releases the external lock. Qex's own `--lock` resources are claimed together with its admission and do not need outer acquisition. A queued command must stay alive through cleanup. Do not launch a detached service and exit while it is still using resources.
+Put `agent-job run` around Gradle build and E2E leaf commands, using a central profile for Gradle or `--e2e <name>` for E2E. Run other checks directly. Existing build/output/device locks still apply; exactly one layer acquires each lock. Acquire existing external locks before qex admission, as in `flock --close <build-lock> agent-job run <profile> -- <command>`. Never reserve qex capacity and then wait for an external lock that another check can hold while awaiting qex. Work guarded by an external lock must use synchronous `agent-job run` under that lock, or use a qex `--lock` that stays held with the job. Never wrap asynchronous `agent-job submit` in `flock`: submission returns before execution and releases the external lock. Qex's own `--lock` resources are claimed together with its admission and do not need outer acquisition. A queued command must stay alive through cleanup. Do not launch a detached service and exit while it is still using resources.
 
 Keep desktop tests headless or on their own display/VM. Resource admission does not provide display, port, filesystem or application-state isolation.
 
@@ -96,6 +96,6 @@ Nixfiles sources:
 - `home/modules/programs/qex/agent-job.py`: deterministic profile-to-qex argument mapping.
 - `home/modules/programs/ai-agent-common/qex-instructions.md`: scoped queue reference, no longer appended to common agent instructions.
 - `home/modules/programs/pi-coding-agent-skills/qex/SKILL.md`: this detailed workflow.
-- `home/modules/programs/pi-coding-agent-skills/e2e-feature/references/qex-resources.md`: the repository E2E declaration format, also installed as `~/.config/qex/e2e-resources.md`.
+- `home/modules/programs/pi-coding-agent-skills/qex/e2e-resources.md`: the repository E2E declaration format, also installed as `~/.config/qex/e2e-resources.md`.
 
 After Home Manager activation, the explicit verifier reference and native wait resource are available. Reload Pi resources or start a new session to remove an existing session's old global skill/instructions; remote hosts require their normal deployment before using these commands.

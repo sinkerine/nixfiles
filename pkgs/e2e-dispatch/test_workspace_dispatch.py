@@ -192,7 +192,7 @@ class WorkspaceTransferTests(unittest.TestCase):
                         "Status": "running", "Archived": False, "Cwd": str(self.worktree)}
             self.home.agents[agent_id] = previous
             self.entry["tabs"].append({"agentId": agent_id, "name": previous["Name"], "cwd": str(self.worktree),
-                                       "workspaceId": "home-workspace", "agent": previous, "e2e": None})
+                                       "workspaceId": "home-workspace", "agent": previous})
         self.args = SimpleNamespace(home_entry=self.entry, dry_run=False, provider=None, thinking=None, resume_prompt=None)
         # commit-tree also runs on the away host. Use a test identity without
         # reading or changing the developer's Git configuration.
@@ -370,19 +370,6 @@ class WorkspaceTransferTests(unittest.TestCase):
         self.assertEqual((self.worktree / "tracked").read_text(), "directory update")
         self.assertFalse((self.worktree / "new").exists())
         self.assertEqual((self.worktree / ".pi/state").read_text(), "host runtime")
-
-    def test_registered_e2e_tab_keeps_artifacts_and_resume_contract(self):
-        run_dir = Path(self.entry["gitDir"]) / "e2e-feature/feature"
-        run_dir.mkdir(parents=True)
-        (run_dir / "brief.md").write_text(str(self.worktree))
-        self.entry["tabs"][0]["e2e"] = {"feature": "feature", "runDir": str(run_dir), "home": "kazuki"}
-        self.outgoing()
-        self.assertTrue(self.away.launches[0][-1].startswith("/skill:e2e-feature resume "))
-        packet = dispatch.h_read_json(self.away.launches[0][-1].split(" resume ", 1)[1])
-        self.assertEqual(packet["feature"], "feature")
-        self.assertEqual((Path(packet["runDir"]) / "brief.md").read_text(), packet["worktree"])
-        self.assertEqual(dispatch.h_read_json(str(Path(packet["runDir"]) / "run.json"))["orchestratorAgentId"], "sachi-agent-1")
-        self.assertIn("Continue the task", self.away.launches[1][-1])
 
     def test_inventory_groups_unregistered_tabs_and_excludes_closed_tabs(self):
         real_run = dispatch.run

@@ -1,7 +1,7 @@
 { lib, stdenvNoCC, makeWrapper, python3, git, openssh, rsync }:
 
 # Moves all active Paseo agent tabs and workspace files between hosts.
-# The legacy e2e-dispatch name remains available for registered e2e workflows.
+# The legacy e2e-dispatch name remains available as an alias.
 stdenvNoCC.mkDerivation {
   pname = "workspace-dispatch";
   version = "0.2.0";

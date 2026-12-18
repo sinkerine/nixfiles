@@ -4,7 +4,6 @@
 `workspace-dispatch out` moves running and idle agent tabs from kazuki to sachi;
 `workspace-dispatch back` returns them from either host. Tabs sharing files move
 as one workspace, with a transcript and handoff for each replacement agent.
-Registered e2e-feature agents retain their specialized resume protocol.
 
 The source is frozen until every replacement starts. A failed startup archives
 partial destination agents before thawing the source. Home directories are kept
@@ -12,7 +11,7 @@ and checked for changes before returning. This does not preserve live provider
 sessions, terminal processes, Pi goals, or subagent runtime ids.
 
 The same Python source is streamed over SSH to both hosts. `e2e-dispatch` remains
-an alias, including its `register` command for e2e-feature workflows.
+an alias.
 """
 
 import argparse
@@ -171,15 +170,6 @@ def h_worktree_state(worktree):
     return {"head": head, "branch": branch, "gitDir": git_dir(worktree), "inProgress": operation_in_progress(worktree)}
 
 
-def h_log_subjects(worktree, base):
-    """Commit subjects on the branch since base (the last 300 when this host lacks the base ref)."""
-    has_base = bool(base) and subprocess.run(["git", "-C", worktree, "rev-parse", "-q", "--verify", f"{base}^{{commit}}"],
-                                             capture_output=True).returncode == 0
-    args = ["log", "--format=%H %s"] + ([f"{base}..HEAD"] if has_base else ["-n", "300", "HEAD"])
-    out = git(worktree, *args, check=False)
-    return [line.split(" ", 1) for line in out.splitlines() if " " in line]
-
-
 def h_snapshot(worktree, feature, seq):
     if (busy := operation_in_progress(worktree)):
         raise Failure(f"{worktree} has a git operation in progress ({', '.join(busy)}); finish or abort it first")
@@ -288,10 +278,6 @@ def async_runs(session_file):
                       for step in status.get("steps", [])],
         })
     return runs
-
-
-def h_inflight(session_file):
-    return [{key: value for key, value in item.items() if key != "pid"} for item in async_runs(session_file)]
 
 
 def h_freeze(worktree, session_file=None, agent_ids=None):
@@ -579,18 +565,8 @@ def h_list_runs():
                 entry["repoRoot"] = porcelain[0][len("worktree "):]
                 entry["origin"] = git(root, "remote", "get-url", "origin", check=False).strip() or None
         entry = groups[root]
-        e2e = None
-        if is_git:
-            for path in glob.glob(os.path.join(entry["gitDir"], "e2e-feature", "*", "run.json")):
-                data = h_read_json(path) or {}
-                if data.get("orchestratorAgentId") == agent["Id"]:
-                    e2e = data
-                    break
-        e2e_resume = bool(e2e and f"{e2e['feature']}: add plan" in [
-            subject for _, subject in h_log_subjects(root, e2e.get("base"))])
         entry["tabs"].append({"agentId": agent["Id"], "name": agent["Name"], "cwd": cwd,
-                              "workspaceId": workspace["workspaceId"], "agent": agent, "e2e": e2e,
-                              "e2eResume": e2e_resume})
+                              "workspaceId": workspace["workspaceId"], "agent": agent})
     # An active tab created in a retained workspace while away must not overwrite
     # the record needed to bring its original tabs home.
     for entry in groups.values():
@@ -718,8 +694,7 @@ def select(runs, features):
     chosen = []
     for name in features:
         matches = [entry for entry in runs if name in (
-            entry["feature"], entry.get("name"), entry.get("workspaceId"),
-            *(tab.get("e2e", {}).get("feature") for tab in entry.get("tabs", []) if tab.get("e2e")))]
+            entry["feature"], entry.get("name"), entry.get("workspaceId"))]
         if len(matches) != 1:
             raise Failure(f"workspace selector {name!r} matches {len(matches)} workspaces; use an ID from status")
         if matches[0] not in chosen:
@@ -728,7 +703,7 @@ def select(runs, features):
 
 
 def out_blockers(home, entry, include_paused=False):
-    """Apply workspace safety checks without requiring an e2e registration or plan."""
+    """Apply workspace safety checks before a move."""
     project_names = {entry.get("projectName"), os.path.basename((entry.get("repoRoot") or "").rstrip("/"))}
     denied = project_names & DISPATCH_PROJECT_DENYLIST
     if denied:
@@ -742,14 +717,6 @@ def out_blockers(home, entry, include_paused=False):
         state = home.call("worktree_state", worktree=entry["worktree"])
         if state["inProgress"]:
             reasons.append(f"git operation in progress: {', '.join(state['inProgress'])}")
-        # Decide the e2e resume mode without making design approval an
-        # eligibility condition. Design tabs use the generic history handoff.
-        subjects = None
-        for tab in entry.get("tabs", []):
-            if tab.get("e2e"):
-                if subjects is None:
-                    subjects = [subject for _, subject in home.call("log_subjects", worktree=entry["worktree"], base=None)]
-                tab["e2eResume"] = f"{tab['e2e']['feature']}: add plan" in subjects
     elif within(state_root(), os.path.realpath(entry["worktree"])):
         reasons.append("directory contains dispatcher state; select a narrower workspace directory")
     for tab in entry.get("tabs", []):
@@ -767,11 +734,9 @@ def transfer_directory(source, path, destination, target, *options):
     rsync(source.remote_path(path.rstrip("/") + "/"), destination.remote_path(target.rstrip("/") + "/"), *options)
 
 
-def resume_prompt(tab, packet_path, args):
+def resume_prompt(packet_path, args):
     if args.resume_prompt:
         return args.resume_prompt.format(packet=packet_path)
-    if tab.get("e2e") and tab.get("e2eResume", True):
-        return f"/skill:e2e-feature resume {packet_path}"
     return (
         f"Continue the task from a workspace moved to this host. First read the handoff JSON at {packet_path} "
         "and the transcript it references. Recover the user's request, decisions, completed work, pending "
@@ -908,32 +873,13 @@ def move(entry, source, destination, args):
             destination.call("write_json", path=transcript, data=transcripts[tab["agentId"]])
             packet_path = os.path.join(destination_run_dir, f"{seq}-tab-{index}.json")
             tab_cwd = os.path.join(destination_worktree, os.path.relpath(tab["cwd"], source_worktree))
-            e2e = tab.get("e2e")
-            run_dir = destination_run_dir
-            inflight = []
-            accepted = []
-            if e2e:
-                run_dir = os.path.join(destination_git_dir, "e2e-feature", e2e["feature"])
-                destination.call("mkdir", path=run_dir)
-                transfer_directory(source, e2e["runDir"], destination, run_dir, "--exclude=/run.json")
-                destination.call("rewrite_paths", run_dir=run_dir, mapping=path_mapping)
-                inflight = source.call("inflight", session_file=e2e.get("sessionFile"))
-                accepted = [subject for _, subject in source.call("log_subjects", worktree=source_worktree, base=e2e.get("base"))
-                            if subject.startswith(e2e["feature"] + ": ")]
-                # Seed the registration before launch; a fast resumed agent may
-                # register itself immediately. Do not overwrite its sessionFile.
-                destination.call("write_json", path=os.path.join(run_dir, "run.json"), data={**e2e,
-                    "host": destination.name, "home": home_entry.get("home", HOME), "worktree": destination_worktree,
-                    "gitDir": destination_git_dir, "runDir": run_dir, "workspaceId": destination_workspace,
-                    "orchestratorAgentId": None, "sessionFile": None, "away": None})
             destination.call("write_json", path=packet_path, data={
-                "version": 2, "seq": seq, "feature": e2e["feature"] if e2e else key,
+                "version": 2, "seq": seq, "feature": key,
                 "from": source.name, "to": destination.name, "home": home_entry.get("home", HOME), "at": now_iso(),
-                "branch": snapshot.get("branch"), "base": e2e.get("base") if e2e else None,
+                "branch": snapshot.get("branch"),
                 "head": snapshot["head"], "snapshot": snapshot["commit"], "wipStat": snapshot["wipStat"],
-                "plan": f"docs/features/{e2e['feature']}-plan.md" if e2e else None,
-                "acceptedCommits": accepted, "inFlight": inflight, "worktree": destination_worktree,
-                "gitDir": destination_git_dir, "runDir": run_dir, "sourceWorktree": source_worktree,
+                "worktree": destination_worktree,
+                "gitDir": destination_git_dir, "runDir": destination_run_dir, "sourceWorktree": source_worktree,
                 "transcript": transcript, "pathMapping": path_mapping, "warnings": warnings,
                 "previousOrchestrator": {"host": source.name, "agentId": tab["agentId"], "provider": provider, "thinking": thinking},
                 "previousGoals": previous_goals, "previousAgent": previous, "tabs": [item["name"] for item in tabs],
@@ -944,18 +890,13 @@ def move(entry, source, destination, args):
                 launch_args.extend(["--thinking", thinking])
             if previous.get("Mode") and previous["Mode"] != "default":
                 launch_args.extend(["--mode", previous["Mode"]])
-            launched = destination.paseo(*launch_args, resume_prompt(tab, packet_path, args))
+            launched = destination.paseo(*launch_args, resume_prompt(packet_path, args))
             agent_id = field(launched, "agentId", "id")
             if not agent_id:
                 raise Failure(f"unexpected agent launch reply: {launched}")
             new_tab = {**tab, "agentId": agent_id, "cwd": tab_cwd, "workspaceId": destination_workspace}
             launched_tabs.append(new_tab)
             wait_running(destination, agent_id)
-            if e2e:
-                registration = destination.call("read_json", path=os.path.join(run_dir, "run.json")) or {}
-                registration.update(orchestratorAgentId=agent_id)
-                destination.call("write_json", path=os.path.join(run_dir, "run.json"), data=registration)
-                new_tab["e2e"] = registration
     except BaseException:
         # Stop destination writers before allowing source writers to continue.
         cleanup_failed = False
@@ -1146,47 +1087,6 @@ def cmd_back(args):
 
 
 
-def cmd_register(args):
-    """Record the run of the orchestrator calling this, from its own environment."""
-    worktree = run(["git", "rev-parse", "--show-toplevel"]).strip()
-    directory = git_dir(worktree)
-    feature = args.feature
-    if not feature:
-        existing = glob.glob(os.path.join(directory, "e2e-feature", "*", "run.json"))
-        if len(existing) != 1:
-            raise Failure("pass --feature <feature>")
-        feature = os.path.basename(os.path.dirname(existing[0]))
-    run_dir = os.path.join(directory, "e2e-feature", feature)
-    path = os.path.join(run_dir, "run.json")
-    data = h_read_json(path) or {"version": 1, "moves": []}
-    host = socket.gethostname()
-    data["feature"] = feature
-    data.setdefault("home", args.home or host)
-    data["host"] = host
-    data.update({"worktree": worktree, "gitDir": directory, "runDir": run_dir,
-                 "branch": git(worktree, "branch", "--show-current").strip()})
-    worktree_json = h_read_json(os.path.join(directory, "paseo", "worktree.json")) or {}
-    data.setdefault("base", worktree_json.get("baseRef") or worktree_json.get("baseRefName"))
-    porcelain = git(worktree, "worktree", "list", "--porcelain").splitlines()
-    data.setdefault("repoRoot", porcelain[0][len("worktree "):] if porcelain else worktree)
-    origin = git(data["repoRoot"], "remote", "get-url", "origin", check=False).strip()
-    data.setdefault("origin", origin or None)
-    try:
-        for workspace in json.loads(run(["paseo", "workspace", "ls", "--json"])):
-            if os.path.normpath(workspace.get("cwd", "")) == os.path.normpath(worktree):
-                data["workspaceId"] = workspace.get("workspaceId")
-    except (Failure, ValueError, FileNotFoundError):
-        pass
-    if os.environ.get("PASEO_AGENT_ID"):
-        data["orchestratorAgentId"] = os.environ["PASEO_AGENT_ID"]
-    if os.environ.get("PI_SESSION_FILE"):
-        data["sessionFile"] = os.environ["PI_SESSION_FILE"]
-    data["updatedAt"] = now_iso()
-    h_write_json(path, data)
-    print(json.dumps({key: data.get(key) for key in ("feature", "home", "host", "worktree", "branch", "workspaceId",
-                                                     "orchestratorAgentId", "sessionFile")}, indent=2))
-
-
 def cmd_helper(payload):
     try:
         request = json.loads(base64.b64decode(payload))
@@ -1205,7 +1105,7 @@ def main():
     commands.add_parser("status", help="list active workspace tabs and where they run")
     for name, help_text in (("out", f"move runs from {HOME} to another host"), ("back", f"bring runs back to {HOME}")):
         command = commands.add_parser(name, help=help_text)
-        command.add_argument("features", nargs="*", help="workspace IDs, names, or e2e feature names (default: all active tabs)")
+        command.add_argument("features", nargs="*", help="workspace IDs or names (default: all active tabs)")
         command.add_argument("--dry-run", action="store_true", help="report what would move, change nothing")
         command.add_argument("--resume-prompt", help="prompt for replacement agents; {packet} is each tab's handoff file")
         command.add_argument("--provider", help="provider/model for replacement agents (default: preserve each tab's)")
@@ -1213,9 +1113,6 @@ def main():
         if name == "out":
             command.add_argument("--to", default=AWAY, help=f"destination host (default: {AWAY})")
             command.add_argument("--include-paused", action="store_true", help="also move runs whose goal is paused")
-    register = commands.add_parser("register", help="record the calling orchestrator's run (used by the e2e-feature skill)")
-    register.add_argument("--feature")
-    register.add_argument("--home", help="host that delivers the run (default: this host)")
     args = parser.parse_args()
     try:
         if args.command in ("out", "back") and socket.gethostname() == HOME and not args.dry_run:
@@ -1227,7 +1124,7 @@ def main():
                     raise Failure("another workspace transfer is already running")
                 {"out": cmd_out, "back": cmd_back}[args.command](args)
         else:
-            {"status": cmd_status, "out": cmd_out, "back": cmd_back, "register": cmd_register}[args.command](args)
+            {"status": cmd_status, "out": cmd_out, "back": cmd_back}[args.command](args)
     except Failure as error:
         print(f"workspace-dispatch: {error}", file=sys.stderr)
         sys.exit(1)
