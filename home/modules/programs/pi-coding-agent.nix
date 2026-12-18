@@ -288,7 +288,7 @@ in
           ];
           agentOverrides = {
             scout = {
-              model = "gpt-6-luna";
+              model = "group/gemini-speed";
               thinking = "low";
             };
             researcher = {
