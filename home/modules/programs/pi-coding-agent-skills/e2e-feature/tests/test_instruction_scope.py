@@ -87,6 +87,20 @@ class InstructionScopeTests(unittest.TestCase):
         self.assertIn("runs all acceptance checks", verification)
         self.assertIn("and their transitive prerequisites", verification)
 
+    def test_design_review_round_uses_independent_opus_tab(self):
+        skill = (FEATURE / "SKILL.md").read_text()
+        design = (FEATURE / "references/design.md").read_text()
+        for required in ["| Design Review | Independent visible Paseo tab | `magpie/group/opus` | high |",
+                         "DESIGN_REVIEW_READY", "paseo archive <design agent id>",
+                         "paseo archive <design review agent id>"]:
+            self.assertIn(required, skill)
+        for required in ["--provider pi/magpie/group/opus --thinking high",
+                         '--title "Design Review: <feature>"',
+                         "design-review-brief.md",
+                         "DESIGN_REVIEW_READY",
+                         "paseo agent open <design review agent id> --json"]:
+            self.assertIn(required, design)
+
 
 if __name__ == "__main__":
     unittest.main()
