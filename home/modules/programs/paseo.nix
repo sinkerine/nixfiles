@@ -224,6 +224,9 @@ in
             ];
             Restart = "on-failure";
             RestartSec = 5;
+            # Agent tool processes (cargo/rustc, gradle) run in this cgroup; a
+            # kernel OOM kill of one of them must not stop the daemon.
+            OOMPolicy = "continue";
             TimeoutStopSec = 30;
           };
           Install.WantedBy = [ "default.target" ];

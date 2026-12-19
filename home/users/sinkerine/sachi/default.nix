@@ -21,7 +21,7 @@
   my.programs.paseo = {
     enable = true;
     daemon.enable = true;
-    daemon.hostnames = [ "paeso.sachi.m.mado.moe" ];
+    daemon.hostnames = [ "paseo.sachi.m.mado.moe" ];
     integrations.enable = true;
   };
 

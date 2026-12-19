@@ -63,7 +63,7 @@ configuration and access rules. Enabled only on kazuki and sachi.
 
 ## Paseo access from home Wi-Fi and Tailscale
 
-Paseo uses `paeso.kazuki.m.mado.moe` and `paeso.sachi.m.mado.moe` on TLS
+Paseo uses `paseo.kazuki.m.mado.moe` and `paseo.sachi.m.mado.moe` on TLS
 port 443. Public DNS publishes Tailscale A and AAAA records for these names.
 Traefik's `lan-only` middleware accepts the configured home LAN and Tailscale
 ranges, including the current native LAN IPv6 prefix.
@@ -79,7 +79,7 @@ scp routeros-paseo-dns.rsc router:paseo-dns.rsc
 ssh router '/import file-name=paseo-dns.rsc'
 ```
 
-Use `tcp://paeso.<hostname>.m.mado.moe:443?ssl=true` in Paseo Android for both
+Use `tcp://paseo.<hostname>.m.mado.moe:443?ssl=true` in Paseo Android for both
 networks. No router static route to the Tailscale IPv6 prefix is needed.
 
 ## Rollback

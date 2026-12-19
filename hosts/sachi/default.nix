@@ -232,6 +232,12 @@ in
 
   systemd.network.enable = true;
 
+  zramSwap = {
+    enable = true;
+    algorithm = "zstd";
+    memoryPercent = 50;
+  };
+
   # Bridged traffic does not need bridge netfilter on this host and the
   # extra hooks noticeably slow large LAN transfers such as SMB mounts.
   boot.kernel.sysctl = {
@@ -240,6 +246,7 @@ in
     "net.bridge.bridge-nf-call-arptables" = 0;
     "net.core.default_qdisc" = "fq";
     "net.ipv4.tcp_congestion_control" = "bbr";
+    "vm.page-cluster" = 0;
   };
 
   systemd.network.netdevs."10-${brIf}" = {

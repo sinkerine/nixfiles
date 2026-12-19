@@ -24,7 +24,7 @@
     enable = true;
     desktop.enable = true;
     daemon.enable = true;
-    daemon.hostnames = [ "paeso.kazuki.m.mado.moe" ];
+    daemon.hostnames = [ "paseo.kazuki.m.mado.moe" ];
     integrations.enable = true;
   };
 

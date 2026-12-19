@@ -33,8 +33,8 @@ import tempfile
 import time
 
 HOSTS = {
-    "kazuki": {"ssh": "kazuki", "paseo": "tcp://paeso.kazuki.m.mado.moe:443?ssl=true"},
-    "sachi": {"ssh": "sachi", "paseo": "tcp://paeso.sachi.m.mado.moe:443?ssl=true"},
+    "kazuki": {"ssh": "kazuki", "paseo": "tcp://paseo.kazuki.m.mado.moe:443?ssl=true"},
+    "sachi": {"ssh": "sachi", "paseo": "tcp://paseo.sachi.m.mado.moe:443?ssl=true"},
 }
 HOME = os.environ.get("WORKSPACE_DISPATCH_HOME", os.environ.get("E2E_DISPATCH_HOME", "kazuki"))
 AWAY = os.environ.get("WORKSPACE_DISPATCH_AWAY", os.environ.get("E2E_DISPATCH_AWAY", "sachi"))

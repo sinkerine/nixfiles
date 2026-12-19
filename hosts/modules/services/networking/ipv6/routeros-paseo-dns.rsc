@@ -1,7 +1,7 @@
 # Split DNS: use LAN addresses at home; public DNS retains Tailscale A/AAAA.
 # Exact records override upstream DNS without changing the base host records.
 :foreach host in={"kazuki";"sachi"} do={
-    :local recordName ("paeso." . $host . ".m.mado.moe")
+    :local recordName ("paseo." . $host . ".m.mado.moe")
     :local hostAddress "192.168.88.29"
     :if ($host = "sachi") do={ :set hostAddress "192.168.88.30" }
     :local existing [/ip dns static find where name=$recordName and type=A]
@@ -15,4 +15,4 @@
 # Existing prefix sync generates matching LAN AAAA records for these A overrides.
 /system script run native-ipv6-prefix-sync
 /ip dns cache flush
-/ip dns static print detail where name~"paeso"
+/ip dns static print detail where name~"paseo"

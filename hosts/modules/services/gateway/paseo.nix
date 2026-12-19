@@ -2,7 +2,7 @@
 {
   services.traefik.dynamicConfigOptions.http = {
     routers.paseo = {
-      rule = "Host(`paeso.${hostname}.m.mado.moe`)";
+      rule = "Host(`paseo.${hostname}.m.mado.moe`)";
       entryPoints = [ "websecure" ];
       tls.certResolver = "default";
       middlewares = [ "lan-only@file" ];
