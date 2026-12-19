@@ -260,7 +260,7 @@ in
       package = piCodingAgent;
       settings = {
         defaultProvider = "magpie";
-        defaultModel = "group/sol";
+        defaultModel = "group/gemini";
         defaultThinkingLevel = "medium";
         tuiMode = "regular";
         defaultProjectTrust = "always";
