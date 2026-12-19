@@ -9,7 +9,8 @@ let
   cfg = config.my.programs.paseo;
   healthUrl = "http://${lib.replaceStrings [ "0.0.0.0" ] [ "127.0.0.1" ] cfg.daemon.listen}/api/health";
   waitForDaemon = pkgs.writeShellScript "paseo-wait-ready" ''
-    for attempt in $(${pkgs.coreutils}/bin/seq 1 120); do
+    SECONDS=0
+    while [ "$SECONDS" -lt 210 ]; do
       # HTTP starts before built-in plugins finish. Wait for the supervisor's
       # readiness record too, so the GUI sees the complete provider registry.
       if ${pkgs.curl}/bin/curl --silent --fail --max-time 1 ${lib.escapeShellArg healthUrl} > /dev/null &&
@@ -212,7 +213,7 @@ in
           Service = {
             Type = "exec";
             ExecStartPost = "${waitForDaemon}";
-            TimeoutStartSec = 90;
+            TimeoutStartSec = 240;
             WorkingDirectory = config.home.homeDirectory;
             ExecStart = "${lib.getExe cfg.package} daemon run";
             Environment = [
