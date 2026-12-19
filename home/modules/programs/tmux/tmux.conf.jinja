@@ -5,6 +5,10 @@ set -g allow-passthrough on
 set -g default-terminal "$TERM"
 set -ag terminal-overrides ",$TERM:Tc"
 
+# Extended keys (e.g. Shift+Enter / Ctrl+Enter in TUI apps)
+set -g extended-keys on
+set -as terminal-features 'xterm*:extkeys'
+
 set -ga update-environment TERM
 set -ga update-environment TERM_PROGRAM
 set-environment -g TMUX_FZF_SWITCH_CURRENT "1"
