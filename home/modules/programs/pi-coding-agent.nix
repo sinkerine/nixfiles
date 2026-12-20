@@ -3,14 +3,18 @@
 with lib;
 let
   cfg = config.my.programs.pi-coding-agent;
+  speckitPython = pkgs.python3.withPackages (ps: [ ps.pyyaml ]);
   piCodingAgent = pkgs.pi-coding-agent.overrideAttrs (old: {
     postWrapper = (old.postWrapper or "") + ''
       export PI_CODING_AGENT_PACKAGE_ROOT="${placeholder "out"}/lib/node_modules/pi-monorepo"
     '';
     # pi-goal waits for the soonest magpie quota reset after a usage limit.
+    # Spec Kit shell/python helpers need Python 3 with PyYAML to parse preset manifests.
     postFixup = (old.postFixup or "") + ''
       wrapProgram $out/bin/pi \
-        --set-default PI_GOAL_QUOTA_URL https://magpie.sachi.m.mado.moe/api/usage/quotas
+        --set-default PI_GOAL_QUOTA_URL https://magpie.sachi.m.mado.moe/api/usage/quotas \
+        --set-default SPECKIT_PYTHON_EXECUTABLE ${speckitPython}/bin/python3 \
+        --set-default SPECKIT_PYTHON ${speckitPython}/bin/python3
     '';
   });
   piAskUser = pkgs.pi-ask-user;
@@ -362,7 +366,7 @@ in
           })
           (magpieCodexResponses // {
             id = "group/astra";
-            name = "GPT-6 Astra";
+            name = "GPT-6.3 Astra";
             reasoning = true;
             input = [ "text" "image" ];
             contextWindow = 1050000;
@@ -513,7 +517,15 @@ in
       ];
     };
 
-    home.sessionVariables.PI_CODING_AGENT_PACKAGE_ROOT = "${piCodingAgent}/lib/node_modules/pi-monorepo";
+    home.sessionVariables = {
+      PI_CODING_AGENT_PACKAGE_ROOT = "${piCodingAgent}/lib/node_modules/pi-monorepo";
+      SPECKIT_PYTHON_EXECUTABLE = "${speckitPython}/bin/python3";
+      SPECKIT_PYTHON = "${speckitPython}/bin/python3";
+    };
+    systemd.user.sessionVariables = {
+      SPECKIT_PYTHON_EXECUTABLE = "${speckitPython}/bin/python3";
+      SPECKIT_PYTHON = "${speckitPython}/bin/python3";
+    };
 
     home.file.".pi/agent/extensions/bash-timeout.ts" = {
       source = ./pi-coding-agent-extensions/bash-timeout.ts;
