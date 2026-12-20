@@ -182,20 +182,6 @@ let
       exec pi --provider magpie --model group/astra "$@"
     '';
   };
-  piSolFast = pkgs.writeShellApplication {
-    name = "pi-sol-fast";
-    runtimeInputs = [ piCodingAgent ];
-    text = ''
-      exec pi --provider magpie --model group/sol-fast "$@"
-    '';
-  };
-  piLunaFast = pkgs.writeShellApplication {
-    name = "pi-luna-fast";
-    runtimeInputs = [ piCodingAgent ];
-    text = ''
-      exec pi --provider magpie --model group/luna-fast "$@"
-    '';
-  };
   piGemini = pkgs.writeShellApplication {
     name = "pi-gemini";
     runtimeInputs = [ piCodingAgent ];
@@ -433,27 +419,6 @@ in
             contextWindow = 1000000;
             maxTokens = 128000;
           })
-          (magpieCodexResponses // {
-            id = "group/luna-fast";
-            name = "Luna Fast";
-            reasoning = true;
-            input = [ "text" "image" ];
-            contextWindow = 1050000;
-          })
-          (magpieCodexResponses // {
-            id = "group/sol-fast";
-            name = "Sol Fast";
-            reasoning = true;
-            input = [ "text" "image" ];
-            contextWindow = 500000;
-          })
-          (magpieCodexResponses // {
-            id = "group/sol-ultrafast";
-            name = "Sol UltraFast";
-            reasoning = true;
-            input = [ "text" "image" ];
-            contextWindow = 500000;
-          })
         ];
       };
 
@@ -530,8 +495,6 @@ in
           id = "openai-sol";
           match = [
             "magpie/group/sol"
-            "magpie/group/sol-fast"
-            "magpie/group/sol-ultrafast"
             "gpt-6.2-sol"
           ];
           file = "${./pi-coding-agent-prompts/sol.md}";
@@ -637,10 +600,8 @@ in
       piGemini
       piGeminiSpeed
       piGeminiDeep
-      piSolFast
       piOpus
       piAgyOpus
-      piLunaFast
       piQwen
       # Moves active workspace agent tabs between hosts.
       pkgs.workspace-dispatch
