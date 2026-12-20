@@ -210,6 +210,13 @@ let
       exec pi --provider magpie --model group/gemini-speed "$@"
     '';
   };
+  piGeminiDeep = pkgs.writeShellApplication {
+    name = "pi-gemini-deep";
+    runtimeInputs = [ piCodingAgent ];
+    text = ''
+      exec pi --provider magpie --model group/gemini-deep "$@"
+    '';
+  };
   piOpus = pkgs.writeShellApplication {
     name = "pi-opus";
     runtimeInputs = [ piCodingAgent ];
@@ -390,6 +397,17 @@ in
             input = [ "text" "image" ];
             contextWindow = 1048576;
             maxTokens = 65536;
+          })
+          (magpieGeminiResponses // {
+            id = "group/gemini-deep";
+            name = "Gemini Deep";
+            reasoning = true;
+            input = [ "text" "image" ];
+            contextWindow = 1048576;
+            maxTokens = 65536;
+            thinkingLevelMap = magpieGeminiResponses.thinkingLevelMap // {
+              xhigh = null;
+            };
           })
           (magpieClaudeMessages // {
             id = "group/fable";
@@ -618,6 +636,7 @@ in
       piAstra
       piGemini
       piGeminiSpeed
+      piGeminiDeep
       piSolFast
       piOpus
       piAgyOpus
