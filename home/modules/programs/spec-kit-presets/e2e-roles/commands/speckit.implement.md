@@ -23,14 +23,14 @@ in this session or through another CLI.
 
 | Role | Agent | Model | Contract |
 | --- | --- | --- | --- |
-| Executor | `worker` | `magpie/group/sol:medium` (fallback: `magpie/group/gemini:medium` when `sol` is out of quota) | `.specify/presets/e2e-roles/references/executor.md` |
+| Executor | `worker` | `magpie/group/gemini:medium` (fallback: `magpie/group/sol:medium` when `gemini` is out of quota) | `.specify/presets/e2e-roles/references/executor.md` |
 | Verifier | `worker` | `magpie/group/sol:medium` | `.specify/presets/e2e-roles/references/verifier.md` |
 | Reviewer | `reviewer` | `magpie/group/sol:medium` | `.specify/presets/e2e-roles/references/reviewer.md` |
 
-If an executor launch or run fails because `magpie/group/sol` is out of quota (or `sol` is already
-known to be out of quota), launch a fresh executor with `model: "magpie/group/gemini:medium"` (do
-not `resume` the failed `sol` run), record the fallback in `status.md`, and keep using
-`magpie/group/gemini:medium` for subsequent executor runs while `sol` remains out of quota. If the
+If an executor launch or run fails because `magpie/group/gemini` is out of quota (or `gemini` is already
+known to be out of quota), launch a fresh executor with `model: "magpie/group/sol:medium"` (do
+not `resume` the failed `gemini` run), record the fallback in `status.md`, and keep using
+`magpie/group/sol:medium` for subsequent executor runs while `gemini` remains out of quota. If the
 fallback also fails, stop and report the exact error.
 
 ### Prepare
@@ -77,12 +77,13 @@ identity, the absolute contract path, the paths of spec.md, plan.md, tasks.md an
 `.specify/memory/constitution.md`, the task ids and criteria in scope, the owned paths, the exact
 commands and locks, and the report path. Give paths and line ranges instead of pasting documents.
 
-Use this shape for every role, changing the key, label, phase, agent, model and file names:
+Use this shape for every role, changing the key, label, phase, agent, model and file names. The
+examples here and under **Run a wave** show the primary executor model; use the fallback when it applies:
 
 ```js workflow
 const child = await runs.run("execute-m1", {
   label: "Implement · M1", phase: "implementation", agent: "worker",
-  model: "magpie/group/sol:medium",
+  model: "magpie/group/gemini:medium",
   task: "Act only as the executor. Read <run dir>/executor-brief.md and the contract it names, then complete the assignment. Do not subdelegate.",
   notifyOnComplete: true,
   output: "<run dir>/execute-m1-result.md", outputMode: "file-only",
@@ -115,11 +116,11 @@ every task sequentially. Run each wave like this:
 ```js workflow
 const lanes = await runs.all([
   { key: "m1-s1-a", label: "Implement · M1 step 1 A", phase: "implementation", agent: "worker",
-    model: "magpie/group/sol:medium", worktree: true,
+    model: "magpie/group/gemini:medium", worktree: true,
     task: "Act only as a lane executor. Read <run dir>/m1-s1-a-brief.md and the contract it names, then complete the assignment. Do not subdelegate.",
     output: "<run dir>/m1-s1-a-result.md", outputMode: "file-only" },
   { key: "m1-s1-b", label: "Implement · M1 step 1 B", phase: "implementation", agent: "worker",
-    model: "magpie/group/sol:medium", worktree: true,
+    model: "magpie/group/gemini:medium", worktree: true,
     task: "Act only as a lane executor. Read <run dir>/m1-s1-b-brief.md and the contract it names, then complete the assignment. Do not subdelegate.",
     output: "<run dir>/m1-s1-b-result.md", outputMode: "file-only" },
 ]);
