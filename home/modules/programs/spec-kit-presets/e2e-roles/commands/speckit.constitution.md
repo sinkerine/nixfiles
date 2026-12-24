@@ -28,7 +28,12 @@ Impact Report.
 - Every acceptance criterion MUST map to a test or check in tasks.md.
 - Behavior changes MUST have a test that fails before the change and passes after it.
 - Each milestone in tasks.md MUST end with verification, and the feature MUST end with independent review.
-- Each review scope MUST have at most three review rounds. Confirmed Critical or Important findings block acceptance.
+- Each implementation task MUST receive independent review immediately on completion,
+  before dependent work or integration. Do not batch first reviews.
+- Each scope has at most two rounds: initial review and, only after repair, one
+  focused re-review. Only confirmed Critical findings trigger review repairs or
+  block acceptance. Record Important and Minor notes. If Critical findings remain
+  after round two, stop and escalate to the owner. Mandatory evidence still applies.
 
 ### Human Approval
 

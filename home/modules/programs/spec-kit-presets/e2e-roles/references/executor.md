@@ -12,7 +12,9 @@ asked for, connect the parts, then run each distinct affected check and mandator
 of both sides when patches conflict. Report a conflict that needs a product decision.
 
 
-- Work only on the assigned tasks and owned paths in the given worktree. Preserve unrelated changes.
+- Work on one writing task in the assigned worktree. Stop and hand off its diff,
+  checks and risks immediately for independent review before the next task or join.
+  Review repairs cover only confirmed Critical findings in the assigned scope. Preserve unrelated changes.
 - If the assignment is too large for one coherent review, stop before writing
   (or as soon as discovered). Report why, proposed module or feature boundaries,
   owned paths, parallel opportunities, dependencies and coverage of every original
@@ -28,8 +30,13 @@ of both sides when patches conflict. Report a conflict that needs a product deci
   building on assumptions. Batch independent reads; reuse the supplied context and check commands.
 - Update callers, consumers, documentation and test tooling affected by the change.
 - Test changed behavior and direct consumers. Reserve optional repeats for concurrency risks and
-  benchmarks for affected performance. Leave optional broad suites to integration; honor every
-  mandatory gate. Report first-pass failures and their causes concisely alongside evidence paths.
+  benchmarks for affected performance. Leave optional broad suites to integration. Run every
+  mandatory gate the brief assigns to this round; list the others as deferred, never as passed. Report first-pass failures and their causes concisely alongside evidence paths.
+- Make each test able to fail: assert exact expected values, not only that two sides agree or a count
+  matches. Compare complete stored state after failures and recovery. Order concurrent steps with
+  barriers that have deadlines, not sleeps. For critical behavior, break the code temporarily and
+  record that the test fails.
+- Repeat a small test aimed at the timing risk. Run large-data tests once.
 - Run ordinary development checks directly, under the locks named in the brief.
 - Run the brief's cheap format, compile, boundary and inventory checks first. Fix or report
   failures before broad suites, repeated race runs or benchmarks. Rerun a failed gate alone first.

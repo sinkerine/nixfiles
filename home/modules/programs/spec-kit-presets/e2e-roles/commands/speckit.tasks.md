@@ -38,6 +38,12 @@ are not task boundaries. Keep shared preparation and wiring with the integrator.
 
 ## Task Graph
 
+Include a fresh independent code review immediately after every writing task,
+before the next dependent task or join. Never batch reviews at a phase boundary.
+Only confirmed Critical findings trigger repairs; log other findings. Cap at two
+rounds per scope including one repair review, then escalate unresolved Critical
+defects. Explicit review tasks cover integration and evidence, not repeated task reviews.
+
 This section overrides the template's rules on `[P]`, parallel examples and optional tests.
 
 Tests are required: each behavior change names its test, and each acceptance criterion maps to a task.

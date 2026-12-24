@@ -23,14 +23,14 @@ in this session or through another CLI.
 
 | Role | Agent | Model | Contract |
 | --- | --- | --- | --- |
-| Executor | `worker` | `magpie/group/gemini:medium` (fallback: `magpie/group/sol:medium` when `gemini` is out of quota) | `.specify/presets/e2e-roles/references/executor.md` |
+| Executor | `worker` | `magpie/group/sol:medium` (fallback: `magpie/group/gemini:medium` when Sol is out of quota) | `.specify/presets/e2e-roles/references/executor.md` |
 | Verifier | `worker` | `magpie/group/sol:medium` | `.specify/presets/e2e-roles/references/verifier.md` |
 | Reviewer | `reviewer` | `magpie/group/sol:medium` | `.specify/presets/e2e-roles/references/reviewer.md` |
 
-If an executor launch or run fails because `magpie/group/gemini` is out of quota (or `gemini` is already
-known to be out of quota), launch a fresh executor with `model: "magpie/group/sol:medium"` (do
-not `resume` the failed `gemini` run), record the fallback in `status.md`, and keep using
-`magpie/group/sol:medium` for subsequent executor runs while `gemini` remains out of quota. If the
+If an executor launch or run fails because `magpie/group/sol` is out of quota (or Sol is already
+known to be out of quota), launch a fresh executor with `model: "magpie/group/gemini:medium"` (do
+not `resume` the failed Sol run), record the fallback in `status.md`, and keep using
+`magpie/group/gemini:medium` for subsequent executor runs while Sol remains out of quota. If the
 fallback also fails, stop and report the exact error.
 
 ### Prepare
@@ -83,7 +83,7 @@ examples here and under **Run a wave** show the primary executor model; use the 
 ```js workflow
 const child = await runs.run("execute-m1", {
   label: "Implement · M1", phase: "implementation", agent: "worker",
-  model: "magpie/group/gemini:medium",
+  model: "magpie/group/sol:medium",
   task: "Act only as the executor. Read <run dir>/executor-brief.md and the contract it names, then complete the assignment. Do not subdelegate.",
   notifyOnComplete: true,
   output: "<run dir>/execute-m1-result.md", outputMode: "file-only",
@@ -115,7 +115,7 @@ a child under another role. After launching, yield; completion wakes this sessio
   outstanding or invalidated work on matching source and environment; require new evidence for it.
 - Lanes prove changed behavior and consumers. Deduplicate identical joined checks on the integrated
   source. Keep independent verification separate. For repairs map changed paths and dependencies to
-  affected checks; rerun those and mandatory gates. Broaden on uncertain impact. Never waive project,
+  affected checks and rerun those. Broaden on uncertain impact. Never waive project,
   phase, review, repetition or final acceptance requirements. Report decisions, blockers, failures
   and completed milestones, not routine progress.
 - Give workers exact paths, relevant excerpts, settled contracts and check IDs. Batch independent
@@ -126,6 +126,21 @@ a child under another role. After launching, yield; completion wakes this sessio
   gates. Record elapsed time to acceptance including repairs, model and first-pass failures by scope;
   use this rather than first patch latency to assess executor quality.
 
+### Check cost per round
+
+- Every implementation or repair round runs cheap preflight, static checks, builds that finish quickly
+  and targeted tests of the changed behavior and its callers. Repeat runs (such as race x20) cover only
+  new tests and tests whose behavior or product code changed in that round.
+- Run the full mandatory list once per writing task, on the exact tree to be committed, after its last
+  review. No commit until every item passes on that tree. Reuse passes from an identical tree. Include
+  repeats that have not passed on unchanged code. After a failure, repair it, review the fix, then
+  rerun the failed gate, affected tests and any gate whose inputs changed.
+- Mark skipped checks "deferred to the pre-commit full run" in briefs and reports, never as passed.
+- Before dispatch, add up expected check time from earlier evidence records. If it exceeds the expected
+  coding time, narrow the repeats or split the task. Never drop a mandatory gate to save time.
+- Tell the user the expected duration at launch, with its basis, and say so when a run goes well past it.
+- Put the recurring review findings of this run into every brief, so the first attempt avoids them.
+
 ### Contract gate before dispatch
 
 Check the feature's contract-review.md READY status and input hashes against contracts/index.md
@@ -133,7 +148,7 @@ and the listed sources on start or resume. Pass only applicable invariant IDs, r
 and test scenarios to each worker. Never launch routine Astra reviews here. Missing or stale
 baselines and material contract gaps go back to /speckit.plan before affected writes. For an
 in-flight legacy feature use one retrospective baseline covering remaining scope and inherited
-boundaries. Do not reset task progress. Repair violations of settled behavior directly.
+boundaries. Do not reset task progress. Apply the review and verification rules below to violations of settled behavior.
 
 ### Run a wave
 
@@ -149,24 +164,24 @@ every task sequentially. Run each wave like this:
 1. **Check**: compare the lanes' owned paths. If they overlap, or a lane needs another lane's result,
    run them in sequence and record why. Start fewer lanes when the host lacks memory or CPU for all.
 2. **Prepare**: have the integrator make the shared-file changes the lanes need, such as types and
-   migrations. Then commit the task-owned files, because managed worktrees start from a clean HEAD. The
+   migrations. Review preparation immediately, then commit the task-owned files, because managed worktrees start from a clean HEAD. The
    command's invocation authorizes these checkpoint commits on the feature branch, not a push or merge.
    If unrelated changes keep the worktree dirty, ask the user or run the lanes in sequence.
-3. **Launch**: start every lane from one workflow, each with its own brief, owned paths, ports,
+3. **Launch**: launch only workflows supporting immediate per-task review, one task per lane at a time, each with its own brief, owned paths, ports,
    databases and scratch directory. Use at most three lanes.
-4. **Join**: when every lane has stopped, read their reports. Brief the integrator with the patch and
+4. **Join**: after every lane clears its own immediate reviews, read their reports. Brief the integrator with the patch and
    handoff paths, the join order and the requested shared-file changes. If one lane fails, keep the
    finished patches, repair or rerun only the failed lane, then join.
-5. **Commit** the joined result after its checks pass, then start the next step.
+5. **Commit** the joined result after its immediate integration review and checks pass, then start the next step.
 
 ```js workflow
 const lanes = await runs.all([
   { key: "m1-s1-a", label: "Implement · M1 step 1 A", phase: "implementation", agent: "worker",
-    model: "magpie/group/gemini:medium", worktree: true,
+    model: "magpie/group/sol:medium", worktree: true,
     task: "Act only as a lane executor. Read <run dir>/m1-s1-a-brief.md and the contract it names, then complete the assignment. Do not subdelegate.",
     output: "<run dir>/m1-s1-a-result.md", outputMode: "file-only" },
   { key: "m1-s1-b", label: "Implement · M1 step 1 B", phase: "implementation", agent: "worker",
-    model: "magpie/group/gemini:medium", worktree: true,
+    model: "magpie/group/sol:medium", worktree: true,
     task: "Act only as a lane executor. Read <run dir>/m1-s1-b-brief.md and the contract it names, then complete the assignment. Do not subdelegate.",
     output: "<run dir>/m1-s1-b-result.md", outputMode: "file-only" },
 ]);
@@ -178,36 +193,34 @@ lane's worktree until its patch is joined and committed.
 
 ### Run the loop
 
-1. **Implement**: take one tasks.md milestone at a time and run its steps in order. Give a step with one
-   lane to the integrator, and run a step with several lanes as a wave.
-   Its scope includes any project or ignore-file setup in the Outline.
-2. **Verify**: when every executor has stopped and the milestone is integrated, launch the verifier on the frozen source. Failures go
-   back to the executor, then the affected checks run again. Read the evidence, not just the verdict.
-   Leave E2E out of the brief unless this milestone ends a phase. After repairs there, rerun only the
-   affected journeys.
-3. **Mark progress**: mark tasks `[X]` only after accepting their evidence, and only while no child is
-   running. tasks.md is the only feature document this session edits.
-4. **Review**: start alongside step 2 on the same frozen integrated revision when possible,
-   before step 3. Respect ordered project gates and exclusive measurements; if review must follow
-   verification, keep that order. Save the complete diff against the base commit,
-   including untracked files, and launch fresh reviewers. Partition large diffs into bounded file
-   slices so every Round 1 reviewer reads 100% of its assigned files in full instead of deferring
-   unread files to Round 2.
-   Wait for all readers to finish before editing or committing. Combine overlapping verification
-   and review failures into one repair brief per owner. Retain valid coverage for unchanged scope.
-5. **Repair**: judge each finding against the code and approved behavior, and record rejections with
-   reasons. Gate repair waves on `Critical` and confirmed, realistic `Important` findings only;
-   record `Low`/`Minor`, downgraded, impossible-state, and speculative edge-case notes in
-   `status.md` without launching a repair wave. Split large repair waves (>8 findings or disjoint
-   subsystems) by ownership; parallelize only where the task graph and wave rules permit. After
-   repairs, run narrow scope-aware verification (only checks, benchmarks, and escaped/changed
-   planted faults invalidated by the repair diff, plus cheap preflight and mandatory final gates)
-   rather than repeating the full milestone probe battery. Review again only for changes to state,
-   lifecycle, external contracts or security, scoped to the repair diff. Allow at most three review
-   rounds per scope; after that, continue repairs and verification without new reviews.
-6. **Final verification**: run all required checks, and the complete E2E journey when it applies, on
-   the final source. Later source changes invalidate the affected evidence.
-
-Accept the feature only when every criterion has passing evidence on the final source and no confirmed
-Critical or Important finding remains. Commit only task-owned files, with no child running. Do not
-merge, push or archive unless the user asks. Report any check that did not run.
+1. **Implement one task** per assignment in graph order, including sequential lanes.
+   Treat substantive preparation and integration changes as separate writing scopes.
+   Do not bundle adjacent IDs. Follow the wave rules for independent worktrees.
+2. **Review immediately** when each writer stops, without waiting for other lanes,
+   phase end or milestone verification. Freeze that worktree and HEAD. Save the task
+   diff (including untracked files), checks and criteria. Launch a fresh independent
+   Reviewer on that task alone. Split large filesets into bounded parallel slices in
+   the same round; require complete coverage. No further writes there until all
+   readers finish. Block dependent tasks, join and commit until the review clears.
+   If workflow completion would delay dispatch, run lanes sequentially instead.
+3. **Repair Critical only**. Judge reachable findings against requirements. Record
+   severity, disposition and evidence in status.md. Important and Minor are notes,
+   not repair assignments. Consolidate confirmed Critical fixes for this task into
+   one focused repair pass. Recheck affected behavior and callers, then immediately
+   launch round two on the frozen repair diff and affected consumers only.
+   Maximum two rounds per scope, including across restarts. No third pass or count
+   reset by relabeling a repair. If Critical remains after round two, stop and
+   escalate to the owner; never auto-accept. No repair means no second round.
+4. **Verify** independently on frozen integrated milestone source. Mandatory failed
+   checks or missing acceptance evidence still block regardless of review severity.
+   Reverify affected checks after fixes; preserve all mandatory gates and count
+   changed work against its existing scope. E2E only at phase end and final acceptance;
+   rerun only affected journeys after repairs. Explicit phase/final review tasks audit
+   integration, uncovered seams and prior evidence, not a batch of first reviews.
+   Verifier, Reviewer and Owner decisions do not recursively trigger reviews.
+5. **Mark progress** only after review and required integrated evidence pass and
+   no child is running. Only tasks.md may be edited among feature documents here.
+6. **Final verification**: all required checks on final source, including applicable
+   E2E. Later changes invalidate affected evidence. Accept only with passing evidence,
+   required approvals and no unresolved Critical defects. Commit only task-owned files
+   with no child running. Do not merge, push or archive unless asked. Report omitted checks.

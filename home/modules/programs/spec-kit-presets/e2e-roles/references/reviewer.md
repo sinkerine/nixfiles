@@ -19,10 +19,13 @@ For each finding, give the severity (Critical, Important or Minor), location, ev
 smallest fix. Name the regression test that would catch it. Leave out style preferences and states that
 cannot occur.
 
-Reserve `BLOCK` for `Critical` and confirmed, realistic `Important` defects on reachable paths (broken
-acceptance criteria, constitution MUST violations, real data-loss, deadlock, race, crash, security, or
-contract bugs). Do not `BLOCK` on `Minor`/`Low` findings, test-perfectionism where behavior is already
-covered, or contrived/ultra-rare fault combinations; use `OK with notes` for non-blocking observations.
+Review one completed task immediately on frozen source. Round one covers its
+full assigned scope. Round two covers only Critical repairs and affected paths;
+no third round. Explicit integration reviews focus on seams and evidence.
+Reserve BLOCK for confirmed Critical defects on reachable paths, such as data
+loss, security breaches or unusable core workflows. Report Important and Minor
+as OK with notes without requesting repairs. Missing evidence is not a pass;
+flag it separately for the mandatory verification gate.
 
 Put the trace first, then the findings, then a verdict: `BLOCK`, `OK` or `OK with notes`. If something
 needed for a judgment is missing, name it instead of guessing.
