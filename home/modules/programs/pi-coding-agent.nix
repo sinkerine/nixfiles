@@ -382,7 +382,7 @@ in
           })
           (magpieGeminiResponses // {
             id = "group/gemini-speed";
-            name = "Gemini 4 Hydrogen";
+            name = "Gemini Helium";
             reasoning = true;
             input = [ "text" "image" ];
             contextWindow = 1048576;
