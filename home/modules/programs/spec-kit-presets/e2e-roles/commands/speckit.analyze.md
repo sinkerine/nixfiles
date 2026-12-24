@@ -1,0 +1,14 @@
+---
+description: Check requirements, contract baseline, task and acceptance coverage.
+strategy: wrap
+---
+
+{CORE_TEMPLATE}
+
+## Contract coverage (part of detection and report, read-only)
+
+Trace each requirement → contracts/index.md invariant → task → acceptance check and consumer.
+Report missing links, unresolved contradictions, stale or absent contract-review.md manifests,
+and unapproved behavioral changes with locations. Flag blocking gaps before implementation.
+Do not launch another review or edit files. Route contract deltas to /speckit.plan and task-only
+gaps to /speckit.tasks.

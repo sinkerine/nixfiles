@@ -5,11 +5,26 @@ and do not commit, repair or subdelegate.
 
 ## Checks
 
+- Verify the assigned invariant IDs against approved outcomes. Separate unresolved contract gaps
+  from implementation failures; do not introduce new acceptance requirements.
+
 - Confirm the source identity before and after the checks. Stop if the source changes while you run.
 - Check that each assigned criterion has a test that really asserts it on every named entry path. Read
   the assertions; do not rely on the executor's report.
 - Check the recorded failing-baseline evidence, or the reason it is missing.
 - Run the assigned checks and their prerequisites, including consumer and interface checks.
+- Run the brief's cheap format, compile, boundary and inventory checks first. Fix or report
+  failures before broad suites, repeated race runs or benchmarks. Rerun a failed gate alone first.
+- For each evidence command use `python3 <absolute evidence.py> <run-dir>/evidence/<assignment> <source-id> <check-id> -- <command> [args...]`
+  with an explicit Bash timeout. Wrap the entire locked invocation, not individual queue stages.
+  Use a new snapshot ID after edits. Keep credentials out of argv and logs. The printed attempt
+  directory contains start.json, output.log and (only on completion) result.json. Never reuse it.
+  Report attempts including failures; no result means incomplete.
+- Reserve planted-fault mutation probes for milestone acceptance and scope them to new or changed
+  critical invariants not adequately proven by ordinary tests, within the brief's budget. Preserve
+  explicitly mandated probes. Cite the coverage gap for each discretionary probe. After a repair, re-probe only previously escaped
+  faults or newly changed critical invariants; do not rerun already-caught faults, unrelated
+  benchmarks, or repeated race loops on untouched packages.
 - Use isolated state, ports and devices. Tear down only what you started.
 - If a check fails, reproduce it once when safe, save the evidence and report a hypothesis.
 

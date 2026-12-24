@@ -95,7 +95,53 @@ Send it in the same reply as `subagent({workflow: true, async: true, cwd: "<work
 the same role, use a new key with `resume: "<latest run id>"` and omit `agent` and `model`. Never resume
 a child under another role. After launching, yield; completion wakes this session.
 
+### Checkpoint and verification budget
+
+- Before dispatch, list pending checks in the brief and link it in status.md. Include the absolute
+  path to references/evidence.py beside the contracts, source identity, locks, cheap preflight,
+  required full gates and command deadlines. Use the main checkout's contracts even in detached lanes.
+- On each executor/verifier runs.run (including parallel and resumed children), set
+  `control: { activeNoticeAfterMs: 1260000 }` for a 20-minute maximum command, or use the
+  longest explicit Bash timeout in that brief plus 60 seconds, in milliseconds. Keep short tasks at
+  the default. Never disable failure, supervisor, idle or completion signals. Bound each command
+  separately; include queue and teardown time. Do not poll or narrate healthy work. On an alert,
+  compare per-command output growth, completed attempts and job state against the last checkpoint.
+  Reset the inactivity window on progress, not the absolute deadline. Intervene on failure, blocked
+  requests, missed deadlines or unexpected silence beyond the brief's quiet window.
+- After launch record child run ID and role. At each handoff update status.md with source, host,
+  passed/failed/pending/invalidated check IDs, attempt paths, job IDs and next action. Before reload
+  drain children. After interruption reconcile live runs and jobs with the brief and attempt records
+  first. Reattach to live work; never double-submit. Missing results are incomplete. Resume only
+  outstanding or invalidated work on matching source and environment; require new evidence for it.
+- Lanes prove changed behavior and consumers. Deduplicate identical joined checks on the integrated
+  source. Keep independent verification separate. For repairs map changed paths and dependencies to
+  affected checks; rerun those and mandatory gates. Broaden on uncertain impact. Never waive project,
+  phase, review, repetition or final acceptance requirements. Report decisions, blockers, failures
+  and completed milestones, not routine progress.
+- Give workers exact paths, relevant excerpts, settled contracts and check IDs. Batch independent
+  reads and keep handoffs concise. Use one integrator per wave; for clean joins request only patch
+  application and required combined checks, not a second implementation pass. Put optional full
+  suites at integration, not every lane. Run repeats for concurrency risks, benchmarks for affected
+  performance and optional mutations for critical gaps ordinary tests cannot prove. Keep all required
+  gates. Record elapsed time to acceptance including repairs, model and first-pass failures by scope;
+  use this rather than first patch latency to assess executor quality.
+
+### Contract gate before dispatch
+
+Check the feature's contract-review.md READY status and input hashes against contracts/index.md
+and the listed sources on start or resume. Pass only applicable invariant IDs, resolved decisions
+and test scenarios to each worker. Never launch routine Astra reviews here. Missing or stale
+baselines and material contract gaps go back to /speckit.plan before affected writes. For an
+in-flight legacy feature use one retrospective baseline covering remaining scope and inherited
+boundaries. Do not reset task progress. Repair violations of settled behavior directly.
+
 ### Run a wave
+
+Before dispatch, check module scope against the task-generation sizing rules.
+Dispatch only checkbox IDs; include every mapped requirement in its owner's brief.
+If the scope cannot be reviewed coherently, pause for an approved split, update
+ownership, dependencies and coverage, and refresh briefs before resuming. Never
+silently narrow scope or reset prior evidence or repair budgets.
 
 A step in a tasks.md **Execution** table with more than one lane is a wave. Without such a table, run
 every task sequentially. Run each wave like this:
@@ -141,12 +187,24 @@ lane's worktree until its patch is joined and committed.
    affected journeys.
 3. **Mark progress**: mark tasks `[X]` only after accepting their evidence, and only while no child is
    running. tasks.md is the only feature document this session edits.
-4. **Review**: after every milestone passes, save the complete diff against the base commit,
-   including untracked files, and launch a fresh reviewer.
+4. **Review**: start alongside step 2 on the same frozen integrated revision when possible,
+   before step 3. Respect ordered project gates and exclusive measurements; if review must follow
+   verification, keep that order. Save the complete diff against the base commit,
+   including untracked files, and launch fresh reviewers. Partition large diffs into bounded file
+   slices so every Round 1 reviewer reads 100% of its assigned files in full instead of deferring
+   unread files to Round 2.
+   Wait for all readers to finish before editing or committing. Combine overlapping verification
+   and review failures into one repair brief per owner. Retain valid coverage for unchanged scope.
 5. **Repair**: judge each finding against the code and approved behavior, and record rejections with
-   reasons. Send accepted findings to the executor, then verify again. Review again only for changes
-   to state, lifecycle, external contracts or security. Allow at most three review rounds per scope;
-   after that, continue repairs and verification without new reviews.
+   reasons. Gate repair waves on `Critical` and confirmed, realistic `Important` findings only;
+   record `Low`/`Minor`, downgraded, impossible-state, and speculative edge-case notes in
+   `status.md` without launching a repair wave. Split large repair waves (>8 findings or disjoint
+   subsystems) by ownership; parallelize only where the task graph and wave rules permit. After
+   repairs, run narrow scope-aware verification (only checks, benchmarks, and escaped/changed
+   planted faults invalidated by the repair diff, plus cheap preflight and mandatory final gates)
+   rather than repeating the full milestone probe battery. Review again only for changes to state,
+   lifecycle, external contracts or security, scoped to the repair diff. Allow at most three review
+   rounds per scope; after that, continue repairs and verification without new reviews.
 6. **Final verification**: run all required checks, and the complete E2E journey when it applies, on
    the final source. Later source changes invalidate the affected evidence.
 

@@ -3,7 +3,7 @@ schema_version: "1.0"
 preset:
   id: "e2e-roles"
   name: "E2E Roles"
-  version: "1.4.0"
+  version: "1.6.0"
   description: "Run /speckit.implement through separate executor, verifier and reviewer subagents"
   author: "nixfiles"
   license: "MIT"
@@ -13,6 +13,16 @@ requires:
 
 provides:
   templates:
+    - type: "command"
+      name: "speckit.plan"
+      file: "commands/speckit.plan.md"
+      description: "Review the feature contract baseline once with GPT Astra"
+      strategy: "wrap"
+    - type: "command"
+      name: "speckit.analyze"
+      file: "commands/speckit.analyze.md"
+      description: "Trace contract coverage through acceptance checks"
+      strategy: "wrap"
     - type: "command"
       name: "speckit.implement"
       file: "commands/speckit.implement.md"
