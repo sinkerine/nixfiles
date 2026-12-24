@@ -188,7 +188,12 @@ boundaries. Do not reset task progress. Apply the review and verification rules 
    split large reviews into bounded file slices in one round, not extra implementation assignments.
 4. Consolidate confirmed Critical findings and failed mandatory checks for the original executor.
    Resume its latest run for focused repairs. Record all dispositions; Important and Minor are notes.
-   Reverify affected checks. Round two covers repairs and affected callers only. Keep the two-round
+   Only confirmed Critical bugs justify review-driven refactoring. Make the smallest
+   necessary fix. Do not assign repairs, cleanup or another review for Important or Minor
+   notes, style or speculative improvements. When no Critical remains, advance to the next
+   required gate. Never reset the review budget by renaming or splitting work.
+   Reverify affected checks independently. Round two covers only Critical fixes and
+   affected callers. Keep the two-round
    cap per scope across resumes; escalate unresolved Critical defects or further required review
    to the owner rather than restarting or accepting. Missing evidence blocks acceptance.
 5. Join cleared patches serially through an executor on the integration tree, preserving unrelated

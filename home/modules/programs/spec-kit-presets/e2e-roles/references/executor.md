@@ -8,7 +8,11 @@ Preserve unrelated changes. Report cross-feature decisions or safety blockers pr
 - In an isolated lane edit only owned paths; report needed shared wiring precisely.
 - As integrating executor, apply assigned patches serially, resolve conflicts preserving
   both intents, connect shared files and run affected checks on the integrated source.
-- Repair consolidated confirmed Critical findings and mandatory failures within scope.
+- Only confirmed Critical bugs justify review-driven refactoring. Make the smallest
+  necessary fix. Do not assign repairs, cleanup or another review for Important or Minor
+  notes, style or speculative improvements. When no Critical remains, advance to the next
+  required gate. Never reset the review budget by renaming or splitting work.
+  Resolve mandatory check failures separately; hand off without a cleanup pass.
 - Do not subdelegate, commit, merge, push, activate configuration or mark tasks complete in tasks.md.
 - Follow spec.md, plan.md and the constitution. Make routine decisions yourself. Use
   `contact_supervisor` for missing requirements, scope or authorization.

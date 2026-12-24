@@ -15,9 +15,10 @@ do not prescribe new product behavior or request routine design reviews.
 Read every assigned file in full before issuing a verdict; if the slice is too large to finish in one
 pass, stop and flag the split immediately rather than leaving unread files for a later round.
 
-For each finding, give the severity (Critical, Important or Minor), location, evidence, impact and
-smallest fix. Name the regression test that would catch it. Leave out style preferences and states that
-cannot occur.
+Focus on confirmed Critical bugs. For each, give location, reachable trigger, evidence,
+impact, minimum correction and a regression test. Record incidental Important or Minor
+findings briefly as notes only. Do not request refactoring, cleanup or additional review
+for notes. Omit style preferences and speculative improvements.
 
 Review the complete assigned feature on frozen source, not individual task IDs. Round one covers its
 full assigned scope. Round two covers only Critical repairs and affected paths;

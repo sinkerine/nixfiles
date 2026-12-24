@@ -39,6 +39,10 @@ global waves. Allow at most three concurrent writers in separate worktrees.
 
 Require a fresh independent review and verification per completed feature, not per step.
 Cap review at two rounds including focused Critical repair review; escalate remaining
-Critical findings. Mandatory checks always block on failure. Verify integrated milestones,
+Critical findings. Only confirmed Critical bugs justify review-driven refactoring. Make the smallest
+necessary fix. Do not assign repairs, cleanup or another review for Important or Minor
+notes, style or speculative improvements. When no Critical remains, advance to the next
+required gate. Never reset the review budget by renaming or splitting work.
+Mandatory checks always block on failure. Verify integrated milestones,
 audit seams and retain human gates. Schedule E2E only at phase end and final acceptance.
 Run timing, benchmark and GPU measurements alone.

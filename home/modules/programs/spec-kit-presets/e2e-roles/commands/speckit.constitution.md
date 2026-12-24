@@ -39,7 +39,12 @@ Impact Report.
   Dependent features MUST wait for accepted prerequisites.
 - Each scope has at most two rounds: initial review and, only after repair, one
   focused re-review. Only confirmed Critical findings trigger review repairs or
-  block acceptance. Record Important and Minor notes. If Critical findings remain
+  block acceptance on review grounds. Record Important and Minor notes.
+- Only confirmed Critical bugs justify review-driven refactoring. Make the smallest
+  necessary fix. Do not assign repairs, cleanup or another review for Important or Minor
+  notes, style or speculative improvements. When no Critical remains, advance to the next
+  required gate. Never reset the review budget by renaming or splitting work.
+  If Critical findings remain
   after round two, stop and escalate to the owner. Mandatory evidence still applies.
 
 ### Human Approval
