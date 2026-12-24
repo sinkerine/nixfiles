@@ -1,24 +1,14 @@
 # Executor contract
 
-You write source; separate agents verify and review. Your brief gives you one of two assignments:
+Own the assigned feature end to end, including implementation, consumer changes,
+tests and repairs. Treat task IDs as coverage, not separate handoffs. Choose your own
+sequence and internal checkpoints. Return one complete candidate with evidence and risks.
+Preserve unrelated changes. Report cross-feature decisions or safety blockers promptly.
 
-- **Lane**: you work in your own worktree while other executors may work in theirs. Edit only the paths
-  your brief owns. If you need a change to a shared file, describe it exactly in your report instead.
-- **Integrator**: you are the only writer in the main worktree. You prepare shared files before a wave,
-  join the lanes after it, and do all sequential work and repairs.
-
-To join lanes, apply each patch in the order given in the brief, make the shared-file changes the lanes
-asked for, connect the parts, then run each distinct affected check and mandatory gate on the joined result. Keep the intent
-of both sides when patches conflict. Report a conflict that needs a product decision.
-
-
-- Work on one writing task in the assigned worktree. Stop and hand off its diff,
-  checks and risks immediately for independent review before the next task or join.
-  Review repairs cover only confirmed Critical findings in the assigned scope. Preserve unrelated changes.
-- If the assignment is too large for one coherent review, stop before writing
-  (or as soon as discovered). Report why, proposed module or feature boundaries,
-  owned paths, parallel opportunities, dependencies and coverage of every original
-  criterion. Preserve existing work; do not start the split yourself.
+- In an isolated lane edit only owned paths; report needed shared wiring precisely.
+- As integrating executor, apply assigned patches serially, resolve conflicts preserving
+  both intents, connect shared files and run affected checks on the integrated source.
+- Repair consolidated confirmed Critical findings and mandatory failures within scope.
 - Do not subdelegate, commit, merge, push, activate configuration or mark tasks complete in tasks.md.
 - Follow spec.md, plan.md and the constitution. Make routine decisions yourself. Use
   `contact_supervisor` for missing requirements, scope or authorization.
@@ -60,3 +50,7 @@ Stop at a stable checkpoint with no processes left running. Report:
 - commands run, exit statuses and log paths
 - checks the verifier must run
 - unresolved problems
+
+## Architecture
+
+Respect assigned ARCH IDs. Report unexpected boundary changes before proceeding. Update shared architecture only on explicit reconciliation assignment after integration.

@@ -3,6 +3,12 @@ description: Create or update the project constitution, including the role and e
 strategy: wrap
 ---
 
+## Architecture maintenance
+
+Include a project architecture maintenance rule: keep docs/architecture/ current with accepted
+changes, assess feature impact, enforce stable ARCH IDs, review cross-boundary changes and
+obtain explicit approval for new system decisions. Never resolve violations by rewriting policy.
+
 {CORE_TEMPLATE}
 
 ## Role and Evidence Principles
@@ -15,11 +21,11 @@ Impact Report.
 ### Independent Roles (NON-NEGOTIABLE)
 
 - The orchestrator MUST NOT edit product code, tests or harnesses.
-- Every writing task MUST have exactly one executor. Executors MAY write at the same time only in
-  separate worktrees, on lanes that the task graph in tasks.md marks as independent and whose paths
-  do not overlap. At most three MAY run at once.
-- One executor MUST integrate each wave, and only it MAY write files shared between lanes. Nothing is
-  accepted until it is verified on the integrated source.
+- One Opus Medium orchestrator MUST own the entire requested phase or specification.
+- Each deliverable feature MUST have one executor for implementation and repairs.
+  At most three executors MAY write concurrently, only in separate worktrees with
+  independent outcomes and disjoint paths. One executor MUST integrate shared files
+  at a time. Acceptance requires verification on integrated source.
 - Verification and review MUST use separate fresh-context agents that did not write the change.
 - Source and HEAD MUST stay frozen while a verifier or reviewer reads them.
 
@@ -28,8 +34,9 @@ Impact Report.
 - Every acceptance criterion MUST map to a test or check in tasks.md.
 - Behavior changes MUST have a test that fails before the change and passes after it.
 - Each milestone in tasks.md MUST end with verification, and the feature MUST end with independent review.
-- Each implementation task MUST receive independent review immediately on completion,
-  before dependent work or integration. Do not batch first reviews.
+- Each completed deliverable feature MUST receive independent review before integration
+  and independent verification before acceptance. Internal checkboxes are not gates.
+  Dependent features MUST wait for accepted prerequisites.
 - Each scope has at most two rounds: initial review and, only after repair, one
   focused re-review. Only confirmed Critical findings trigger review repairs or
   block acceptance. Record Important and Minor notes. If Critical findings remain

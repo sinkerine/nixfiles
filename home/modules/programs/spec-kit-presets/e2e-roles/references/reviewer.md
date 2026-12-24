@@ -19,7 +19,7 @@ For each finding, give the severity (Critical, Important or Minor), location, ev
 smallest fix. Name the regression test that would catch it. Leave out style preferences and states that
 cannot occur.
 
-Review one completed task immediately on frozen source. Round one covers its
+Review the complete assigned feature on frozen source, not individual task IDs. Round one covers its
 full assigned scope. Round two covers only Critical repairs and affected paths;
 no third round. Explicit integration reviews focus on seams and evidence.
 Reserve BLOCK for confirmed Critical defects on reachable paths, such as data
@@ -29,3 +29,7 @@ flag it separately for the mandatory verification gate.
 
 Put the trace first, then the findings, then a verdict: `BLOCK`, `OK` or `OK with notes`. If something
 needed for a judgment is missing, name it instead of guessing.
+
+## Architecture
+
+Compare integrated code and architecture against the approved impact, invariants and delta. Report drift and unauthorized boundary changes separately.

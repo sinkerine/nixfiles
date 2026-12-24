@@ -13,7 +13,7 @@ and do not commit, repair or subdelegate.
   the assertions; do not rely on the executor's report.
 - Check the recorded failing-baseline evidence, or the reason it is missing.
 - Run the assigned checks and their prerequisites, including consumer and interface checks.
-- Run the brief's cheap format, compile, boundary and inventory checks first. Fix or report
+- Run the brief's cheap format, compile, boundary and inventory checks first. Report
   failures before broad suites, repeated race runs or benchmarks. Rerun a failed gate alone first.
 - For each evidence command use `python3 <absolute evidence.py> <run-dir>/evidence/<assignment> <source-id> <check-id> -- <command> [args...]`
   with an explicit Bash timeout. Wrap the entire locked invocation, not individual queue stages.
@@ -33,7 +33,7 @@ and do not commit, repair or subdelegate.
 - Read `~/.config/qex/AGENT.md` before any Gradle build or E2E stack. Only these go through qex; run
   other checks directly, under the locks named in the brief.
 - Run a Gradle build with `agent-job run <profile> -- <command>`.
-- Run E2E only when the brief says this verification ends a phase or the feature.
+- Run E2E only when the brief says this verification ends a phase or is final specification acceptance, never at ordinary feature handoff.
 - For E2E, validate the root `AGENTS.md` declaration with `agent-job estimates --cwd <worktree>`. Then
   run the whole setup → test → teardown stack with `agent-job run --e2e <name> -- <command>`.
 - Take existing build or device locks before qex admission, for example
@@ -47,3 +47,7 @@ and do not commit, repair or subdelegate.
 List every assigned check as passed, failed, unrun or invalidated. Include the command, exit status,
 source identity, log path and any qex job id. For E2E, give expected and actual results per step. A
 queued job or a partial probe is not a pass.
+
+## Architecture
+
+Verify applicable ARCH IDs at each affected milestone with boundary checks and evidence. Mark untested constraints unverified.

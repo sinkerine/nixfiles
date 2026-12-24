@@ -3,6 +3,16 @@ description: Design the feature and review one contract baseline before tasks.
 strategy: wrap
 ---
 
+## Architecture maintenance
+
+Before design read docs/architecture/{README,invariants}.md and relevant decisions. If absent,
+record the gap and request /speckit.architecture init before decisions involving shared boundaries.
+Include Architecture impact in plan.md: A0 none (justify), A1 local extension, A2 cross-component,
+A3 system decision. List affected paths, ARCH IDs, consumers, dependencies, ownership changes,
+checks and doc changes. For A2/A3 follow /speckit.architecture propose in the feature directory;
+include the delta in the same independent contract review, not a second call. Require explicit
+user approval for A3 before READY. Never rewrite shared architecture during planning.
+
 {CORE_TEMPLATE}
 
 ## Contract baseline (required before completing design)
@@ -19,7 +29,7 @@ cite existing documents rather than duplicating them, and distinguish proposals 
    exclusions with reasons; do not prescribe private implementation details. Resolve known questions
    against approved sources first. Ask the user for material product decisions.
 2. Identify the baseline by feature and a sorted path → content hash manifest (git hash-object)
-   of spec, plan, applicable constitution, data model, referenced decisions and contract files.
+   of spec, plan, applicable constitution, data model, referenced decisions, applicable architecture files, feature delta and contract files.
    Include the index. Exclude the receipt, generated tasks and reports. Store the manifest in
    `contract-review.md` beside plan.md. Compare with the prior receipt before dispatch.
 3. On the first baseline review the whole feature once, not per milestone, phase, task or lane.

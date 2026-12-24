@@ -17,3 +17,7 @@ Return a concise report:
   smallest resolution, responsible decision maker and a regression test with expected outcome.
 - Nonblocking observations separately. End with READY, DECISION REQUIRED or INCOMPLETE.
   READY means the contract is implementable, not that the implementation passes.
+
+## Architecture
+
+Check A2/A3 deltas against system invariants, ownership and consumers in the same baseline review. Flag missing approval and incompatible assumptions.

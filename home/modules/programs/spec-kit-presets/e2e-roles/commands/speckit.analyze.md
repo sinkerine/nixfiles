@@ -3,6 +3,12 @@ description: Check requirements, contract baseline, task and acceptance coverage
 strategy: wrap
 ---
 
+## Architecture maintenance
+
+Report missing impact, unmapped ARCH IDs, unapproved decisions, stale architecture inputs,
+conflicts with current boundaries, and missing verification or reconciliation tasks.
+Block affected work for material gaps; never edit or approve changes here.
+
 {CORE_TEMPLATE}
 
 ## Contract coverage (part of detection and report, read-only)

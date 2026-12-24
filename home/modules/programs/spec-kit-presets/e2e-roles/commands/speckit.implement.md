@@ -1,19 +1,36 @@
 ---
-description: Execute tasks.md through separate executor, verifier and reviewer subagents.
+description: Own a phase or full specification as Opus Medium; delegate complete features.
 strategy: wrap
 ---
 
-**Role override**: this session is the orchestrator. Follow the prerequisite, checklist, context and
+**Role override**: this session is the persistent delivery orchestrator.
+Before dispatch and on resume confirm model `magpie/group/opus`, thinking `medium`.
+If different, pause for a switch to Opus Medium in this session; never substitute a worker
+model for the orchestrator. An explicit phase limits delivery to that phase; without a selector
+own the entire approved specification through final acceptance. Preserve explicit narrower scopes.
+Carry the same owner across features, checkpoints and phases. Follow the prerequisite, checklist, context and
 hook steps below, but replace every Outline step that sets up, executes, tracks or validates the work
 (steps 4-9 in the default template) with the **Role Dispatch** section at the end. Do not implement,
 test or repair anything in this session.
+
+## Architecture maintenance
+
+On start, resume and before integration compare relevant architecture inputs to the reviewed
+base and current integration target. Revalidate changed assumptions only; route material
+conflicts to planning before affected writes. For legacy plans assess impact before proceeding.
+Pass applicable ARCH IDs, affected paths, delta and check assignments to each role.
+After affected milestone checks and lane integration, dispatch one executor to reconcile approved
+documentation per /speckit.architecture update before final freeze. Keep reviewed pre-change
+hashes as the base; record resulting hashes separately in status.md and verify the exact diff
+against the approved delta on resume. Re-freeze and independently verify changed artifacts.
+Deliver code and docs together; no shared doc edits in parallel lanes.
 
 {CORE_TEMPLATE}
 
 ## Role Dispatch
 
 This section supersedes the Outline steps named in the role override above, including parallel `[P]`
-execution, which follows **Run a wave** below. Run the mandatory
+execution, which follows **Deliver features** below. Run the mandatory
 post-execution hooks and the Completion Report only after final acceptance.
 
 Invoking this command authorizes the subagents below. Launch them as direct children with the
@@ -42,8 +59,8 @@ fallback also fails, stop and report the exact error.
    `git rev-parse --absolute-git-dir`. Keep its `status.md` current: host, phase, active and accepted
    milestones, base commit, approval, child run ids, review rounds, rulings, E2E cost choices,
    evidence paths, any user pause, and the next action. If it already exists, resume from it and keep the
-   review counts. Confirm that any earlier executor has stopped before launching another, except the
-   lanes of one wave.
+   review counts. Track each feature's dependencies, criteria, state, worktree, candidate,
+   latest run IDs and evidence. Reconcile live work before dispatch; never duplicate an owner.
 3. **Coverage**: check that each acceptance criterion maps to a task and a test or check. If not, stop
    and suggest `__SPECKIT_COMMAND_ANALYZE__` or `__SPECKIT_COMMAND_TASKS__`.
 4. **E2E**: read the root `AGENTS.md` for E2E instructions, exemptions and `qex-e2e` declarations. E2E
@@ -78,7 +95,7 @@ identity, the absolute contract path, the paths of spec.md, plan.md, tasks.md an
 commands and locks, and the report path. Give paths and line ranges instead of pasting documents.
 
 Use this shape for every role, changing the key, label, phase, agent, model and file names. The
-examples here and under **Run a wave** show the primary executor model; use the fallback when it applies:
+examples here show the primary executor model; use the fallback when it applies:
 
 ```js workflow
 const child = await runs.run("execute-m1", {
@@ -119,7 +136,7 @@ a child under another role. After launching, yield; completion wakes this sessio
   phase, review, repetition or final acceptance requirements. Report decisions, blockers, failures
   and completed milestones, not routine progress.
 - Give workers exact paths, relevant excerpts, settled contracts and check IDs. Batch independent
-  reads and keep handoffs concise. Use one integrator per wave; for clean joins request only patch
+  reads and keep handoffs concise. Use one writer at a time for integration; for clean joins request only patch
   application and required combined checks, not a second implementation pass. Put optional full
   suites at integration, not every lane. Run repeats for concurrency risks, benchmarks for affected
   performance and optional mutations for critical gaps ordinary tests cannot prove. Keep all required
@@ -131,13 +148,13 @@ a child under another role. After launching, yield; completion wakes this sessio
 - Every implementation or repair round runs cheap preflight, static checks, builds that finish quickly
   and targeted tests of the changed behavior and its callers. Repeat runs (such as race x20) cover only
   new tests and tests whose behavior or product code changed in that round.
-- Run the full mandatory list once per writing task, on the exact tree to be committed, after its last
-  review. No commit until every item passes on that tree. Reuse passes from an identical tree. Include
+- Run the full mandatory list once per integrated feature on the exact tree to be committed.
+  Overlap independent review and checks when isolation permits. No commit until every item passes on that tree. Reuse passes from an identical tree. Include
   repeats that have not passed on unchanged code. After a failure, repair it, review the fix, then
   rerun the failed gate, affected tests and any gate whose inputs changed.
 - Mark skipped checks "deferred to the pre-commit full run" in briefs and reports, never as passed.
 - Before dispatch, add up expected check time from earlier evidence records. If it exceeds the expected
-  coding time, narrow the repeats or split the task. Never drop a mandatory gate to save time.
+  coding time, consolidate duplicate checks and narrow only optional repeats. Never drop a mandatory gate to save time.
 - Tell the user the expected duration at launch, with its basis, and say so when a run goes well past it.
 - Put the recurring review findings of this run into every brief, so the first attempt avoids them.
 
@@ -150,77 +167,39 @@ baselines and material contract gaps go back to /speckit.plan before affected wr
 in-flight legacy feature use one retrospective baseline covering remaining scope and inherited
 boundaries. Do not reset task progress. Apply the review and verification rules below to violations of settled behavior.
 
-### Run a wave
+### Deliver features
 
-Before dispatch, check module scope against the task-generation sizing rules.
-Dispatch only checkbox IDs; include every mapped requirement in its owner's brief.
-If the scope cannot be reviewed coherently, pause for an approved split, update
-ownership, dependencies and coverage, and refresh briefs before resuming. Never
-silently narrow scope or reset prior evidence or repair budgets.
-
-A step in a tasks.md **Execution** table with more than one lane is a wave. Without such a table, run
-every task sequentially. Run each wave like this:
-
-1. **Check**: compare the lanes' owned paths. If they overlap, or a lane needs another lane's result,
-   run them in sequence and record why. Start fewer lanes when the host lacks memory or CPU for all.
-2. **Prepare**: have the integrator make the shared-file changes the lanes need, such as types and
-   migrations. Review preparation immediately, then commit the task-owned files, because managed worktrees start from a clean HEAD. The
-   command's invocation authorizes these checkpoint commits on the feature branch, not a push or merge.
-   If unrelated changes keep the worktree dirty, ask the user or run the lanes in sequence.
-3. **Launch**: launch only workflows supporting immediate per-task review, one task per lane at a time, each with its own brief, owned paths, ports,
-   databases and scratch directory. Use at most three lanes.
-4. **Join**: after every lane clears its own immediate reviews, read their reports. Brief the integrator with the patch and
-   handoff paths, the join order and the requested shared-file changes. If one lane fails, keep the
-   finished patches, repair or rerun only the failed lane, then join.
-5. **Commit** the joined result after its immediate integration review and checks pass, then start the next step.
-
-```js workflow
-const lanes = await runs.all([
-  { key: "m1-s1-a", label: "Implement · M1 step 1 A", phase: "implementation", agent: "worker",
-    model: "magpie/group/sol:medium", worktree: true,
-    task: "Act only as a lane executor. Read <run dir>/m1-s1-a-brief.md and the contract it names, then complete the assignment. Do not subdelegate.",
-    output: "<run dir>/m1-s1-a-result.md", outputMode: "file-only" },
-  { key: "m1-s1-b", label: "Implement · M1 step 1 B", phase: "implementation", agent: "worker",
-    model: "magpie/group/sol:medium", worktree: true,
-    task: "Act only as a lane executor. Read <run dir>/m1-s1-b-brief.md and the contract it names, then complete the assignment. Do not subdelegate.",
-    output: "<run dir>/m1-s1-b-result.md", outputMode: "file-only" },
-]);
-return lanes.map((l) => ({ ok: l.ok, runId: l.runId, report: l.outputReference, artifacts: l.artifactPaths }));
-```
-
-Lane checks guide the lane only. Acceptance evidence comes from the integrated source. Do not remove a
-lane's worktree until its patch is joined and committed.
-
-### Run the loop
-
-1. **Implement one task** per assignment in graph order, including sequential lanes.
-   Treat substantive preparation and integration changes as separate writing scopes.
-   Do not bundle adjacent IDs. Follow the wave rules for independent worktrees.
-2. **Review immediately** when each writer stops, without waiting for other lanes,
-   phase end or milestone verification. Freeze that worktree and HEAD. Save the task
-   diff (including untracked files), checks and criteria. Launch a fresh independent
-   Reviewer on that task alone. Split large filesets into bounded parallel slices in
-   the same round; require complete coverage. No further writes there until all
-   readers finish. Block dependent tasks, join and commit until the review clears.
-   If workflow completion would delay dispatch, run lanes sequentially instead.
-3. **Repair Critical only**. Judge reachable findings against requirements. Record
-   severity, disposition and evidence in status.md. Important and Minor are notes,
-   not repair assignments. Consolidate confirmed Critical fixes for this task into
-   one focused repair pass. Recheck affected behavior and callers, then immediately
-   launch round two on the frozen repair diff and affected consumers only.
-   Maximum two rounds per scope, including across restarts. No third pass or count
-   reset by relabeling a repair. If Critical remains after round two, stop and
-   escalate to the owner; never auto-accept. No repair means no second round.
-4. **Verify** independently on frozen integrated milestone source. Mandatory failed
-   checks or missing acceptance evidence still block regardless of review severity.
-   Reverify affected checks after fixes; preserve all mandatory gates and count
-   changed work against its existing scope. E2E only at phase end and final acceptance;
-   rerun only affected journeys after repairs. Explicit phase/final review tasks audit
-   integration, uncovered seams and prior evidence, not a batch of first reviews.
-   Verifier, Reviewer and Owner decisions do not recursively trigger reviews.
-5. **Mark progress** only after review and required integrated evidence pass and
-   no child is running. Only tasks.md may be edited among feature documents here.
-6. **Final verification**: all required checks on final source, including applicable
-   E2E. Later changes invalidate affected evidence. Accept only with passing evidence,
-   required approvals and no unresolved Critical defects. Commit only task-owned files
-   with no child running. Do not merge, push or archive unless asked. Report omitted checks.
+1. Map approved tasks to independently acceptable outcomes in status.md. One executor owns
+   each feature end to end, including tests and repairs. Checkboxes are coverage, not dispatches.
+   Bundle coupled IDs within a feature; preserve all dependencies, explicit safety checkpoints,
+   shared-file ownership, milestone and human gates. For legacy Execution tables retain required
+   ordering; do not restart completed slices or reset budgets. Reconcile existing assignments first.
+2. Dispatch ready features continuously, not in lockstep batches. Require accepted prerequisites,
+   stable interfaces, disjoint source and test ownership, independent checks and sufficient resources.
+   Use separate worktrees from a clean integrated HEAD, isolated databases, ports and scratch;
+   cap concurrent executors at three. Otherwise serialize. Keep shared changes with one integrating
+   executor. Use independent asynchronous launches so a slow sibling cannot delay a ready result.
+   For managed lanes add worktree: true to the run above and retain the returned patch and worktree.
+   Resolve cross-feature questions; leave implementation sequence and routine choices to the owner.
+3. Freeze each complete candidate (base, HEAD, diff including untracked content and source identity).
+   Directly launch a fresh independent Reviewer and a separate fresh Verifier for applicable checks.
+   Run in parallel when safe; serialize exclusive checks and respect gate order. No writes to that
+   tree until both finish. Other isolated features may continue. Require full feature coverage;
+   split large reviews into bounded file slices in one round, not extra implementation assignments.
+4. Consolidate confirmed Critical findings and failed mandatory checks for the original executor.
+   Resume its latest run for focused repairs. Record all dispositions; Important and Minor are notes.
+   Reverify affected checks. Round two covers repairs and affected callers only. Keep the two-round
+   cap per scope across resumes; escalate unresolved Critical defects or further required review
+   to the owner rather than restarting or accepting. Missing evidence blocks acceptance.
+5. Join cleared patches serially through an executor on the integration tree, preserving unrelated
+   work. Review new wiring, conflicts and affected seams; independently verify on frozen integrated
+   source. Reuse matching evidence only; invalidate affected checks after changes. No duplicate full
+   review of unchanged work. Commit only approved feature files after mandatory checks and review,
+   with no active child on that tree. Invocation authorizes these local checkpoints, not merge,
+   push or archive. Retain isolated worktrees until joined and committed.
+6. Mark covered IDs in tasks.md only after integrated acceptance. Release eligible dependents
+   immediately. Keep scope, approvals and pauses across resumptions. Escalate blockers without
+   declaring completion. At milestone and phase boundaries verify integrated coverage and audit
+   remaining seams. E2E only at phase end and final acceptance; rerun affected journeys after fixes.
+   Continue across approved phases for full-spec delivery. Require all applicable checks on final
+   source, reviews and owner decisions before reporting success. Report omissions and blockers.
