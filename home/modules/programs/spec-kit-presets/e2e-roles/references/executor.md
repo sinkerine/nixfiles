@@ -6,7 +6,13 @@ sequence and internal checkpoints. Return one complete candidate with evidence a
 Preserve unrelated changes. Report cross-feature decisions or safety blockers promptly.
 
 - In an isolated lane edit only owned paths; report needed shared wiring precisely.
-- As integrating executor, apply assigned patches serially, resolve conflicts preserving
+- Start independent work against the recorded stable contracts. Report drift and pause
+  affected work. Defer unavailable producer dependencies; do not invent interfaces or
+  claim integration evidence from isolated checks.
+- For early starts, rebase onto the accepted base when instructed and hand off the frozen
+  combined candidate for full independent verification; prior checks are diagnostic only.
+- As integrating executor, require accepted prerequisites before joining dependent work.
+  Apply assigned patches serially, resolve conflicts preserving
   both intents, connect shared files and run affected checks on the integrated source.
 - Only confirmed Critical bugs justify review-driven refactoring. Make the smallest
   necessary fix. Do not assign repairs, cleanup or another review for Important or Minor

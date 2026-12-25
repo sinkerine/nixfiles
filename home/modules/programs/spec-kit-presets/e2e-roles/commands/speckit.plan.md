@@ -28,6 +28,9 @@ cite existing documents rather than duplicating them, and distinguish proposals 
    recovery, user-visible errors and measurable performance limits. Link source sections. Record
    exclusions with reasons; do not prescribe private implementation details. Resolve known questions
    against approved sources first. Ask the user for material product decisions.
+   For cross-feature dependencies identify which reviewed contracts let consumers start
+   independently, which work needs a producer implementation, and any explicit start gates.
+   Keep prerequisite acceptance as an integration gate even when implementation overlaps.
 2. Identify the baseline by feature and a sorted path → content hash manifest (git hash-object)
    of spec, plan, applicable constitution, data model, referenced decisions, applicable architecture files, feature delta and contract files.
    Include the index. Exclude the receipt, generated tasks and reports. Store the manifest in

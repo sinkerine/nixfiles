@@ -174,8 +174,19 @@ boundaries. Do not reset task progress. Apply the review and verification rules 
    Bundle coupled IDs within a feature; preserve all dependencies, explicit safety checkpoints,
    shared-file ownership, milestone and human gates. For legacy Execution tables retain required
    ordering; do not restart completed slices or reset budgets. Reconcile existing assignments first.
-2. Dispatch ready features continuously, not in lockstep batches. Require accepted prerequisites,
-   stable interfaces, disjoint source and test ownership, independent checks and sufficient resources.
+2. Dispatch independent work continuously within approved scope, including while upstream
+   candidates undergo review, verification or repair. Do not wait for prerequisite acceptance
+   to start work that can be implemented and tested against stable reviewed contracts.
+   Contract-ready means a current READY receipt, settled interface and failure semantics,
+   named producers and consumers, disjoint ownership and independently runnable checks.
+   The orchestrator confirms the interface with its producer and freezes it by recording
+   the reviewed revision and consumer assumptions before dispatch. Record each dependency's contract IDs and revision, permitted work, blocked work and
+   integration prerequisites in status.md and the executor brief. Reassess on resume and
+   each contract, capacity or gate change. Preserve explicit start gates and approvals.
+   Defer work needing unavailable producer code or shared wiring; never assume an API.
+   If a contract changes, pause affected work, invalidate affected evidence, reconcile the
+   baseline through the contract gate and recheck consumers before relying on their work.
+   Require disjoint source and test ownership, independent checks and sufficient resources.
    Use separate worktrees from a clean integrated HEAD, isolated databases, ports and scratch;
    cap concurrent executors at three. Otherwise serialize. Keep shared changes with one integrating
    executor. Use independent asynchronous launches so a slow sibling cannot delay a ready result.
@@ -196,14 +207,20 @@ boundaries. Do not reset task progress. Apply the review and verification rules 
    affected callers. Keep the two-round
    cap per scope across resumes; escalate unresolved Critical defects or further required review
    to the owner rather than restarting or accepting. Missing evidence blocks acceptance.
-5. Join cleared patches serially through an executor on the integration tree, preserving unrelated
+5. Before joining a dependent feature, require integrated acceptance of every prerequisite
+   and confirm the accepted interfaces still match the recorded contracts. For early starts,
+   have the executor rebase onto the current accepted base in isolation, resolve conflicts,
+   then freeze the combined candidate for step 3. Independently rerun all required feature
+   and consumer checks there before integration; pre-rebase results are diagnostic only,
+   overriding evidence reuse. If the base moves, repeat this gate. Never join partial work.
+   Join cleared patches serially through an executor on the integration tree, preserving unrelated
    work. Review new wiring, conflicts and affected seams; independently verify on frozen integrated
    source. Reuse matching evidence only; invalidate affected checks after changes. No duplicate full
    review of unchanged work. Commit only approved feature files after mandatory checks and review,
    with no active child on that tree. Invocation authorizes these local checkpoints, not merge,
    push or archive. Retain isolated worktrees until joined and committed.
-6. Mark covered IDs in tasks.md only after integrated acceptance. Release eligible dependents
-   immediately. Keep scope, approvals and pauses across resumptions. Escalate blockers without
+6. Mark covered IDs in tasks.md only after integrated acceptance. Release newly unblocked
+   work immediately. Keep scope, approvals and pauses across resumptions. Escalate blockers without
    declaring completion. At milestone and phase boundaries verify integrated coverage and audit
    remaining seams. E2E only at phase end and final acceptance; rerun affected journeys after fixes.
    Continue across approved phases for full-spec delivery. Require all applicable checks on final

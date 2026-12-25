@@ -27,14 +27,19 @@ consumers, tests and integration under one owner. Files, layers, line counts and
 are not dispatch boundaries. Split only for separate outcomes or necessary safety gates.
 
 For each milestone provide a delivery table:
-| Feature | Outcome | Covered task IDs | Prerequisites | Owned paths | Acceptance checks |
-| --- | --- | --- | --- | --- | --- |
+| Feature | Outcome | Covered task IDs | Start conditions | Accepted before integration | Owned paths | Acceptance checks |
+| --- | --- | --- | --- | --- | --- | --- |
 
 Map every task once to a feature or explicit gate. Preserve legacy IDs and approvals.
 Check for cycles, missing criteria and hidden dependencies through state, recovery,
 shared files and consumers. Require failing then passing tests for behavior changes.
-Mark [P] only for independently testable features with stable interfaces and disjoint
-ownership. Assign shared wiring to one integrating executor. Schedule by readiness, not
+For each dependency name the reviewed contract IDs and independent work that can start
+on a stable contract, work requiring actual producer code, and any explicit start gates.
+List every upstream prerequisite in the integration column. Do not turn integration order
+into blanket start order. Mark [P] for independently testable work with stable interfaces
+and disjoint ownership; keep one feature owner. Preserve explicit legacy start restrictions
+until the owner approves changing them. Schedule a rebase and full independent verification
+of early dependents on the accepted combined base before integration. Assign shared wiring to one integrating executor. Schedule by readiness, not
 global waves. Allow at most three concurrent writers in separate worktrees.
 
 Require a fresh independent review and verification per completed feature, not per step.

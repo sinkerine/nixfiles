@@ -36,7 +36,13 @@ Impact Report.
 - Each milestone in tasks.md MUST end with verification, and the feature MUST end with independent review.
 - Each completed deliverable feature MUST receive independent review before integration
   and independent verification before acceptance. Internal checkboxes are not gates.
-  Dependent features MUST wait for accepted prerequisites.
+  Independent work within approved scope MUST start as capacity permits once its
+  required contracts are stable and recorded, without waiting for upstream acceptance.
+  Explicit start gates, safety checks and human approvals still apply. Dependent features
+  MUST wait for accepted prerequisites before integration. The orchestrator freezes
+  reviewed interfaces with their producers and pauses affected work on drift. Early
+  dependents MUST rebase onto accepted prerequisites and undergo full independent
+  verification on the combined candidate before integration; earlier checks do not count.
 - Each scope has at most two rounds: initial review and, only after repair, one
   focused re-review. Only confirmed Critical findings trigger review repairs or
   block acceptance on review grounds. Record Important and Minor notes.
