@@ -48,6 +48,9 @@ in
     sing-box
   ];
 
+  # Playwright's downloaded Chromium needs a standard dynamic loader.
+  programs.nix-ld.enable = true;
+
   sops = {
     defaultSopsFile = ./secrets.yaml;
     secrets = {
