@@ -7,16 +7,16 @@
 
 buildNpmPackage {
   pname = "better-paseo";
-  version = "1.5.2";
+  version = "1.10.1";
 
   src = fetchFromGitHub {
     owner = "sinkerine";
     repo = "better-paseo";
-    rev = "1c06c7fbef69fb498796824bfbebfdaf701eab46";
-    hash = "sha256-Ho07/o88DKdcE4eZc33LvxUwp7Oe2oAuQQH5QslmQAA=";
+    rev = "6cd5844093e9ad254d976d0d779312b302da240c";
+    hash = "sha256-uuVw7L1oqvpTirtCwp40LbXWHf/v2615ki9KKsUIUdU=";
   };
 
-  npmDepsHash = "sha256-DHIyXm7ntgz/SfKYZ+wvp+DNsiq4YuMUwKS0lL5V5XA=";
+  npmDepsHash = "sha256-pp46HAPIUGxT4es/JyIMAWlQ6tQYoOGSQQm93EA6LDs=";
   npmFlags = [ "--ignore-scripts" ];
   npmBuildScript = "build:client";
   npmBuildFlags = [
