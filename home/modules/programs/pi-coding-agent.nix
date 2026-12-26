@@ -353,7 +353,7 @@ in
             name = "Sol";
             reasoning = true;
             input = [ "text" "image" ];
-            contextWindow = 500000;
+            contextWindow = 1050000;
             maxTokens = 128000;
           })
           (magpieCodexResponses // {
