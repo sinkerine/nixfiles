@@ -68,7 +68,7 @@ merge the new revision and tell the executor what changed. Write `<run dir>/feat
 worktree, design and contract paths, task IDs and criteria, owned paths, frozen interface revisions,
 check commands, locks, which checks are heavy and go through qex, evidence.py path and report path.
 Run the executor as a Paseo tab in this workspace: `create_agent` with title `<FID> executor`,
-provider `pi/magpie/group/sol`, `settings: { thinkingOptionId: "medium" }`, labels `{ spec, feature:
+provider `pi/magpie/group/gemini`, `settings: { thinkingOptionId: "medium" }`, labels `{ spec, feature:
 <FID>, role: "executor" }`, initial prompt: "Act only as the executor. Your lead is agent <your agent
 ID>. Read <executor brief> and .specify/presets/e2e-roles/references/executor.md, then complete the
 assignment. Write your report to <run dir>/features/<FID>/execute-<n>-result.md, then reply
@@ -79,8 +79,8 @@ Send repairs, rebases and contract changes to the same tab with `send_agent_prom
 report path. A turn that settles without a new report is incomplete: ask once for the report, then
 treat silence as a blocker. If its activity shows no new output or evidence attempt beyond the
 brief's longest command deadline plus its queue time, check the evidence attempts and qex jobs it
-started before intervening. On a Sol quota failure create a fresh tab on provider
-`pi/magpie/group/gemini` (thinking `medium`) pointing at the partial diff and last report, archive
+started before intervening. On a Gemini quota failure create a fresh tab on provider
+`pi/magpie/group/sol` (thinking `medium`) pointing at the partial diff and last report, archive
 the failed tab, and record the fallback. If the executor reports a contract
 gap, pause it and request a contract change from the program orchestrator; do not let it invent
 the interface.

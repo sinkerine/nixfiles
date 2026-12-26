@@ -28,7 +28,7 @@ repository default branch, pushing or archiving; ask for those.
 | Program orchestrator | this session | `magpie/group/opus` medium | this file |
 | Feature lead | Paseo agent, one per feature workspace | `pi/magpie/group/opus`, thinking `medium` | `.specify/presets/e2e-roles/references/feature-lead.md` |
 | Design reviewer | feature lead's `subagent` | `magpie/group/gemini:medium` | `references/feature-lead.md` § Design |
-| Executor | Paseo tab in the feature workspace | `pi/magpie/group/sol`, thinking `medium` (fallback `pi/magpie/group/gemini` on Sol quota) | `references/executor.md` |
+| Executor | Paseo tab in the feature workspace | `pi/magpie/group/gemini`, thinking `medium` (fallback `pi/magpie/group/sol` on Gemini quota) | `references/executor.md` |
 | Reviewer | feature lead's `subagent` | `magpie/group/astra:medium` | `references/reviewer.md` |
 | Verifier | feature lead's `subagent` | `magpie/group/sol:medium` | `references/verifier.md` |
 
