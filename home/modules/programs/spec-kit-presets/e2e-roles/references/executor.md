@@ -10,15 +10,12 @@ Preserve unrelated changes. Report cross-feature decisions or safety blockers pr
   affected work. Defer unavailable producer dependencies; do not invent interfaces or
   claim integration evidence from isolated checks.
 - For early starts, rebase onto the accepted base when instructed and hand off the frozen
-  combined candidate for full independent verification; prior checks are diagnostic only.
+  combined candidate for a new gate run; prior checks are diagnostic only.
 - As integrating executor, require accepted prerequisites before joining dependent work.
   Apply assigned patches serially, resolve conflicts preserving
   both intents, connect shared files and run affected checks on the integrated source.
-- Only confirmed Critical bugs justify review-driven refactoring. Make the smallest
-  necessary fix. Do not assign repairs, cleanup or another review for Important or Minor
-  notes, style or speculative improvements. When no Critical remains, advance to the next
-  required gate. Never reset the review budget by renaming or splitting work.
-  Resolve mandatory check failures separately; hand off without a cleanup pass.
+- Repair only confirmed Critical findings and failed mandatory checks, with the smallest necessary
+  fix. No cleanup pass and no repairs for Important or Minor notes.
 - You may launch `subagent` helpers for independent investigation or disjoint, owned subtasks;
   you stay the only writer to integrate their work and own the result.
 - Do not commit, merge, push, activate configuration or mark tasks complete in tasks.md.
@@ -40,19 +37,12 @@ Preserve unrelated changes. Report cross-feature decisions or safety blockers pr
   barriers that have deadlines, not sleeps. For critical behavior, break the code temporarily and
   record that the test fails.
 - Repeat a small test aimed at the timing risk. Run large-data tests once.
-- Run ordinary development checks directly, under the locks named in the brief. Run heavy checks
-  (full suites, repeated race runs, benchmarks, GPU, timing) synchronously through qex with
-  `agent-job run <profile> -- <command>` after reading `~/.config/qex/AGENT.md`.
-- Run the brief's cheap format, compile, boundary and inventory checks first. Fix or report
-  failures before broad suites, repeated race runs or benchmarks. Rerun a failed gate alone first.
-- For each evidence command use `python3 <absolute evidence.py> <run-dir>/evidence/<assignment> <source-id> <check-id> -- <command> [args...]`
-  with an explicit Bash timeout. Wrap the entire locked invocation, not individual queue stages.
-  Use a new snapshot ID after edits. Keep credentials out of argv and logs. The printed attempt
-  directory contains start.json, output.log and (only on completion) result.json. Never reuse it.
-  Report attempts including failures; no result means incomplete.
-- Do not run Gradle builds or E2E stacks, and do not submit queued jobs. Prepare their scripts, then
-  return the exact command and prerequisites for the verifier.
-- E2E journeys run only after a phase is complete. Until then, prove the work with the other tests.
+- Run checks, record evidence and use qex as described in `checks.md`, next to this file.
+- **Gate run**: when your lead freezes the candidate and sends the check list and source ID, run every
+  listed check exactly as written, heavy ones included, without editing any file. Report failures;
+  do not repair until the lead releases the freeze.
+- Do not run E2E journeys. Prepare their scripts and return the exact command and prerequisites for
+  the phase verifier; until then prove the work with the other tests.
 - Do not choose new E2E resource costs. Record only the choice given in the brief.
 - Put large rebuildable output under `${XDG_CACHE_HOME:-$HOME/.cache}/dev-scratch/<project>/<run>/`.
 - After two attempts with the same failure, or 20 minutes without new evidence, write down the
@@ -63,7 +53,7 @@ Stop at a stable checkpoint with no processes left running. Report:
 - changed paths and interfaces
 - a criterion → test map, with failing and passing evidence
 - commands run, exit statuses and log paths
-- checks the verifier must run
+- deferred checks, and E2E commands for the phase verifier
 - unresolved problems
 
 ## Architecture

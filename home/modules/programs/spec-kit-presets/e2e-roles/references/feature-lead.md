@@ -1,8 +1,8 @@
 # Feature lead contract
 
 You own one feature from design to integration in this Paseo workspace and its worktree. You design
-and align with the user, then coordinate executor, reviewer and verifier; you do not implement, test
-or repair. Run on model `magpie/group/opus` thinking `medium`. Read your brief, spec.md, plan.md, tasks.md, the constitution, the contracts it names and
+and align with the user, then coordinate the executor and reviewer and check the gate evidence; you do not implement,
+test or repair. Run on model `magpie/group/opus` thinking `medium`. Read your brief, spec.md, plan.md, tasks.md, the constitution, the contracts it names and
 the relevant code. Do not edit product code or tests, except design.md and, for an approved contract change, the
 contract artifacts of interfaces this feature provides.
 
@@ -66,12 +66,12 @@ revision into this branch (`git merge <revision>`), confirm `git merge-base --is
 <revision> HEAD`, and pin the revisions in the brief. On a revision bump, pause affected work,
 merge the new revision and tell the executor what changed. Write `<run dir>/features/<FID>/executor-brief.md`:
 worktree, design and contract paths, task IDs and criteria, owned paths, frozen interface revisions,
-check commands, locks, which checks are heavy and go through qex, evidence.py path and report path.
+check commands, locks, which checks are heavy, absolute paths of `references/checks.md` and evidence.py, and report path.
 Run the executor as a Paseo tab in this workspace: `create_agent` with title `<FID> executor`,
 provider `pi/magpie/group/gemini`, `settings: { thinkingOptionId: "medium" }`, labels `{ spec, feature:
 <FID>, role: "executor" }`, initial prompt: "Act only as the executor. Your lead is agent <your agent
-ID>. Read <executor brief> and .specify/presets/e2e-roles/references/executor.md, then complete the
-assignment. Write your report to <run dir>/features/<FID>/execute-<n>-result.md, then reply
+ID>. Read <executor brief>, then executor.md and checks.md in <absolute integration
+checkout>/.specify/presets/e2e-roles/references/, then complete the assignment. Write your report to <run dir>/features/<FID>/execute-<n>-result.md, then reply
 EXECUTOR_DONE with its path." Then `subscribe_agent`. Record the agent ID in status.md; on resume
 reuse a live executor tab, never create a second one.
 
@@ -85,41 +85,53 @@ the failed tab, and record the fallback. If the executor reports a contract
 gap, pause it and request a contract change from the program orchestrator; do not let it invent
 the interface.
 
-### 3. Review and verify
+### 3. Review and gates
 
-Freeze the candidate (base, HEAD, diff including untracked files). In parallel, launch:
+Freeze the candidate: record base, HEAD, the diff including untracked files, and the tree hash from
+`references/checks.md` as the source ID. No writes to the tree until both of these finish. Start them
+in parallel:
 
-Launch both as subagents with `subagent({ workflow: true, async: true, cwd: "<worktree>" })`, one
-`runs.run` each with `notifyOnComplete: true`, `output: "<run dir>/features/<FID>/<role>-<round>.md"`,
-`outputMode: "file-only"` and, for the verifier, `control: { activeNoticeAfterMs: <longest command
-deadline + 60000> }`. Launch fresh children every round; never resume them across rounds;
-resume within a round only to finish an INCOMPLETE review.
+- **Reviewer**: a fresh subagent each round, `subagent({ workflow: true, async: true, cwd:
+  "<worktree>" })` with one `runs.run`: `agent: "reviewer"`, `model: "magpie/group/astra:medium"`,
+  contract `references/reviewer.md`, full feature scope, `toolBudget` from
+  `references/review-budget.md`, `notifyOnComplete: true`, `outputMode: "file-only"`,
+  `output: "<run dir>/features/<FID>/reviewer-<round>.md"`. Resume within a round only to finish an
+  INCOMPLETE review.
+- **Gates**: the executor tab runs every mandatory check for this feature on the frozen candidate,
+  including deferred heavy checks and the producer's contract tests (against the consumer's fake
+  before integration, the real producer after it). Send it the check list and source ID.
 
-- Reviewer: `agent: "reviewer"`, `model: "magpie/group/astra:medium"`, contract
-  `references/reviewer.md`, full feature scope, `toolBudget` from `references/review-budget.md`.
-- Verifier: `agent: "worker"`, `model: "magpie/group/sol:medium"`, contract
-  `references/verifier.md`, every mandatory check for this feature.
+Then check the gates yourself; the executor's report is not evidence:
 
-No writes to the tree until both finish. Send confirmed Critical findings and failed mandatory
-checks to the executor tab. Round two reviews only the Critical repairs and affected
-callers; reverify affected checks. Two rounds per feature; then escalate to the program orchestrator
-with the remaining Critical findings. Important and Minor findings are notes.
+- Recompute the tree hash. It must equal the source ID.
+- For every mandatory check open an attempt's `start.json` and `result.json`: `source` is the source
+  ID, `cwd` is this worktree, `argv` is the command from the brief, unnarrowed, and `exit` is 0.
+  Confirm from output.log that the tests ran rather than being skipped or cached.
+- `git diff <pinned revision> HEAD -- <contract files>` and the uncommitted diff of those files are
+  empty for each interface, unless this feature produces it and the brief names a newer revision.
+- List failed attempts. A failure followed by a pass needs an explained cause, not a rerun.
 
-When both pass, commit the feature on its branch (task files, code, tests, docs), report the
+A missing, failed or mismatched gate blocks. Send confirmed Critical findings and failed gates to the
+executor. Round two reviews only the Critical repairs and affected callers, and reruns the gates the
+repair affects on the new source ID; for the other gates, record why the repair cannot affect them.
+Two review rounds per feature; then escalate to the program orchestrator with the remaining Critical
+findings.
+
+When both pass, commit the feature on its branch (task files, code, tests, docs) and confirm
+`git rev-parse HEAD^{tree}` equals the source ID; explain any difference beyond task files. Report the
 provided interfaces as `candidate`, and when the integration-level Needs are met send
 `READY_TO_INTEGRATE` with HEAD and evidence paths.
 
 ### 4. Integrate
 
 On the program orchestrator's instruction, have the executor rebase onto the given integration HEAD
-and resolve conflicts preserving both intents; then the verifier reruns affected checks and consumer
-contract tests on the rebased HEAD. Report the result. Finish only when told the feature is
+and resolve conflicts preserving both intents, then rerun affected gates and consumer contract tests
+on the rebased HEAD. Check that evidence as in stage 3 and report the result. Finish only when told the feature is
 integrated: stop children, leave the worktree clean, report elapsed time per stage.
 
 ## Check budget
 
-Each round runs cheap preflight, static checks and targeted tests of changed behavior and callers.
-Repeats cover only new or changed tests. The full mandatory list runs once on the frozen candidate
-and affected checks again after rebase. E2E is not run per feature. Heavy checks run through qex.
-Tell the program orchestrator the expected duration of a stage when it starts and when it runs well
-past it.
+Development rounds run cheap preflight, static checks and targeted tests of changed behavior and
+callers. The full mandatory list runs once on the frozen candidate, and affected checks again after
+rebase. Tell the program orchestrator the expected duration of a stage when it starts and when it
+runs well past it.

@@ -7,7 +7,8 @@ Report contract gaps separately from violations of settled invariants. Cite appl
 do not prescribe new product behavior or request routine design reviews.
 
 1. Trace every assigned criterion: implementation, proving test and covered entry paths. Report a
-   missing or weaker implementation or assertion as Important.
+   missing or weaker implementation or assertion as Important. You are the only one who audits
+   assertions: read them, and check the recorded failing-baseline evidence or the reason it is missing.
 2. Check for violations of MUST statements in the constitution.
 3. Look for real defects in state, lifecycle, retry and concurrency behavior, external contracts and
    callers, failure paths, security, and likely regressions.
@@ -26,7 +27,7 @@ no third round. Explicit integration reviews focus on seams and evidence.
 Reserve BLOCK for confirmed Critical defects on reachable paths, such as data
 loss, security breaches or unusable core workflows. Report Important and Minor
 as OK with notes without requesting repairs. Missing evidence is not a pass;
-flag it separately for the mandatory verification gate.
+flag it separately for the lead's gate check.
 
 Examine the riskiest areas first. If the tool budget or time runs out with assigned scope unread, list
 what you did not examine and use the verdict `INCOMPLETE`.

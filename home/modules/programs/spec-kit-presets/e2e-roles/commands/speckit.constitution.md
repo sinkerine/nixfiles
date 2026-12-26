@@ -20,9 +20,12 @@ Impact Report.
 
 ### Independent Review and Verification (NON-NEGOTIABLE)
 
-- Review and verification MUST use separate fresh-context agents that did not write the change.
-- Source and HEAD MUST stay frozen while a verifier or reviewer reads them.
-- Acceptance requires verification on integrated source.
+- Every completed feature MUST pass review by a fresh-context agent that did not write the change.
+- Every mandatory check of a feature MUST pass on its frozen candidate before integration, with
+  recorded evidence checked by an agent that did not write the change.
+- Every phase and the final result MUST pass verification on integrated source, run by a
+  fresh-context agent that wrote none of it.
+- Source and HEAD MUST stay frozen during a review, gate run or verification.
 
 ### Evidence-Gated Acceptance
 

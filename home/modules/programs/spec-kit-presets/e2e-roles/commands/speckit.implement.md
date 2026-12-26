@@ -30,7 +30,7 @@ repository default branch, pushing or archiving; ask for those.
 | Design reviewer | feature lead's `subagent` | `magpie/group/gemini:medium` | `references/feature-lead.md` § Design |
 | Executor | Paseo tab in the feature workspace | `pi/magpie/group/gemini`, thinking `medium` (fallback `pi/magpie/group/sol` on Gemini quota) | `references/executor.md` |
 | Reviewer | feature lead's `subagent` | `magpie/group/astra:medium` | `references/reviewer.md` |
-| Verifier | feature lead's `subagent` | `magpie/group/sol:medium` | `references/verifier.md` |
+| Verifier | this session's `subagent`, phase end and final acceptance only | `magpie/group/sol:medium` | `references/verifier.md` |
 
 Use Paseo MCP tools (`tool_search` "paseo", or codemode namespace `paseo`); fall back to the `paseo`
 CLI. If workspace or agent creation fails, stop and report the exact error.
@@ -41,7 +41,7 @@ CLI. If workspace or agent creation fails, stop and report the exact error.
    Otherwise, or after material changes, ask for explicit approval first.
 2. **Contract gate**: require a READY contract-review.md matching current inputs; otherwise return
    to `/speckit.plan`. Require every selected feature to declare `Provides` and `Needs` per the
-   dependency model below; otherwise return to `/speckit.tasks`.
+   dependency model; otherwise return to `/speckit.tasks`.
 3. **Run directory**: `<common>/speckit/<spec dir name>/`, with `<common>` from
    `git rev-parse --path-format=absolute --git-common-dir`, so every feature worktree sees it. Keep:
    - `status.md`: integration branch and HEAD, scope, approvals, per feature its workspace ID,
@@ -50,40 +50,16 @@ CLI. If workspace or agent creation fails, stop and report the exact error.
    - `features/<FID>/brief.md`: written by you, read by that feature's orchestrator.
    On resume reconcile with `list_workspaces`/`list_agents` first; never create a second
    workspace or orchestrator for a feature that has a live one. Never move, re-register or
-   replace a feature's workspace or lead while its review round or verifier is running; wait for
+   replace a feature's workspace or lead while its review round or gate run is active; wait for
    it to finish so its result is not lost.
 4. **E2E**: read root `AGENTS.md` E2E declarations. E2E runs once at phase end and in final
    acceptance on the integration branch, never per feature. Missing journeys or new resource
    costs need the user's choice before they run.
 
-### Dependency model: interfaces, not features
+### Dependency model
 
-Dependencies point at interfaces with a readiness level, never at whole features. A stage waits only
-on its own edges, so a slow producer blocks the smallest possible part of a consumer.
-
-- **Interface** `IF-<name>`: an API, schema/migration version, event, file format, CLI or shared
-  wiring point, defined in `contracts/` with exactly one producing feature.
-- **Levels** (monotonic): `contract` (interface text frozen at a recorded revision) →
-  `candidate` (producer code reviewed and verified on its branch) → `integrated` (on the
-  integration branch).
-- **Default needs**: design and execution need `contract`; integration needs `integrated`. A
-  consumer builds against the frozen contract with consumer-owned fakes and runs the producer's
-  contract tests once integrated. Requiring `candidate` or `integrated` earlier needs a recorded
-  reason (e.g. behavior too subtle to fake).
-- **Executable contracts**: a contract is the text in `contracts/IF-<name>.md` plus its code
-  artifacts: shared types, interface or schema definitions (Go interface/types package, OpenAPI,
-  protobuf, SQL migration header) and the producer-owned contract test suite. Both sides compile
-  against the same artifact files; nobody re-types the interface. Only the producer may change
-  them, and only through a new revision.
-- **Contracts come from `/speckit.plan`**: every interface starts at level `contract`, revision
-  r1 = the commit holding the READY contract baseline. No feature waits on another feature's
-  design. An interface discovered later is a contract change.
-- **Hotspots**: shared schema versions, migrations, global registries and shared wiring get one
-  owner. When two features need to edit the same hotspot, extract it into a small seam feature
-  that lands first, or assign it to the producer and give consumers an `IF-` edge.
-- **Cycles** mean a missing interface: extract it into its own contract or seam feature.
-- **Change**: a contract change bumps its revision. Only consumers of that interface pause the
-  affected work and revalidate; nothing else stops.
+Read `.specify/presets/e2e-roles/references/dependencies.md`: interfaces, readiness levels, hotspots
+and contract changes.
 
 `deps.md` is a table: interface, producer, revision, level, consumers with the stage that needs it,
 and waiters. You own it. Feature leads request transitions; you record them and notify each
@@ -139,9 +115,7 @@ checks by host capacity.
   The producer's lead writes a new or revised contract on its branch; before copying it, run the
   targeted contract review of `/speckit.plan` step 3-5 on the changed interface.
   Consumers read it with `git show <revision>:contracts/IF-<name>.md` or rebase onto it.
-- Heavy checks (full suites, repeated race runs, benchmarks, GPU, timing, Gradle, E2E) run through
-  qex (`agent-job run`, see `~/.config/qex/AGENT.md`) with their resource claims. State this in
-  every brief.
+- Checks run per `references/checks.md`. Put the project's locks and resource claims in every brief.
 
 ### Batched design decisions
 
@@ -156,10 +130,10 @@ whose questions need extended discussion goes to its lead's tab instead.
 
 Integration is a serial queue on the integration branch, in dependency order, first ready first.
 
-1. A feature lead reports `READY_TO_INTEGRATE` with branch HEAD, reviews and verification.
+1. A feature lead reports `READY_TO_INTEGRATE` with branch HEAD, review reports and gate evidence.
 2. Check its `integrated`-level needs are met. Tell it to rebase onto the current integration
-   HEAD; its executor resolves conflicts and its verifier reruns the affected checks and the
-   consumer contract tests on the rebased HEAD. Pre-rebase evidence is diagnostic only.
+   HEAD; its executor resolves conflicts and reruns the affected gates and the consumer contract
+   tests on the rebased HEAD; the lead checks that evidence. Pre-rebase evidence is diagnostic only.
 3. With no other integration in flight, `git merge --ff-only <branch>` in this checkout. If the
    integration branch moved meanwhile, repeat step 2.
 4. Mark its provided interfaces `integrated` and its task IDs complete in tasks.md, commit that,
@@ -167,8 +141,9 @@ Integration is a serial queue on the integration branch, in dependency order, fi
    the user's approval.
 
 At phase end and final acceptance launch a fresh verifier (`subagent`, `magpie/group/sol:medium`,
-`references/verifier.md`) on the integration branch for integrated seams and E2E, and a fresh
-reviewer (`magpie/group/astra:medium`, `toolBudget` from `references/review-budget.md`) for
-cross-feature seams only. Route failures to the owning
-feature lead. Report completed features, open blockers, known limits and elapsed time per
-feature and stage (design, execution, review, verification, waiting on dependencies, waiting on user).
+`references/verifier.md`) on the integration branch for the full mandatory list, integrated seams
+and E2E. This is the independent verification the constitution requires; never skip it. Launch a
+fresh reviewer (`magpie/group/astra:medium`, `toolBudget` from `references/review-budget.md`) for
+cross-feature seams only when two or more features of the phase changed the same interface or
+hotspot, or when tasks.md schedules one. Route failures to the owning feature lead. Report completed features, open blockers, known limits and elapsed time per
+feature and stage (design, execution, review and gates, waiting on dependencies, waiting on user).
