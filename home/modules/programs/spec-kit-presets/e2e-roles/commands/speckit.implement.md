@@ -89,17 +89,26 @@ waiting orchestrator with `send_agent_prompt` immediately.
 
 ### Launch features
 
+**Root project**: every feature workspace belongs to the repository's root Paseo project, never to a
+project of its own. Before the first launch find the project whose path is the main worktree (first
+entry of `git worktree list`) with `paseo project ls --json`; if there is none, register that path
+with `paseo project create`. Record its ID in status.md and pass it as `projectId` in every
+`create_workspace`, also with `isolation: "local"`: without it Paseo registers an adopted worktree as
+a separate project. Check the returned `projectId` before creating an agent; if it differs, stop and
+report.
+
 For each selected feature, as soon as its design-stage needs are met (normally immediately):
 
 1. Write `features/<FID>/brief.md`: Design mode (`full`/`skip`); spec, plan, tasks, constitution and contract paths; covered
    task IDs and acceptance criteria; Provides/Needs with current levels; owned paths and hotspots;
    integration branch; the run directory; your agent ID; known cross-feature rulings.
-2. `create_workspace` with `isolation: "worktree"`, `mode: "branch-off"`, `path` = this checkout,
+2. `create_workspace` with `projectId` = the root project, `isolation: "worktree"`,
+   `mode: "branch-off"`, `path` = this checkout,
    `branchName: "<spec short name>-<fid>"`, `baseBranch: "refs/heads/<integration branch>"`,
    title `<FID> <outcome>`, metadata `{ spec, feature, programAgentId }`.
    **Existing work**: if tasks.md lists a worktree for the feature under "Existing work", use it and
    never create a new one. Resolve its path, check that no live workspace or agent uses it, then
-   `create_workspace` with `isolation: "local"` and that `path`, same title and metadata. Before
+   `create_workspace` with `isolation: "local"`, that `path`, same `projectId`, title and metadata. Before
    starting the lead, in that worktree: switch to the listed branch, or create it at the current
    HEAD, keeping all uncommitted files; commit them there as `wip(<FID>): existing work`; merge
    the integration branch. If the merge conflicts, leave it for the feature's executor and say so

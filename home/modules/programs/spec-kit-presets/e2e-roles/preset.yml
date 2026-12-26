@@ -3,7 +3,7 @@ schema_version: "1.0"
 preset:
   id: "e2e-roles"
   name: "E2E Roles"
-  version: "2.1.0"
+  version: "2.1.1"
   description: "Program orchestrator and per-feature leads in Paseo worktree workspaces"
   author: "nixfiles"
   license: "MIT"
