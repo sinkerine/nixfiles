@@ -26,8 +26,8 @@ repository default branch, pushing or archiving; ask for those.
 | Role | Runs as | Model | Contract |
 | --- | --- | --- | --- |
 | Program orchestrator | this session | `magpie/group/opus` medium | this file |
-| Feature lead | Paseo agent, one per feature workspace | `pi/magpie/group/opus`, thinking `high` for design, then `medium` | `.specify/presets/e2e-roles/references/feature-lead.md` |
-| Design consultant | feature lead's `subagent` | `magpie/group/gemini:high` | `designer.md` |
+| Feature lead | Paseo agent, one per feature workspace | `pi/magpie/group/opus`, thinking `medium` | `.specify/presets/e2e-roles/references/feature-lead.md` |
+| Design consultant | feature lead's `subagent` | `magpie/group/gemini:medium` | `designer.md` |
 | Executor | Paseo tab in the feature workspace | `pi/magpie/group/sol`, thinking `medium` (fallback `pi/magpie/group/gemini` on Sol quota) | `references/executor.md` |
 | Reviewer | feature lead's `subagent` | `magpie/group/astra:medium` | `references/reviewer.md` |
 | Verifier | feature lead's `subagent` | `magpie/group/sol:medium` | `references/verifier.md` |
@@ -115,7 +115,7 @@ For each selected feature, as soon as its design-stage needs are met (normally i
    in the brief. Never reset, clean or stash. If the path is missing or its state differs from
    tasks.md, stop and ask.
 3. `create_agent` in that workspace: title `<FID> lead`, provider `pi/magpie/group/opus`,
-   `settings: { thinkingOptionId: "high" }`, labels `{ spec, feature: <FID>, role:
+   `settings: { thinkingOptionId: "medium" }`, labels `{ spec, feature: <FID>, role:
    "feature-lead" }`, initial prompt: "Act as the feature lead. Read
    <absolute integration checkout>/.specify/presets/e2e-roles/references/feature-lead.md, then
    <brief path>." Then

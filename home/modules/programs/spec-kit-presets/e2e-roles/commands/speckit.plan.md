@@ -50,7 +50,7 @@ cite existing documents rather than duplicating them, and distinguish proposals 
    executor or Sol implementation reviewer. Freeze source and HEAD. Write a brief outside the checkout
    naming the manifest, absolute input paths, relevant excerpts and
    `.specify/presets/e2e-roles/references/contract-reviewer.md`. Use subagents_enable if needed,
-   then subagent with agent `reviewer`, model `magpie/group/astra:high`, the brief, and a
+   then subagent with agent `reviewer`, model `magpie/group/astra:medium`, the brief, and a
    `toolBudget` from `.specify/presets/e2e-roles/references/review-budget.md`. No fallback,
    delegation by the child, or self-approval. On interruption reconcile the run ID and resume the
    same review. On unavailable tools, failed launch, changed inputs or incomplete coverage, stop
