@@ -32,6 +32,11 @@
 
   my.programs.baidupcs-go.enable = true;
 
+  my.programs.qex = {
+    cpuBudget = "50%";
+    memoryBudget = "50%";
+  };
+
   # Load the passphrase-protected ~/.ssh/id_ed25519 into the shared
   # $XDG_RUNTIME_DIR/ssh-agent (also used by Paseo agents) on the first
   # interactive zsh login. keychain 3 would spawn a separate agent instead.
