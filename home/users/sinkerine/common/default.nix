@@ -30,7 +30,9 @@
   programs.git = {
     enable = true;
     ignores = [
-      ".pi/"
+      # Pi tools keep runtime state in .pi; only shared project commands belong in Git.
+      "**/.pi/*"
+      "!**/.pi/prompts/"
     ];
     settings = {
       user.name = "sinkerine";
