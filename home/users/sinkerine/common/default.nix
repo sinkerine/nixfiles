@@ -30,9 +30,17 @@
   programs.git = {
     enable = true;
     ignores = [
-      # Pi tools keep runtime state in .pi; only shared project commands belong in Git.
+      # Pi tools keep runtime state in .pi; only shared project configuration belongs in Git.
+      # mcp.json stays ignored because it can hold tokens; use `git add -f` when it has none.
       "**/.pi/*"
       "!**/.pi/prompts/"
+      "!**/.pi/skills/"
+      "!**/.pi/extensions/"
+      "!**/.pi/themes/"
+      "!**/.pi/agents/"
+      "!**/.pi/settings.json"
+      "!**/.pi/SYSTEM.md"
+      "!**/.pi/APPEND_SYSTEM.md"
     ];
     settings = {
       user.name = "sinkerine";
