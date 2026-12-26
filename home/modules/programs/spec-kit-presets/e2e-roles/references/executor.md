@@ -19,9 +19,12 @@ Preserve unrelated changes. Report cross-feature decisions or safety blockers pr
   notes, style or speculative improvements. When no Critical remains, advance to the next
   required gate. Never reset the review budget by renaming or splitting work.
   Resolve mandatory check failures separately; hand off without a cleanup pass.
-- Do not subdelegate, commit, merge, push, activate configuration or mark tasks complete in tasks.md.
+- You may launch `subagent` helpers for independent investigation or disjoint, owned subtasks;
+  you stay the only writer to integrate their work and own the result.
+- Do not commit, merge, push, activate configuration or mark tasks complete in tasks.md.
 - Follow spec.md, plan.md and the constitution. Make routine decisions yourself. Use
-  `contact_supervisor` for missing requirements, scope or authorization.
+  Paseo `send_agent_prompt` to your lead (agent ID in your first prompt) for missing
+  requirements, scope or authorization, then wait for the answer on affected work.
 - For each behavior change, write the test first and record its expected failure. Then implement and
   record the pass. If the baseline cannot run, say why. Do the same for repairs.
 - Cover every named entry path and state transition. Do not weaken, skip or mock away required behavior.
@@ -37,7 +40,9 @@ Preserve unrelated changes. Report cross-feature decisions or safety blockers pr
   barriers that have deadlines, not sleeps. For critical behavior, break the code temporarily and
   record that the test fails.
 - Repeat a small test aimed at the timing risk. Run large-data tests once.
-- Run ordinary development checks directly, under the locks named in the brief.
+- Run ordinary development checks directly, under the locks named in the brief. Run heavy checks
+  (full suites, repeated race runs, benchmarks, GPU, timing) synchronously through qex with
+  `agent-job run <profile> -- <command>` after reading `~/.config/qex/AGENT.md`.
 - Run the brief's cheap format, compile, boundary and inventory checks first. Fix or report
   failures before broad suites, repeated race runs or benchmarks. Rerun a failed gate alone first.
 - For each evidence command use `python3 <absolute evidence.py> <run-dir>/evidence/<assignment> <source-id> <check-id> -- <command> [args...]`

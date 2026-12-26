@@ -16,6 +16,7 @@ Return a concise report:
 - For each blocking gap: requirement and location, concrete scenario, conflicting outcomes,
   smallest resolution, responsible decision maker and a regression test with expected outcome.
 - Nonblocking observations separately. End with READY, DECISION REQUIRED or INCOMPLETE.
+  Use INCOMPLETE and list the unread scope if the tool budget or time ran out.
   READY means the contract is implementable, not that the implementation passes.
 
 ## Architecture

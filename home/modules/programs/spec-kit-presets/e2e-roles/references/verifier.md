@@ -28,10 +28,18 @@ and do not commit, repair or subdelegate.
 - Use isolated state, ports and devices. Tear down only what you started.
 - If a check fails, reproduce it once when safe, save the evidence and report a hypothesis.
 
+## Contracts
+
+For each interface in the brief, check that `git diff <pinned revision> HEAD -- <contract files>`
+is empty, unless this feature produces the interface and the brief names a newer revision. Run the
+producer's contract tests against the producer implementation, or against the consumer's fake before
+integration and the real producer after it. A drift is a failed mandatory check.
+
 ## Queued work
 
-- Read `~/.config/qex/AGENT.md` before any Gradle build or E2E stack. Only these go through qex; run
-  other checks directly, under the locks named in the brief.
+- Read `~/.config/qex/AGENT.md` before any heavy check. Gradle builds, E2E stacks, full suites,
+  repeated race runs, benchmarks, GPU and timing checks go through qex; run other checks directly,
+  under the locks named in the brief.
 - Run a Gradle build with `agent-job run <profile> -- <command>`.
 - Run E2E only when the brief says this verification ends a phase or is final specification acceptance, never at ordinary feature handoff.
 - For E2E, validate the root `AGENTS.md` declaration with `agent-job estimates --cwd <worktree>`. Then

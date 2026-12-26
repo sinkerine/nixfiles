@@ -31,8 +31,14 @@ cite existing documents rather than duplicating them, and distinguish proposals 
    For cross-feature dependencies identify which reviewed contracts let consumers start
    independently, which work needs a producer implementation, and any explicit start gates.
    Keep prerequisite acceptance as an integration gate even when implementation overlaps.
+   Settle every cross-feature decision here: architecture, data model, the single owner of each
+   shared hotspot (schema versions, migrations, registries, shared wiring) and every interface
+   between features. For each interface write `contracts/IF-<name>.md` naming its producer plus
+   its code artifacts: shared types, interface or schema definitions and contract tests that
+   compile and fail until the producer implements them. No implementation or fakes. These are
+   the only cross-feature design inputs; feature leads design internals only.
 2. Identify the baseline by feature and a sorted path → content hash manifest (git hash-object)
-   of spec, plan, applicable constitution, data model, referenced decisions, applicable architecture files, feature delta and contract files.
+   of spec, plan, applicable constitution, data model, referenced decisions, applicable architecture files, feature delta, contract files and contract code artifacts.
    Include the index. Exclude the receipt, generated tasks and reports. Store the manifest in
    `contract-review.md` beside plan.md. Compare with the prior receipt before dispatch.
 3. On the first baseline review the whole feature once, not per milestone, phase, task or lane.
@@ -44,7 +50,8 @@ cite existing documents rather than duplicating them, and distinguish proposals 
    executor or Sol implementation reviewer. Freeze source and HEAD. Write a brief outside the checkout
    naming the manifest, absolute input paths, relevant excerpts and
    `.specify/presets/e2e-roles/references/contract-reviewer.md`. Use subagents_enable if needed,
-   then subagent with agent `reviewer`, model `magpie/group/astra:high`, and the brief. No fallback,
+   then subagent with agent `reviewer`, model `magpie/group/astra:high`, the brief, and a
+   `toolBudget` from `.specify/presets/e2e-roles/references/review-budget.md`. No fallback,
    delegation by the child, or self-approval. On interruption reconcile the run ID and resume the
    same review. On unavailable tools, failed launch, changed inputs or incomplete coverage, stop
    before tasks and report the blocker.
@@ -54,3 +61,5 @@ cite existing documents rather than duplicating them, and distinguish proposals 
    reviewed alternatives; only a material delta outside reviewed options needs targeted review.
    Mark the gate READY only with complete coverage and no unresolved blockers; otherwise BLOCKED.
    This gate does not replace human approval, code review or independent verification.
+6. When READY, commit the contract files and artifacts alone; that commit is revision r1 of
+   every interface, recorded in contracts/index.md.

@@ -28,7 +28,10 @@ loss, security breaches or unusable core workflows. Report Important and Minor
 as OK with notes without requesting repairs. Missing evidence is not a pass;
 flag it separately for the mandatory verification gate.
 
-Put the trace first, then the findings, then a verdict: `BLOCK`, `OK` or `OK with notes`. If something
+Examine the riskiest areas first. If the tool budget or time runs out with assigned scope unread, list
+what you did not examine and use the verdict `INCOMPLETE`.
+
+Put the trace first, then the findings, then a verdict: `BLOCK`, `OK`, `OK with notes` or `INCOMPLETE`. If something
 needed for a judgment is missing, name it instead of guessing.
 
 ## Architecture
