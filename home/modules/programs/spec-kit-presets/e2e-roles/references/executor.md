@@ -42,7 +42,7 @@ Preserve unrelated changes. Report cross-feature decisions or safety blockers pr
   listed check exactly as written, heavy ones included, without editing any file. Report failures;
   do not repair until the lead releases the freeze.
 - Do not run E2E journeys. Prepare their scripts and return the exact command and prerequisites for
-  the phase verifier; until then prove the work with the other tests.
+  the E2E verifier; until then prove the work with the other tests.
 - Do not choose new E2E resource costs. Record only the choice given in the brief.
 - Put large rebuildable output under `${XDG_CACHE_HOME:-$HOME/.cache}/dev-scratch/<project>/<run>/`.
 - After two attempts with the same failure, or 20 minutes without new evidence, write down the
@@ -53,7 +53,7 @@ Stop at a stable checkpoint with no processes left running. Report:
 - changed paths and interfaces
 - a criterion → test map, with failing and passing evidence
 - commands run, exit statuses and log paths
-- deferred checks, and E2E commands for the phase verifier
+- deferred checks, and E2E commands for the E2E verifier
 - unresolved problems
 
 ## Architecture

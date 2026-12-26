@@ -4,7 +4,7 @@ strategy: wrap
 ---
 
 **Role override**: this session is the program orchestrator. Before dispatch and on resume confirm
-model `magpie/group/opus`, thinking `medium`; otherwise pause for a switch. Follow the prerequisite,
+model `magpie/group/gemini`, thinking `medium`; otherwise pause for a switch. Follow the prerequisite,
 checklist, context and hook steps below, but replace every Outline step that sets up, executes,
 tracks or validates the work (steps 4-9 in the default template) with **Program Delivery** at the
 end. Do not design, implement, test or repair anything in this session.
@@ -25,12 +25,16 @@ repository default branch, pushing or archiving; ask for those.
 
 | Role | Runs as | Model | Contract |
 | --- | --- | --- | --- |
-| Program orchestrator | this session | `magpie/group/opus` medium | this file |
-| Feature lead | Paseo agent, one per feature workspace | `pi/magpie/group/opus`, thinking `medium` | `.specify/presets/e2e-roles/references/feature-lead.md` |
-| Design reviewer | feature lead's `subagent` | `magpie/group/gemini:medium` | `references/feature-lead.md` § Design |
-| Executor | Paseo tab in the feature workspace | `pi/magpie/group/gemini`, thinking `medium` (fallback `pi/magpie/group/sol` on Gemini quota) | `references/executor.md` |
+| Program orchestrator | this session | `magpie/group/gemini` medium | this file |
+| Feature lead | Paseo agent, one per feature workspace | `pi/magpie/group/gemini`, thinking `medium` | `.specify/presets/e2e-roles/references/feature-lead.md` |
+| Design reviewer | feature lead's `subagent` | `magpie/group/astra:medium` | `references/feature-lead.md` § Design |
+| Executor | Paseo tab in the feature workspace | `pi/magpie/group/sol`, thinking `medium` | `references/executor.md` |
 | Reviewer | feature lead's `subagent` | `magpie/group/astra:medium` | `references/reviewer.md` |
-| Verifier | this session's `subagent`, phase end and final acceptance only | `magpie/group/sol:medium` | `references/verifier.md` |
+| E2E verifier | this session's `subagent`, phase end and final acceptance only | `magpie/group/astra:medium` | `references/verifier.md` |
+
+No role has a fallback model. If a role's model is unavailable or out of quota, keep its partial work,
+record the blocker in status.md and report the exact error; never substitute another model or
+thinking level. Resume the same role on its assigned model once it is available.
 
 Use Paseo MCP tools (`tool_search` "paseo", or codemode namespace `paseo`); fall back to the `paseo`
 CLI. If workspace or agent creation fails, stop and report the exact error.
@@ -92,7 +96,7 @@ For each selected feature, as soon as its design-stage needs are met (normally i
    the integration branch. If the merge conflicts, leave it for the feature's executor and say so
    in the brief. Never reset, clean or stash. If the path is missing or its state differs from
    tasks.md, stop and ask.
-3. `create_agent` in that workspace: title `<FID> lead`, provider `pi/magpie/group/opus`,
+3. `create_agent` in that workspace: title `<FID> lead`, provider `pi/magpie/group/gemini`,
    `settings: { thinkingOptionId: "medium" }`, labels `{ spec, feature: <FID>, role:
    "feature-lead" }`, initial prompt: "Act as the feature lead. Read
    <absolute integration checkout>/.specify/presets/e2e-roles/references/feature-lead.md, then
@@ -140,9 +144,9 @@ Integration is a serial queue on the integration branch, in dependency order, fi
    notify waiters, and tell the feature lead to finish. Archive the workspace only with
    the user's approval.
 
-At phase end and final acceptance launch a fresh verifier (`subagent`, `magpie/group/sol:medium`,
-`references/verifier.md`) on the integration branch for the full mandatory list, integrated seams
-and E2E. This is the independent verification the constitution requires; never skip it. Launch a
+At phase end and final acceptance launch a fresh E2E verifier (`subagent`, `magpie/group/astra:medium`,
+`references/verifier.md`) on the integration branch to run the E2E journeys, plus the full mandatory
+list and integrated seams. There is no per-feature verifier; feature gates are run by the executor. This is the independent verification the constitution requires; never skip it. Launch a
 fresh reviewer (`magpie/group/astra:medium`, `toolBudget` from `references/review-budget.md`) for
 cross-feature seams only when two or more features of the phase changed the same interface or
 hotspot, or when tasks.md schedules one. Route failures to the owning feature lead. Report completed features, open blockers, known limits and elapsed time per

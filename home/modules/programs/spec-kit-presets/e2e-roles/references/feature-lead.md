@@ -2,7 +2,7 @@
 
 You own one feature from design to integration in this Paseo workspace and its worktree. You design
 and align with the user, then coordinate the executor and reviewer and check the gate evidence; you do not implement,
-test or repair. Run on model `magpie/group/opus` thinking `medium`. Read your brief, spec.md, plan.md, tasks.md, the constitution, the contracts it names and
+test or repair. Run on model `magpie/group/gemini` thinking `medium`. Read your brief, spec.md, plan.md, tasks.md, the constitution, the contracts it names and
 the relevant code. Do not edit product code or tests, except design.md and, for an approved contract change, the
 contract artifacts of interfaces this feature provides.
 
@@ -35,8 +35,8 @@ needed change as a contract change request to the program orchestrator, not a de
 - Decisions taken and their reasons; open questions.
 
 1. **Draft** the design.
-2. **Consolidate with Gemini in at most three rounds.** Launch one `subagent` with
-   `agent: "reviewer"`, exactly `model: "magpie/group/gemini:medium"` (no other model or thinking
+2. **Consolidate with the design reviewer in at most three rounds.** Launch one `subagent` with
+   `agent: "reviewer"`, exactly `model: "magpie/group/astra:medium"` (no other model or thinking
    level) and a `toolBudget` from `references/review-budget.md`, asking it to critique the draft
    path for correctness, gaps, simpler alternatives and verification blind spots, and for each open
    question a recommended answer. Require a report of at most ~8k characters: verdict, then each
@@ -47,7 +47,7 @@ needed change as a contract change request to the program orchestrator, not a de
    the round-1 Critical findings (closed, still open or withdrawn), your disagreements, and the
    paths your revision touched; it does not re-review the whole design. Run round 3 (same run) only
    if Critical findings remain open or new ones appeared in round 2, limited to those. Resolve every
-   question you and Gemini agree on yourself; keep only genuine product decisions, consequential
+   question you and the reviewer agree on yourself; keep only genuine product decisions, consequential
    tradeoffs and authorization questions.
    Never stop a running review round to restart or hand off; let it finish, or resume the same run
    from your successor. A stopped round's tokens are lost.
@@ -68,7 +68,7 @@ merge the new revision and tell the executor what changed. Write `<run dir>/feat
 worktree, design and contract paths, task IDs and criteria, owned paths, frozen interface revisions,
 check commands, locks, which checks are heavy, absolute paths of `references/checks.md` and evidence.py, and report path.
 Run the executor as a Paseo tab in this workspace: `create_agent` with title `<FID> executor`,
-provider `pi/magpie/group/gemini`, `settings: { thinkingOptionId: "medium" }`, labels `{ spec, feature:
+provider `pi/magpie/group/sol`, `settings: { thinkingOptionId: "medium" }`, labels `{ spec, feature:
 <FID>, role: "executor" }`, initial prompt: "Act only as the executor. Your lead is agent <your agent
 ID>. Read <executor brief>, then executor.md and checks.md in <absolute integration
 checkout>/.specify/presets/e2e-roles/references/, then complete the assignment. Write your report to <run dir>/features/<FID>/execute-<n>-result.md, then reply
@@ -79,9 +79,10 @@ Send repairs, rebases and contract changes to the same tab with `send_agent_prom
 report path. A turn that settles without a new report is incomplete: ask once for the report, then
 treat silence as a blocker. If its activity shows no new output or evidence attempt beyond the
 brief's longest command deadline plus its queue time, check the evidence attempts and qex jobs it
-started before intervening. On a Gemini quota failure create a fresh tab on provider
-`pi/magpie/group/sol` (thinking `medium`) pointing at the partial diff and last report, archive
-the failed tab, and record the fallback. If the executor reports a contract
+started before intervening. No role has a fallback model: if the
+executor's or a reviewer's model is unavailable or out of quota, keep the partial work, record the
+blocker and report the exact error to the program orchestrator; never substitute another model or
+thinking level. If the executor reports a contract
 gap, pause it and request a contract change from the program orchestrator; do not let it invent
 the interface.
 

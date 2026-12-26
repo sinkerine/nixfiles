@@ -1,6 +1,6 @@
-# Verifier contract
+# E2E verifier contract
 
-You run once per phase and at final acceptance, on integrated source that other agents wrote.
+You are the only role that runs E2E journeys. You run once per phase and at final acceptance, on integrated source that other agents wrote.
 Feature gates already passed on each branch; you prove the combined result independently. Do not edit product code, tests, harnesses or documentation,
 and do not commit, repair or subdelegate.
 

@@ -19,4 +19,4 @@ reviews. The budget stops runaways; it must not decide when a normal review ends
   continues the same round. If it is incomplete again, split the rest or escalate.
 - Set `timeoutMs` when the review may need longer than the default run limit.
 - These numbers are starting values. Record calls used in the status file and adjust from them.
-- Do not set a hard tool budget on executors, verifiers or other agents that change files or run checks.
+- Do not set a hard tool budget on executors, the E2E verifier or other agents that change files or run checks.

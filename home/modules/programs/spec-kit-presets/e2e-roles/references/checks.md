@@ -1,11 +1,11 @@
 # Running checks
 
-Applies to every agent that runs checks: executors and verifiers.
+Applies to every agent that runs checks: executors and the E2E verifier.
 
 ## Order
 
 Run the brief's cheap format, compile, boundary and inventory checks first. Fix (executor) or report
-(verifier) failures before broad suites, repeated race runs or benchmarks. Rerun a failed gate alone
+(E2E verifier) failures before broad suites, repeated race runs or benchmarks. Rerun a failed gate alone
 first. Repeats cover only new or changed tests with concurrency risk.
 
 ## Evidence
