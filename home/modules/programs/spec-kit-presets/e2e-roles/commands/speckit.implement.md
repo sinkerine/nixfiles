@@ -27,7 +27,7 @@ repository default branch, pushing or archiving; ask for those.
 | --- | --- | --- | --- |
 | Program orchestrator | this session | `magpie/group/opus` medium | this file |
 | Feature lead | Paseo agent, one per feature workspace | `pi/magpie/group/opus`, thinking `medium` | `.specify/presets/e2e-roles/references/feature-lead.md` |
-| Design consultant | feature lead's `subagent` | `magpie/group/gemini:medium` | `designer.md` |
+| Design reviewer | feature lead's `subagent` | `magpie/group/gemini:medium` | `references/feature-lead.md` § Design |
 | Executor | Paseo tab in the feature workspace | `pi/magpie/group/sol`, thinking `medium` (fallback `pi/magpie/group/gemini` on Sol quota) | `references/executor.md` |
 | Reviewer | feature lead's `subagent` | `magpie/group/astra:medium` | `references/reviewer.md` |
 | Verifier | feature lead's `subagent` | `magpie/group/sol:medium` | `references/verifier.md` |
@@ -49,7 +49,9 @@ CLI. If workspace or agent creation fails, stop and report the exact error.
    - `deps.md`: the interface registry (below).
    - `features/<FID>/brief.md`: written by you, read by that feature's orchestrator.
    On resume reconcile with `list_workspaces`/`list_agents` first; never create a second
-   workspace or orchestrator for a feature that has a live one.
+   workspace or orchestrator for a feature that has a live one. Never move, re-register or
+   replace a feature's workspace or lead while its review round or verifier is running; wait for
+   it to finish so its result is not lost.
 4. **E2E**: read root `AGENTS.md` E2E declarations. E2E runs once at phase end and in final
    acceptance on the integration branch, never per feature. Missing journeys or new resource
    costs need the user's choice before they run.

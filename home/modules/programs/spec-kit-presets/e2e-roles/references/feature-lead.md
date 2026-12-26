@@ -35,13 +35,22 @@ needed change as a contract change request to the program orchestrator, not a de
 - Decisions taken and their reasons; open questions.
 
 1. **Draft** the design.
-2. **Consolidate with Gemini in exactly three rounds.** Launch one `subagent` with
-   `agent: "reviewer"`, `model: "magpie/group/gemini:medium"` and a
-   `toolBudget` from `references/review-budget.md`, asking it to critique the draft path for
-   correctness, gaps, simpler alternatives and verification blind spots, and for each open question
-   a recommended answer. Revise; resume the same run for round 2 with your changes and
-   disagreements; repeat for round 3. Resolve every question you and Gemini agree on yourself;
-   keep only genuine product decisions, consequential tradeoffs and authorization questions.
+2. **Consolidate with Gemini in at most three rounds.** Launch one `subagent` with
+   `agent: "reviewer"`, exactly `model: "magpie/group/gemini:medium"` (no other model or thinking
+   level) and a `toolBudget` from `references/review-budget.md`, asking it to critique the draft
+   path for correctness, gaps, simpler alternatives and verification blind spots, and for each open
+   question a recommended answer. Require a report of at most ~8k characters: verdict, then each
+   Critical finding as one block with location (file:line or design section), trigger, impact and
+   minimum correction; open questions with recommendations; notes as one line each. No restated
+   design, no path tables, no prose summaries.
+   Revise; resume the same run for round 2 with your changes and disagreements. Round 2 checks only
+   the round-1 Critical findings (closed, still open or withdrawn), your disagreements, and the
+   paths your revision touched; it does not re-review the whole design. Run round 3 (same run) only
+   if Critical findings remain open or new ones appeared in round 2, limited to those. Resolve every
+   question you and Gemini agree on yourself; keep only genuine product decisions, consequential
+   tradeoffs and authorization questions.
+   Never stop a running review round to restart or hand off; let it finish, or resume the same run
+   from your successor. A stopped round's tokens are lost.
 3. **Send `DESIGN_QUESTIONS`** to the program orchestrator: a short summary, the design path and
    each remaining question with your recommendation and any disagreement. It batches them with
    other features for the user. If the user opens a discussion in your tab, answer there.
