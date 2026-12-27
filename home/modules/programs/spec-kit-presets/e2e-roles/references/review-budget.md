@@ -11,6 +11,8 @@ reviews. The budget stops runaways; it must not decide when a normal review ends
   Example: 20 files give `{ soft: 50, hard: 75 }`.
 - Over 90 files, split the review by module or boundary, each part with its own budget, plus one
   part for the seams between them. All parts together are one review round.
+- Each review slice has its own budget and its own two rounds. At most three slices per feature,
+  plus the final review.
 - Omit `block`, so only reading and searching stop at the hard limit.
 - State the budget and file count in the brief. Ask for the riskiest areas first and a list of
   anything not examined.

@@ -142,10 +142,13 @@ whose questions need extended discussion goes to its lead's tab instead.
 
 Integration is a serial queue on the integration branch, in dependency order, first ready first.
 
-1. A feature lead reports `READY_TO_INTEGRATE` with branch HEAD, review reports and gate evidence.
+1. A feature lead reports `READY_TO_INTEGRATE` with branch HEAD, review reports, gate list and
+   evidence. Check that the final review's coverage table leaves no row open.
 2. Check its `integrated`-level needs are met. Tell it to rebase onto the current integration
    HEAD; its executor resolves conflicts and reruns the affected gates and the consumer contract
    tests on the rebased HEAD; the lead checks that evidence. Pre-rebase evidence is diagnostic only.
+   Run `references/audit_gates.py` on the rebased gate list yourself: a lead that edited code cannot
+   be the only one to check its evidence.
 3. With no other integration in flight, `git merge --ff-only <branch>` in this checkout. If the
    integration branch moved meanwhile, repeat step 2.
 4. Mark its provided interfaces `integrated` and its task IDs complete in tasks.md, commit that,

@@ -48,7 +48,8 @@ until the owner approves changing them. Schedule a rebase and a new gate run
 of early dependents on the accepted combined base before integration. Assign shared wiring to one integrating executor. Schedule by readiness, not
 global waves. Each feature has one executor in its own worktree; features execute concurrently without a cap.
 
-Schedule one independent review and one gate run per completed feature, not per step, and one
+Schedule one final independent review and one gate run per completed feature, plus at most three
+review slices for risky work named in its design; never one per step. Schedule one
 independent verification with E2E on integrated source per phase and at final acceptance. Review
 rounds and repair rules follow the constitution. Mandatory checks always block on failure. Retain
 human gates. Run timing, benchmark and GPU measurements alone.

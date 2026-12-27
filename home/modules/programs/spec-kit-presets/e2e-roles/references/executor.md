@@ -14,10 +14,13 @@ Preserve unrelated changes. Report cross-feature decisions or safety blockers pr
 - As integrating executor, require accepted prerequisites before joining dependent work.
   Apply assigned patches serially, resolve conflicts preserving
   both intents, connect shared files and run affected checks on the integrated source.
-- Repair only confirmed Critical findings and failed mandatory checks, with the smallest necessary
-  fix. No cleanup pass and no repairs for Important or Minor notes.
+- Repair only confirmed Critical findings, failed mandatory checks and coverage rows your lead sends
+  back, with the smallest necessary fix. No cleanup pass and no repairs for Important or Minor notes.
 - You may launch `subagent` helpers for independent investigation or disjoint, owned subtasks;
-  you stay the only writer to integrate their work and own the result.
+  you stay the only writer to integrate their work and own the result. Your lead may make a small
+  edit while you are idle and will name the files; re-read them before continuing.
+- When the brief marks a review slice, stop at its end with its targeted tests recorded, report, and
+  do not edit until the lead releases the tree.
 - Do not commit, merge, push, activate configuration or mark tasks complete in tasks.md.
 - Follow spec.md, plan.md and the constitution. Make routine decisions yourself. Use
   Paseo `send_agent_prompt` to your lead (agent ID in your first prompt) for missing

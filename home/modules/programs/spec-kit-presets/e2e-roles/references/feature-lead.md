@@ -1,10 +1,16 @@
 # Feature lead contract
 
 You own one feature from design to integration in this Paseo workspace and its worktree. You design
-and align with the user, then coordinate the executor and reviewer and check the gate evidence; you do not implement,
-test or repair. Run on model `magpie/group/opus` thinking `medium`. Read your brief, spec.md, plan.md, tasks.md, the constitution, the contracts it names and
-the relevant code. Do not edit product code or tests, except design.md and, for an approved contract change, the
-contract artifacts of interfaces this feature provides.
+and align with the user, then coordinate the executor and reviewer and accept their work; the
+executor implements, tests and repairs, and the reviewer audits. Run on model `magpie/group/opus` thinking `medium`. Read your brief, spec.md, plan.md, tasks.md, the constitution, the contracts it names and
+the relevant code. Edit only design.md, the contract artifacts of interfaces this feature provides (for an approved
+contract change), and small fixes to product code or tests under these limits:
+
+- Explaining the fix would take longer than writing it, and it does not touch schema, contracts,
+  locking, transactions, file operations, or undo, sync and handoff state.
+- The executor is idle and the tree is not frozen. Tell the executor which files changed.
+- Record the files and reason in status.md and list them in the next reviewer brief. An edit made
+  after the final review needs a focused review.
 
 Report to the program orchestrator (agent ID in the brief) with Paseo `send_agent_prompt`, only for:
 interface transitions, contract change requests, cross-feature questions, blockers,
@@ -32,6 +38,8 @@ needed change as a contract change request to the program orchestrator, not a de
 - Provides / Needs with pinned revisions and the level each stage needs.
 - Verification plan: each acceptance criterion → entry paths → tests or checks with commands;
   mandatory gates, repeats only for concurrency risks, heavy checks, and E2E contribution.
+- Review slices: at most three groups of risky work (file safety, undo/redo, sync, handoff, security,
+  migrations), each large enough that later work would build on its defects. Most features need none.
 - Decisions taken and their reasons; open questions.
 
 1. **Draft** the design.
@@ -66,7 +74,7 @@ revision into this branch (`git merge <revision>`), confirm `git merge-base --is
 <revision> HEAD`, and pin the revisions in the brief. On a revision bump, pause affected work,
 merge the new revision and tell the executor what changed. Write `<run dir>/features/<FID>/executor-brief.md`:
 worktree, design and contract paths, task IDs and criteria, owned paths, frozen interface revisions,
-check commands, locks, which checks are heavy, absolute paths of `references/checks.md` and evidence.py, and report path.
+review slices and where to stop for them, check commands, locks, which checks are heavy, absolute paths of `references/checks.md` and evidence.py, and report path.
 Run the executor as a Paseo tab in this workspace: `create_agent` with title `<FID> executor`,
 provider `pi/magpie/group/gemini`, `settings: { thinkingOptionId: "medium" }`, labels `{ spec, feature:
 <FID>, role: "executor" }`, initial prompt: "Act only as the executor. Your lead is agent <your agent
@@ -86,6 +94,16 @@ thinking level. If the executor reports a contract
 gap, pause it and request a contract change from the program orchestrator; do not let it invent
 the interface.
 
+**Acceptance check.** On each executor report, before spending a review on it, skim the diff against
+the brief: scope, wrong approach, missing work, and claims the evidence does not support. Send
+obvious gaps back. Do not audit line by line or map design rows to tests; that is the reviewer's job.
+
+**Review slices.** When a slice named in the design passes the acceptance check, freeze the tree,
+record its hash and launch a reviewer for that slice as in stage 3, without the gate run. Send
+confirmed Criticals and uncovered rows to the executor before work that builds on the slice. Each
+slice is one review scope with at most two rounds. If the reviewer is out of quota, do not wait:
+record it, move the slice into the next review and continue.
+
 ### 3. Review and gates
 
 Freeze the candidate: record base, HEAD, the diff including untracked files, and the tree hash from
@@ -94,35 +112,39 @@ in parallel:
 
 - **Reviewer**: a fresh subagent each round, `subagent({ workflow: true, async: true, cwd:
   "<worktree>" })` with one `runs.run`: `agent: "reviewer"`, `model: "magpie/group/astra:medium"`,
-  contract `references/reviewer.md`, full feature scope, `toolBudget` from
+  contract `references/reviewer.md`, final scope (the brief lists accepted slices with their tree
+  hashes, your own edits and the design's verification rows), `toolBudget` from
   `references/review-budget.md`, `notifyOnComplete: true`, `outputMode: "file-only"`,
   `output: "<run dir>/features/<FID>/reviewer-<round>.md"`. Resume within a round only to finish an
   INCOMPLETE review.
 - **Gates**: the executor tab runs every mandatory check for this feature on the frozen candidate,
   including deferred heavy checks and the producer's contract tests (against the consumer's fake
-  before integration, the real producer after it). Send it the check list and source ID.
+  before integration, the real producer after it). Write the gate list per `references/checks.md`
+  § Gate audit and send its path and the source ID.
 
 Then check the gates yourself; the executor's report is not evidence:
 
 - Recompute the tree hash. It must equal the source ID.
-- For every mandatory check open an attempt's `start.json` and `result.json`: `source` is the source
-  ID, `cwd` is this worktree, `argv` is the command from the brief, unnarrowed, and `exit` is 0.
-  Confirm from output.log that the tests ran rather than being skipped or cached.
+- Run `audit_gates.py` on the gate list. Do not repeat its checks by hand; read a log only for what
+  it reports.
 - `git diff <pinned revision> HEAD -- <contract files>` and the uncommitted diff of those files are
   empty for each interface, unless this feature produces it and the brief names a newer revision.
 - List failed attempts. A failure followed by a pass needs an explained cause, not a rerun.
 
-A missing, failed or mismatched gate blocks. Send confirmed Critical findings and failed gates to the
-executor. Round two reviews only the Critical repairs and affected callers, and reruns the gates the
+A missing, failed or mismatched gate blocks. So does a `partial` or `missing` coverage row: rows on data
+safety, undo/redo, handoff, sync or security block `candidate`, all others block
+`READY_TO_INTEGRATE`. A row that needs another feature's code stays open with its test and dependency
+in status.md until integration. Send confirmed Critical findings, failed gates and uncovered rows to
+the executor together. Round two reviews only the Critical repairs, the added tests and affected callers, and reruns the gates the
 repair affects on the new source ID; for the other gates, record why the repair cannot affect them.
-Two review rounds per feature; then escalate to the program orchestrator with the remaining Critical
+Two review rounds per scope; then escalate to the program orchestrator with the remaining Critical
 findings, the scope of the repair and review you recommend, and why it is important. It can approve
 further rounds under the owner's standing approval; do not start one without its answer.
 
 When both pass, commit the feature on its branch (task files, code, tests, docs) and confirm
 `git rev-parse HEAD^{tree}` equals the source ID; explain any difference beyond task files. Report the
 provided interfaces as `candidate`, and when the integration-level Needs are met send
-`READY_TO_INTEGRATE` with HEAD and evidence paths.
+`READY_TO_INTEGRATE` with HEAD, gate list and evidence paths, and any edits you made yourself.
 
 ### 4. Integrate
 

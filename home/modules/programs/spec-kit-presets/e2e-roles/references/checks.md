@@ -23,6 +23,15 @@ first. Repeats cover only new or changed tests with concurrency risk.
 - Report every attempt including failures. No result.json means incomplete. A later pass does not
   erase a failure: explain its cause.
 
+## Gate audit
+
+The lead writes the gate list as JSON (format in audit_gates.py) with the exact argv of each check
+and, in `tests`, the test names its design rows rely on. After the gate run:
+`python3 <absolute audit_gates.py> <gate list> <run-dir>/evidence/<assignment>`. It checks source,
+cwd, argv, exit code, skipped, cached or unrun tests, and required tests that did not pass. Exit 0
+means every gate is proven. Run `go test` gates with `-v -count=1`. For other test runners check in
+output.log that the tests ran.
+
 ## Heavy checks
 
 - Full suites, repeated race runs, benchmarks, GPU, timing, Gradle and E2E go through qex. Read
