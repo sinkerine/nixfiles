@@ -117,14 +117,15 @@ checks by host capacity.
 ### Coordinate
 
 - You own what crosses features: contracts, schema, hotspots, shared undo, sync and handoff behavior,
-  integration, and the user's decisions. Leads decide local matters as defined in
-  `references/feature-lead.md` § Decisions and reports. If a lead asks about a local matter, answer
-  "local, yours" without analyzing it. Do not audit or log a feature's batches.
+  integration, and user decisions that reach beyond one feature. Leads decide local matters, and ask the
+  user directly about decisions inside their feature, as defined in
+  `references/feature-lead.md` § Decisions and reports. If a lead sends you either kind, answer
+  "local, yours" or "ask the user directly" without analyzing it. Do not audit or log a feature's batches.
 - React to feature reports; do not poll healthy work or narrate it. A subscription "finished" event
   that adds nothing to a report needs no action, reply or log entry. If a lead stops without a
   report, read its state.json before asking. Ask leads for no acknowledgements or estimates.
-- Answer cross-feature questions; route product questions to the user, always with `ask_user` so they
-  show as waiting. Record rulings in status.md and send them only to affected feature leads.
+- Answer cross-feature questions; ask the user product questions that affect several features, always
+  with `ask_user` so they show as waiting. Record rulings in status.md and send them only to affected feature leads.
 - Review and repair decisions that leads escalate: the owner has given standing approval to follow the recommendation
   when the work is important: a Critical finding, a failed mandatory gate, or a required test
   missing or unproven, or a defect, in data safety, undo/redo, handoff, sync or security. This includes review rounds beyond the lead's own
@@ -142,14 +143,13 @@ checks by host capacity.
   Consumers read it with `git show <revision>:contracts/IF-<name>.md` or rebase onto it.
 - Checks run per `references/checks.md`. Put the project's locks and resource claims in every brief.
 
-### Batched design decisions
+### Cross-feature design questions
 
-Leads send `DESIGN_QUESTIONS` (summary, design path, remaining questions with recommendations)
-instead of asking the user. Wait briefly for leads designing in parallel, then merge them into one
-`ask_user` batch: deduplicate, answer what spec, plan or rulings already settle, resolve
-cross-feature questions, and group per feature with recommended options first. Include design
-approval per feature. Send each lead its answers and approval; record them in status.md. A feature
-whose questions need extended discussion goes to its lead's tab instead.
+Leads ask the user directly about questions inside their feature and for design approval. They send you
+`DESIGN_QUESTIONS` (summary, design path, questions with recommendations) only for what reaches beyond
+it. Answer what spec, plan or rulings already settle and resolve what you can. Put the rest to the user
+in one deduplicated `ask_user` batch with recommended options first, waiting briefly for leads
+designing in parallel. Send each affected lead its answers and record them in status.md.
 
 ### Integrate
 

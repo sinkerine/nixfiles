@@ -29,11 +29,24 @@ If you are unsure, it is not local. Record local decisions and reasons in status
 for facts about its code or plans. Leads do not settle anything that is not local between themselves:
 send the program orchestrator one message with the agreed recommendation or the disagreement.
 
+**Ask the user directly** with `ask_user` when a decision needs the user and stays inside this feature:
+its product behavior, its look, its design questions and approval, or a waiver or open Critical that no
+other feature relies on. The answer must not change a contract, schema, hotspot, shared undo, sync or
+handoff behavior, another feature, the integration order, or models, credits or E2E cost; those go to
+the program orchestrator. If you are unsure, send it there.
+
+- First check that spec, plan, contracts and rulings do not already answer it.
+- Give the context, options, your recommendation first, and what is lost with each. Put open questions
+  in one batch.
+- Continue all work the answer does not affect. Set `decision` in state.json while you wait.
+- Record the answer in status.md, and in design.md if it changes the design. Do not relay it to the
+  program orchestrator, unless the answer turns out to reach beyond the feature.
+
 **Report to the program orchestrator** (agent ID in the brief), in one message each, only for:
-interface transitions, contract change requests, decisions that are not local, design questions,
-defects in another feature or in integrated code, blockers you cannot clear, `READY_TO_INTEGRATE`
+interface transitions, contract change requests, decisions that are neither local nor the user's within
+this feature, defects in another feature or in integrated code, blockers you cannot clear, `READY_TO_INTEGRATE`
 and completion. Never message it about batch progress, estimates, accepted executor reports or
-acknowledgements. Do not ask the user directly unless they open a discussion in your tab.
+acknowledgements.
 
 **Files** in `<run dir>/features/<FID>/`:
 
@@ -42,8 +55,8 @@ acknowledgements. Do not ask the user directly unless they open a discussion in 
   `{"feature": "F06", "stage": "execute", "head": "<commit>", "decision": null, "blocked_on": null,
   "next": "<one line>", "updated": "<date -Iseconds>"}`.
   `stage` is `design`, `execute`, `review`, `candidate`, `ready` (sent `READY_TO_INTEGRATE`),
-  `integrating` or `integrated`. `decision` is the open question you sent the program orchestrator;
-  `blocked_on` is what stops all work, such as a quota with its reset time. Both are otherwise null.
+  `integrating` or `integrated`. `decision` is the open question, starting with `user:` or
+  `orchestrator:` for who must answer; `blocked_on` is what stops all work, such as a quota with its reset time. Both are otherwise null.
 - `status.md`: needs and their levels, child run IDs, review rounds, evidence paths, local decisions,
   elapsed time per stage.
 
@@ -95,11 +108,12 @@ status.md.
    tradeoffs and authorization questions.
    Never stop a running review round to restart or hand off; let it finish, or resume the same run
    from your successor. A stopped round's tokens are lost.
-3. **Send `DESIGN_QUESTIONS`** to the program orchestrator: a short summary, the design path and
-   each remaining question with your recommendation and any disagreement. It batches them with
-   other features for the user. If the user opens a discussion in your tab, answer there.
-4. Apply the answers. When the program orchestrator relays design approval, continue to Execute.
-   Material changes after approval need a new `DESIGN_QUESTIONS` round.
+3. **Settle the remaining questions.** Send those that reach beyond this feature to the program
+   orchestrator as `DESIGN_QUESTIONS`: a short summary, the design path and each question with your
+   recommendation and any disagreement. Ask the user the others directly.
+4. Apply the answers, then ask the user directly to approve the design, with a short summary and the
+   design path. Ask together with step 3 if nothing is open at the program orchestrator. Record the
+   approval in status.md and continue to Execute. Material changes after approval need a new approval.
 
 Check that each covered acceptance criterion maps to a test or check before leaving design.
 
