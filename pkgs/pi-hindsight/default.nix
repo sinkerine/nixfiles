@@ -2,16 +2,14 @@
 
 stdenvNoCC.mkDerivation {
   pname = "pi-hindsight";
-  version = "0.1.0-unstable-2026-11-25";
+  version = "0.1.0-unstable-2026-12-27";
 
   src = fetchFromGitHub {
     owner = "sinkerine";
     repo = "pi-hindsight";
-    rev = "cb26ab553dfa1536797ecc7901970e03ef16fa1d";
-    hash = "sha256-M7jMQEGKX0AZ7yS5cqQGe0GqciBKCNpHjgI1D3/9DgQ=";
+    rev = "8fc1aee3dab7025564b4504296707bc3c6d9d5fd";
+    hash = "sha256-NGEMkvOxV1VG8JYIJcQ+zBUfgULzs3UYtqQ9dWM2450=";
   };
-
-  patches = [ ./weekly-audit-fixes.patch ];
 
   dontConfigure = true;
   dontBuild = true;
