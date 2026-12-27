@@ -28,14 +28,19 @@ repository default branch, pushing or archiving; ask for those.
 | Program orchestrator | this session | `magpie/group/opus` medium | this file |
 | Feature lead | Paseo agent, one per feature workspace | `pi/magpie/group/opus`, thinking `medium` | `.specify/presets/e2e-roles/references/feature-lead.md` |
 | Design reviewer | feature lead's `subagent` | `magpie/group/astra:medium` (fallback `magpie/group/fable:medium` on Astra quota/unavailability) | `references/feature-lead.md` § Design |
-| Executor | Paseo tab in the feature workspace | `pi/magpie/group/gemini`, thinking `medium` | `references/executor.md` |
+| Executor | Paseo tab in the feature workspace | `pi/magpie/group/gemini`, thinking `medium` (fallback `pi/magpie/group/sol`, thinking `medium`, on Gemini quota/unavailability) | `references/executor.md` |
 | Reviewer | feature lead's `subagent` | `magpie/group/astra:medium` (fallback `magpie/group/fable:medium` on Astra quota/unavailability) | `references/reviewer.md` |
 | E2E verifier | this session's `subagent`, phase end and final acceptance only | `magpie/group/astra:medium` | `references/verifier.md` |
 
-Only reviewer roles (Design reviewer, Reviewer, and phase-end cross-feature reviewer) have a fallback
-model: if `magpie/group/astra:medium` is unavailable or out of quota, run a fresh reviewer on
-`magpie/group/fable:medium` and record the fallback in status.md. No other role has a fallback model:
-if another role's model (or both Astra and Fable for a reviewer) is unavailable or out of quota, keep
+Only the executor and reviewer roles (Design reviewer, Reviewer, and phase-end cross-feature reviewer)
+have a fallback model. Use it only when the assigned model is unavailable or out of quota, and record
+it in status.md:
+
+- Executor: the feature lead hands the partial work to a new `pi/magpie/group/sol` medium tab, per
+  `references/feature-lead.md` § Execute.
+- Reviewers: run a fresh reviewer on `magpie/group/fable:medium`.
+
+If another role's model, or both models of a role with a fallback, are unavailable or out of quota, keep
 its partial work, record the blocker in status.md and report the exact error; never substitute another
 model or thinking level. Resume the same role on its assigned model once it is available.
 

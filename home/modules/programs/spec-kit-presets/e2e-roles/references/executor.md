@@ -62,6 +62,8 @@ Stop at a stable checkpoint with no processes left running. Report:
 - commands run, exit statuses and log paths
 - deferred checks, and E2E commands for the E2E verifier
 - unresolved problems
+- reusable lessons confirmed by evidence, if any: you run without project memory, so only your lead
+  can keep them
 
 ## Architecture
 

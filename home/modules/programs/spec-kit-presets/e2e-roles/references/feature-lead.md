@@ -124,28 +124,49 @@ revision into this branch (`git merge <revision>`), confirm `git merge-base --is
 <revision> HEAD`, and pin the revisions in the brief. On a revision bump, pause affected work,
 merge the new revision and tell the executor what changed. Write `<run dir>/features/<FID>/executor-brief.md`:
 worktree, design and contract paths, task IDs and criteria, owned paths, frozen interface revisions,
-review slices and where to stop for them, check commands, locks, which checks are heavy, absolute paths of `references/checks.md` and evidence.py, and report path.
-Run the executor as a Paseo tab in this workspace: `create_agent` with title `<FID> executor`,
-provider `pi/magpie/group/gemini`, `settings: { thinkingOptionId: "medium" }`, labels `{ spec, feature:
-<FID>, role: "executor" }`, initial prompt: "Act only as the executor. Your lead is agent <your agent
+review slices and where to stop for them, check commands, locks, which checks are heavy, absolute paths of `references/checks.md` and evidence.py, and report path. The executor
+runs without project memory, so also include the known pitfalls and past decisions that affect this
+assignment, checked against the current code and contracts.
+Run the executor as a Paseo tab in this workspace. Use the CLI from this worktree, because
+`create_agent` cannot set the variable that turns memory off:
+
+```bash
+paseo run --no-wait --json --title "<FID> executor" --provider pi/magpie/group/gemini \
+  --thinking medium --env HINDSIGHT_MEMORY_ENABLED=0 \
+  --label spec=<spec> --label feature=<FID> --label role=executor "<initial prompt>"
+```
+
+Initial prompt: "Act only as the executor. Your lead is agent <your agent
 ID>. Read <executor brief>, then executor.md and checks.md in <absolute integration
 checkout>/.specify/presets/e2e-roles/references/, then complete the assignment. Write your report to <run dir>/features/<FID>/execute-<n>-result.md, then reply
-EXECUTOR_DONE with its path." Then `subscribe_agent`. Record the agent ID in status.md; on resume
-reuse a live executor tab, never create a second one.
+EXECUTOR_DONE with its path." Then call `subscribe_agent` with the returned `agentId`; the CLI does not
+subscribe you. Record the agent ID in status.md; on resume
+reuse the current executor tab; create another only for the model fallback below.
 
 Send repairs, rebases and contract changes to the same tab with `send_agent_prompt`, naming a new
 report path. A turn that settles without a new report is incomplete: ask once for the report, then
 treat silence as a blocker. If its activity shows no new output or evidence attempt beyond the
 brief's longest command deadline plus its queue time, check the evidence attempts and qex jobs it
-started before intervening. The executor has no fallback model; only the reviewer roles fall back
-from `magpie/group/astra:medium` to `magpie/group/fable:medium` when Astra is unavailable or out of
-quota (record the fallback in status.md). If the executor's model — or both Astra and Fable for a
-reviewer — is unavailable or out of quota, keep the partial work, record the exact error and reset
-time in status.md and `blocked_on`, and resume the same tab after the reset; set a Paseo heartbeat
-if nothing else will wake you. Report it only if there is no reset time or it still fails after the
-reset. Never substitute another model or thinking level. If the executor reports a contract
-gap, pause it and request a contract change from the program orchestrator; do not let it invent
-the interface.
+started before intervening. If the executor reports a contract gap, pause it and request a contract
+change from the program orchestrator; do not let it invent the interface.
+
+**Model fallback.** Fall back only when the assigned model is unavailable or out of quota, and record
+the exact error and the fallback in status.md.
+
+- Executor, Gemini to Sol: stop the Gemini tab and confirm that it and its subagents, processes and
+  qex jobs have ended, so the worktree has one writer. Keep the partial work. Create a new
+  `<FID> executor` tab as above with provider `pi/magpie/group/sol`, thinking `medium`. Add to its
+  initial prompt: "You take over from a stopped executor. Inspect the uncommitted changes, earlier
+  reports and evidence attempts before editing." Name the current assignment, any repairs still open
+  and a new report path. Record the new agent ID as the current executor. Keep Sol for the rest of
+  the feature; do not switch back when Gemini resets.
+- Reviewers, `magpie/group/astra:medium` to `magpie/group/fable:medium`: launch a fresh reviewer.
+
+If both models of a role are unavailable or out of quota, keep the partial work, record the exact
+errors and reset times in status.md and `blocked_on`, and resume after the first reset: the current
+executor tab if its model is back, otherwise a new tab on the available model with the same handover.
+Set a Paseo heartbeat if nothing else will wake you. Report it only if there is no reset time or it
+still fails after the reset. Never substitute any other model or thinking level.
 
 **Acceptance check.** On each executor report, before spending a review on it, skim the diff against
 the brief: scope, wrong approach, missing work, and claims the evidence does not support. Send
