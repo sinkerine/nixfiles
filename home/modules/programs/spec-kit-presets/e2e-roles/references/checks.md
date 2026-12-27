@@ -26,7 +26,7 @@ first. Repeats cover only new or changed tests with concurrency risk.
 ## Gate audit
 
 The lead writes the gate list as JSON (format in audit_gates.py) with the exact argv of each check
-and, in `tests`, the test names its design rows rely on. After the gate run:
+and, in `tests`, the required tests from the executor's test map. After the gate run:
 `python3 <absolute audit_gates.py> <gate list> <run-dir>/evidence/<assignment>`. It checks source,
 cwd, argv, exit code, skipped, cached or unrun tests, and required tests that did not pass. Exit 0
 means every gate is proven. Run `go test` gates with `-v -count=1`. For other test runners check in

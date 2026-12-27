@@ -51,10 +51,14 @@ CLI. If workspace or agent creation fails, stop and report the exact error.
    dependency model; otherwise return to `/speckit.tasks`.
 3. **Run directory**: `<common>/speckit/<spec dir name>/`, with `<common>` from
    `git rev-parse --path-format=absolute --git-common-dir`, so every feature worktree sees it. Keep:
-   - `status.md`: integration branch and HEAD, scope, approvals, per feature its workspace ID,
-     orchestrator agent ID, branch, stage, candidate, blockers and next action; user pauses.
+   - `status.md`: integration branch and HEAD, scope, approvals, user pauses, cross-feature rulings,
+     and per feature its workspace ID, lead agent ID and branch. No stage, progress or candidate.
+   - `features/<FID>/state.json`: stage, HEAD, open decision, blocker and next action, written only by
+     that feature's lead. For the overview run
+     `python3 .specify/presets/e2e-roles/references/overview.py <run directory>`; never copy it
+     into status.md.
    - `deps.md`: the interface registry (below).
-   - `features/<FID>/brief.md`: written by you, read by that feature's orchestrator.
+   - `features/<FID>/brief.md`: written by you, read by that feature's lead.
    On resume reconcile with `list_workspaces`/`list_agents` first; never create a second
    workspace or orchestrator for a feature that has a live one. Never move, re-register or
    replace a feature's workspace or lead while its review round or gate run is active; wait for
@@ -70,7 +74,7 @@ and contract changes.
 
 `deps.md` is a table: interface, producer, revision, level, consumers with the stage that needs it,
 and waiters. You own it. Feature leads request transitions; you record them and notify each
-waiting orchestrator with `send_agent_prompt` immediately.
+waiting lead with `send_agent_prompt` immediately.
 
 ### Launch features
 
@@ -112,13 +116,19 @@ checks by host capacity.
 
 ### Coordinate
 
-- React to feature reports and subscription events; do not poll healthy work or narrate it.
-- Answer cross-feature questions; route product questions to the user. Record rulings in
-  status.md and send them to every affected feature lead.
-- Review and repair decisions: the owner has given standing approval to follow the recommendation
-  when the work is important: a Critical finding, a failed mandatory gate, or a gap or defect in data
-  safety, undo/redo, handoff, sync or security. This includes review rounds beyond two and the tests
-  such work needs, and it is the owner decision the constitution requires. Weigh the lead's
+- You own what crosses features: contracts, schema, hotspots, shared undo, sync and handoff behavior,
+  integration, and the user's decisions. Leads decide local matters as defined in
+  `references/feature-lead.md` § Decisions and reports. If a lead asks about a local matter, answer
+  "local, yours" without analyzing it. Do not audit or log a feature's batches.
+- React to feature reports; do not poll healthy work or narrate it. A subscription "finished" event
+  that adds nothing to a report needs no action, reply or log entry. If a lead stops without a
+  report, read its state.json before asking. Ask leads for no acknowledgements or estimates.
+- Answer cross-feature questions; route product questions to the user, always with `ask_user` so they
+  show as waiting. Record rulings in status.md and send them only to affected feature leads.
+- Review and repair decisions that leads escalate: the owner has given standing approval to follow the recommendation
+  when the work is important: a Critical finding, a failed mandatory gate, or a required test
+  missing or unproven, or a defect, in data safety, undo/redo, handoff, sync or security. This includes review rounds beyond the lead's own
+  limit and the tests such work needs, and it is the owner decision the constitution requires. Weigh the lead's
   recommendation, decide without `ask_user`, record the decision and reason in status.md and tell the
   user. Still ask about product behavior, waiving a mandatory gate or accepting an open Critical,
   model or credit changes, and anything this command does not authorize. Unimportant findings stay
@@ -146,7 +156,8 @@ whose questions need extended discussion goes to its lead's tab instead.
 Integration is a serial queue on the integration branch, in dependency order, first ready first.
 
 1. A feature lead reports `READY_TO_INTEGRATE` with branch HEAD, review reports, gate list and
-   evidence. Check that the final review's coverage table leaves no row open.
+   evidence. Check that every required test in the final review's coverage table is `proven`,
+   there or in the later test check. Do not ask for optional variants.
 2. Check its `integrated`-level needs are met. Tell it to rebase onto the current integration
    HEAD; its executor resolves conflicts and reruns the affected gates and the consumer contract
    tests on the rebased HEAD; the lead checks that evidence. Pre-rebase evidence is diagnostic only.

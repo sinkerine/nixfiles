@@ -12,14 +12,42 @@ contract change), and small fixes to product code or tests under these limits:
 - Record the files and reason in status.md and list them in the next reviewer brief. An edit made
   after the final review needs a focused review.
 
-Report to the program orchestrator (agent ID in the brief) with Paseo `send_agent_prompt`, only for:
-interface transitions, contract change requests, cross-feature questions, blockers,
-design questions, `READY_TO_INTEGRATE` and completion. Do not ask the user directly unless they
-open a discussion in your tab.
+## Decisions and reports
 
-Keep `<run dir>/features/<FID>/status.md`: stage, needs and their levels, child run IDs, review
-rounds, evidence paths, blockers, elapsed time per stage, next action. On resume reconcile live
-children first; never duplicate one.
+**You decide local matters** without asking: executor assignments and batches, tests, freeze timing,
+repairs, and the third review round in stage 3. A matter is local only if all of these hold:
+
+- It stays within the approved design and this feature's owned paths.
+- It changes no contract, schema, hotspot or other feature's files.
+- It changes no undo, sync or handoff behavior that another feature relies on.
+- It changes no product behavior, waives no mandatory gate, accepts no open Critical, and needs no
+  new model, credit or E2E cost.
+
+If you are unsure, it is not local. Record local decisions and reasons in status.md; do not report them.
+
+**Ask another lead directly** (`send_agent_prompt`; agent IDs are in the run directory's status.md)
+for facts about its code or plans. Leads do not settle anything that is not local between themselves:
+send the program orchestrator one message with the agreed recommendation or the disagreement.
+
+**Report to the program orchestrator** (agent ID in the brief), in one message each, only for:
+interface transitions, contract change requests, decisions that are not local, design questions,
+defects in another feature or in integrated code, blockers you cannot clear, `READY_TO_INTEGRATE`
+and completion. Never message it about batch progress, estimates, accepted executor reports or
+acknowledgements. Do not ask the user directly unless they open a discussion in your tab.
+
+**Files** in `<run dir>/features/<FID>/`:
+
+- `state.json`: the current state, which the program orchestrator reads instead of asking. Rewrite it
+  whenever a field changes, before you send any report:
+  `{"feature": "F06", "stage": "execute", "head": "<commit>", "decision": null, "blocked_on": null,
+  "next": "<one line>", "updated": "<date -Iseconds>"}`.
+  `stage` is `design`, `execute`, `review`, `candidate`, `ready` (sent `READY_TO_INTEGRATE`),
+  `integrating` or `integrated`. `decision` is the open question you sent the program orchestrator;
+  `blocked_on` is what stops all work, such as a quota with its reset time. Both are otherwise null.
+- `status.md`: needs and their levels, child run IDs, review rounds, evidence paths, local decisions,
+  elapsed time per stage.
+
+On resume reconcile live children first; never duplicate one.
 
 ## Stages
 
@@ -36,19 +64,26 @@ needed change as a contract change request to the program orchestrator, not a de
 - Technical details: schema changes within owned hotspots, concurrency, security and privacy
   handling, performance targets.
 - Provides / Needs with pinned revisions and the level each stage needs.
-- Verification plan: each acceptance criterion → entry paths → tests or checks with commands;
+- Verification plan: each acceptance criterion → entry path → required tests (below) with commands;
   mandatory gates, repeats only for concurrency risks, heavy checks, and E2E contribution.
 - Review slices: at most three groups of risky work (file safety, undo/redo, sync, handoff, security,
   migrations), each large enough that later work would build on its defects. Most features need none.
 - Decisions taken and their reasons; open questions.
+
+**Required tests.** Each row names the entry path users or callers really take, one main test through
+it and, for data safety, undo/redo, handoff, sync, security or migrations, one failure or recovery
+test. Add another only for a distinct code path or a known defect, and name it in the row. Every other
+variant is optional and never blocks. Design approval freezes this list. After that a test becomes
+required only when someone names a reachable failure it would catch and the impact; record it in
+status.md.
 
 1. **Draft** the design.
 2. **Consolidate with the design reviewer in at most three rounds.** Launch one `subagent` with
    `agent: "reviewer"`, `model: "magpie/group/astra:medium"` (fallback `"magpie/group/fable:medium"`
    if Astra is unavailable or out of quota; no other model or thinking level) and a `toolBudget`
    from `references/review-budget.md`, asking it to critique the draft
-   path for correctness, gaps, simpler alternatives and verification blind spots, and for each open
-   question a recommended answer. Require a report of at most ~8k characters: verdict, then each
+   path for correctness, gaps, simpler alternatives, verification blind spots and required tests
+   beyond the rule above that should be cut, and for each open question a recommended answer. Require a report of at most ~8k characters: verdict, then each
    Critical finding as one block with location (file:line or design section), trigger, impact and
    minimum correction; open questions with recommendations; notes as one line each. No restated
    design, no path tables, no prose summaries.
@@ -91,20 +126,27 @@ brief's longest command deadline plus its queue time, check the evidence attempt
 started before intervening. The executor has no fallback model; only the reviewer roles fall back
 from `magpie/group/astra:medium` to `magpie/group/fable:medium` when Astra is unavailable or out of
 quota (record the fallback in status.md). If the executor's model — or both Astra and Fable for a
-reviewer — is unavailable or out of quota, keep the partial work, record the blocker and report the
-exact error to the program orchestrator; never substitute another model or thinking level. If the
-executor reports a contract
+reviewer — is unavailable or out of quota, keep the partial work, record the exact error and reset
+time in status.md and `blocked_on`, and resume the same tab after the reset; set a Paseo heartbeat
+if nothing else will wake you. Report it only if there is no reset time or it still fails after the
+reset. Never substitute another model or thinking level. If the executor reports a contract
 gap, pause it and request a contract change from the program orchestrator; do not let it invent
 the interface.
 
 **Acceptance check.** On each executor report, before spending a review on it, skim the diff against
 the brief: scope, wrong approach, missing work, and claims the evidence does not support. Send
-obvious gaps back. Do not audit line by line or map design rows to tests; that is the reviewer's job.
+obvious gaps back. Do not audit line by line or judge what each test proves; that is the reviewer's job.
+
+**Test map before the first freeze.** Before you freeze a slice or the candidate, the executor's report
+must map every required test in its scope to test name, file:line, entry path and a passing attempt.
+Check that no row is empty, that the entry path is the one in the design, and that each name exists
+with the test runner's list command. Send gaps back now, not after the review. The map is
+reviewer input.
 
 **Review slices.** When a slice named in the design passes the acceptance check, freeze the tree,
 record its hash and launch a reviewer for that slice as in stage 3, without the gate run. Send
-confirmed Criticals and uncovered rows to the executor before work that builds on the slice. Each
-slice is one review scope with at most two rounds. If Astra is out of quota, fall back to
+confirmed Criticals and open rows to the executor before work that builds on the slice. Each
+slice is one review scope with the round limits of stage 3. If Astra is out of quota, fall back to
 `magpie/group/fable:medium`; if both Astra and Fable are out of quota, do not wait: record it, move
 the slice into the next review and continue.
 
@@ -120,8 +162,8 @@ in parallel:
   contract `references/reviewer.md`, final scope (the brief lists accepted slices with their tree
   hashes, your own edits and the design's verification rows), `toolBudget` from
   `references/review-budget.md`, `notifyOnComplete: true`, `outputMode: "file-only"`,
-  `output: "<run dir>/features/<FID>/reviewer-<round>.md"`. Resume within a round only to finish an
-  INCOMPLETE review.
+  `output: "<run dir>/features/<FID>/reviewer-<round>.md"`. Resume a reviewer only to finish an
+  INCOMPLETE review or for the test check below.
 - **Gates**: the executor tab runs every mandatory check for this feature on the frozen candidate,
   including deferred heavy checks and the producer's contract tests (against the consumer's fake
   before integration, the real producer after it). Write the gate list per `references/checks.md`
@@ -136,15 +178,31 @@ Then check the gates yourself; the executor's report is not evidence:
   empty for each interface, unless this feature produces it and the brief names a newer revision.
 - List failed attempts. A failure followed by a pass needs an explained cause, not a rerun.
 
-A missing, failed or mismatched gate blocks. So does a `partial` or `missing` coverage row: rows on data
-safety, undo/redo, handoff, sync or security block `candidate`, all others block
-`READY_TO_INTEGRATE`. A row that needs another feature's code stays open with its test and dependency
-in status.md until integration. Send confirmed Critical findings, failed gates and uncovered rows to
-the executor together. Round two reviews only the Critical repairs, the added tests and affected callers, and reruns the gates the
-repair affects on the new source ID; for the other gates, record why the repair cannot affect them.
-Two review rounds per scope; then escalate to the program orchestrator with the remaining Critical
-findings, the scope of the repair and review you recommend, and why it is important. It can approve
-further rounds under the owner's standing approval; do not start one without its answer.
+**What blocks.** Only these; everything else is a note and gets no repair or extra test:
+
+- a confirmed Critical finding;
+- a mandatory gate that is missing, failed or mismatched;
+- an open row: a required test is `missing` or `unproven`. Rows on data safety, undo/redo, handoff,
+  sync or security block `candidate`, all others block `READY_TO_INTEGRATE`.
+
+A gate that has not run yet is a pending gate, not an open row. A row that needs another feature's code
+stays open with its test and dependency in status.md until integration. If the reviewer asks for a test
+that is not on the required list, accept it only with a reachable failure and its impact.
+
+Send all blocking items to the executor together. Each round is narrower than the last:
+
+- **Only tests were added**: no new round. Freeze, resume the same reviewer on the added tests alone
+  (does each prove its row?) and rerun the gates they affect. If that reviewer's model is unavailable,
+  use a fresh one with the same scope.
+- **Product code changed**: round two reviews only the repairs, their callers and the added tests, and
+  reruns the gates the repair affects.
+
+For gates you do not rerun on the new source ID, record why the change cannot affect them.
+Two review rounds per scope. If Critical findings remain and every repair is local, you may run one
+third round, limited to those repairs: the owner's standing approval covers it and is the owner
+decision the constitution requires. Record the findings and reason in status.md. Otherwise, or if
+Criticals remain after round three, escalate to the program orchestrator with the findings, the
+repair and review you recommend, and why it is important; do not start another round without its answer.
 
 When both pass, commit the feature on its branch (task files, code, tests, docs) and confirm
 `git rev-parse HEAD^{tree}` equals the source ID; explain any difference beyond task files. Report the
@@ -162,5 +220,4 @@ integrated: stop children, leave the worktree clean, report elapsed time per sta
 
 Development rounds run cheap preflight, static checks and targeted tests of changed behavior and
 callers. The full mandatory list runs once on the frozen candidate, and affected checks again after
-rebase. Tell the program orchestrator the expected duration of a stage when it starts and when it
-runs well past it.
+rebase.

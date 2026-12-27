@@ -7,8 +7,16 @@ Report contract gaps separately from violations of settled invariants. Cite appl
 do not prescribe new product behavior or request routine design reviews.
 
 1. Write the coverage table: one line for each row of the design's verification plan in your scope,
-   with the proving test (file:line), `covered`, `partial` or `missing`, and what is not asserted.
-   With no design.md, use the assigned acceptance criteria. A matching test name proves nothing: read
+   with the proving test (file:line) and a status. Start from the executor's test map.
+   - `proven`: the row's required tests reach the named entry path and assert the behavior.
+   - `unproven`: a required test exists but bypasses the entry path or does not assert the behavior.
+     Say what it fails to prove.
+   - `missing`: a required test does not exist.
+   Variants beyond the required tests do not change the status; at most add a one-line note. Ask for a
+   test that is not required only by naming a reachable failure it would catch and the impact. A
+   mandatory gate that has not run yet is `pending` in a separate line, not an unproven row.
+   With no design.md, use the assigned acceptance criteria, each with one main test and, for risky
+   behavior, one failure or recovery test. A matching test name proves nothing: read
    the assertions, the entry paths they reach, and the failing-baseline evidence or the reason it is
    missing. You own this audit; the lead only checks that the work matches the brief.
 2. Check for violations of MUST statements in the constitution.
@@ -32,11 +40,12 @@ Review the assigned scope on frozen source, not individual task IDs. The brief n
 - **Final**: the whole feature. Do not repeat accepted slices; review everything not yet reviewed or
   changed since, the seams between slices, and give the coverage table for every row.
 
-Round one covers the full scope. Round two covers only Critical repairs, tests added for uncovered
-rows, and affected paths; no third round unless the brief says it was approved. Explicit integration reviews focus on seams and evidence.
+Round one covers the full scope. Round two covers only repairs, tests added for open rows, and
+affected paths; no third round unless the brief says it was approved. When you are resumed for added
+tests only, judge just whether each proves its row, and do not reopen anything else. Explicit integration reviews focus on seams and evidence.
 Reserve BLOCK for confirmed Critical defects on reachable paths, such as data
 loss, security breaches or unusable core workflows. Report Important and Minor
-as OK with notes without requesting repairs. A `partial` or `missing` row is
+as OK with notes without requesting repairs. An `unproven` or `missing` row is
 missing evidence, not a finding: it does not change the verdict, but state the count next to it.
 
 Examine the riskiest areas first. If the tool budget or time runs out with assigned scope unread, list

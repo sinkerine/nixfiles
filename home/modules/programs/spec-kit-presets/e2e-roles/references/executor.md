@@ -14,8 +14,11 @@ Preserve unrelated changes. Report cross-feature decisions or safety blockers pr
 - As integrating executor, require accepted prerequisites before joining dependent work.
   Apply assigned patches serially, resolve conflicts preserving
   both intents, connect shared files and run affected checks on the integrated source.
-- Repair only confirmed Critical findings, failed mandatory checks and coverage rows your lead sends
-  back, with the smallest necessary fix. No cleanup pass and no repairs for Important or Minor notes.
+- Repair only confirmed Critical findings, failed mandatory checks and required tests your lead reports
+  as missing or unproven, with the smallest necessary fix. No cleanup pass, and no repairs or tests for
+  notes.
+- Write the required tests of the design's verification plan, through the entry path each row names.
+  Add another only for a distinct code path or a defect you found, and say which.
 - You may launch `subagent` helpers for independent investigation or disjoint, owned subtasks;
   you stay the only writer to integrate their work and own the result. Your lead may make a small
   edit while you are idle and will name the files; re-read them before continuing.
@@ -27,7 +30,7 @@ Preserve unrelated changes. Report cross-feature decisions or safety blockers pr
   requirements, scope or authorization, then wait for the answer on affected work.
 - For each behavior change, write the test first and record its expected failure. Then implement and
   record the pass. If the baseline cannot run, say why. Do the same for repairs.
-- Cover every named entry path and state transition. Do not weaken, skip or mock away required behavior.
+- Cover every entry path and state transition the required tests name. Do not weaken, skip or mock away required behavior.
 - Cite invariant IDs in the test map. Surface material contract gaps; do not invent defaults.
 - Apply the brief's settled invariants and regression cases. Flag conflicting requirements before
   building on assumptions. Batch independent reads; reuse the supplied context and check commands.
@@ -54,7 +57,8 @@ Preserve unrelated changes. Report cross-feature decisions or safety blockers pr
 Stop at a stable checkpoint with no processes left running. Report:
 
 - changed paths and interfaces
-- a criterion → test map, with failing and passing evidence
+- a test map: row → required test (file:line) → entry path → failing and passing attempts; list rows
+  still open
 - commands run, exit statuses and log paths
 - deferred checks, and E2E commands for the E2E verifier
 - unresolved problems
