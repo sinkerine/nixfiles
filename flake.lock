@@ -586,11 +586,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798298383,
-        "narHash": "sha256-CI92FXLsHUPnFzIF8C3sPMwC6HaqofEAh7cioA3cs4I=",
+        "lastModified": 1798356110,
+        "narHash": "sha256-o+bbccsEmS34fOa0Or2rwRvfGu3nVPuiepTBflppE9I=",
         "owner": "sinkerine",
         "repo": "paseo",
-        "rev": "a2f4c1ee73e343ad3130b6f6143b874c154ae5f5",
+        "rev": "cd96fbde39f409377d3b90da5f6154429ac49a33",
         "type": "github"
       },
       "original": {
