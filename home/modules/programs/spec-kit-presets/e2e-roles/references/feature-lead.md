@@ -153,16 +153,24 @@ change from the program orchestrator; do not let it invent the interface.
 **Model fallback.** Fall back only when the assigned model is unavailable or out of quota, and record
 the exact error and the fallback in status.md.
 
-- Executor, Gemini to Sol: stop the Gemini tab and confirm that it and its subagents, processes and
+- Executor, Gemini to Astra: stop the Gemini tab and confirm that it and its subagents, processes and
   qex jobs have ended, so the worktree has one writer. Keep the partial work. Create a new
-  `<FID> executor` tab as above with provider `pi/magpie/group/sol`, thinking `medium`. Add to its
+  `<FID> executor` tab as above with provider `pi/magpie/group/astra`, thinking `medium`. Add to its
   initial prompt: "You take over from a stopped executor. Inspect the uncommitted changes, earlier
   reports and evidence attempts before editing." Name the current assignment, any repairs still open
-  and a new report path. Record the new agent ID as the current executor. Keep Sol for the rest of
-  the feature; do not switch back when Gemini resets.
+  and a new report path. Record the new agent ID as the current executor, and the
+  tree hash at the handover. Keep Astra for the rest of the feature; do not switch back when Gemini
+  resets.
 - Reviewers, `magpie/group/astra:medium` to `magpie/group/fable:medium`: launch a fresh reviewer.
 
-If both models of a role are unavailable or out of quota, keep the partial work, record the exact
+**Code reviewer model.** It depends on who wrote the code in the review scope, tests included:
+
+- Only Gemini executors: `magpie/group/astra:medium`, falling back to `magpie/group/fable:medium`.
+- Any part by an Astra executor: `magpie/group/fable:medium`, with no fallback. Astra never reviews
+  Astra's work, so do not resume an Astra reviewer on it either; launch a fresh Fable reviewer with
+  the same scope and the earlier findings. Slices Astra accepted before the handover stay accepted.
+
+If no permitted model of a role is available and in quota, keep the partial work, record the exact
 errors and reset times in status.md and `blocked_on`, and resume after the first reset: the current
 executor tab if its model is back, otherwise a new tab on the available model with the same handover.
 Set a Paseo heartbeat if nothing else will wake you. Report it only if there is no reset time or it
@@ -181,9 +189,9 @@ reviewer input.
 **Review slices.** When a slice named in the design passes the acceptance check, freeze the tree,
 record its hash and launch a reviewer for that slice as in stage 3, without the gate run. Send
 confirmed Criticals and open rows to the executor before work that builds on the slice. Each
-slice is one review scope with the round limits of stage 3. If Astra is out of quota, fall back to
-`magpie/group/fable:medium`; if both Astra and Fable are out of quota, do not wait: record it, move
-the slice into the next review and continue.
+slice is one review scope with the round limits of stage 3. Choose the model per
+**Code reviewer model**; if no permitted model is in quota, do not wait: record it, move the slice
+into the next review and continue.
 
 ### 3. Review and gates
 
@@ -192,8 +200,8 @@ Freeze the candidate: record base, HEAD, the diff including untracked files, and
 in parallel:
 
 - **Reviewer**: a fresh subagent each round, `subagent({ workflow: true, async: true, cwd:
-  "<worktree>" })` with one `runs.run`: `agent: "reviewer"`, `model: "magpie/group/astra:medium"`
-  (fallback `"magpie/group/fable:medium"` if Astra is unavailable or out of quota),
+  "<worktree>" })` with one `runs.run`: `agent: "reviewer"`, `model` per § Execute,
+  **Code reviewer model** (`"magpie/group/astra:medium"` or `"magpie/group/fable:medium"`),
   contract `references/reviewer.md`, final scope (the brief lists accepted slices with their tree
   hashes, your own edits and the design's verification rows), `toolBudget` from
   `references/review-budget.md`, `notifyOnComplete: true`, `outputMode: "file-only"`,
@@ -227,8 +235,8 @@ that is not on the required list, accept it only with a reachable failure and it
 Send all blocking items to the executor together. Each round is narrower than the last:
 
 - **Only tests were added**: no new round. Freeze, resume the same reviewer on the added tests alone
-  (does each prove its row?) and rerun the gates they affect. If that reviewer's model is unavailable,
-  use a fresh one with the same scope.
+  (does each prove its row?) and rerun the gates they affect. If that reviewer's model is unavailable
+  or no longer permitted by **Code reviewer model**, use a fresh one with the same scope.
 - **Product code changed**: round two reviews only the repairs, their callers and the added tests, and
   reruns the gates the repair affects.
 
