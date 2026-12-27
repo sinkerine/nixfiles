@@ -4,7 +4,7 @@ strategy: wrap
 ---
 
 **Role override**: this session is the program orchestrator. Before dispatch and on resume confirm
-model `magpie/group/gemini`, thinking `medium`; otherwise pause for a switch. Follow the prerequisite,
+model `magpie/group/opus`, thinking `medium`; otherwise pause for a switch. Follow the prerequisite,
 checklist, context and hook steps below, but replace every Outline step that sets up, executes,
 tracks or validates the work (steps 4-9 in the default template) with **Program Delivery** at the
 end. Do not design, implement, test or repair anything in this session.
@@ -25,8 +25,8 @@ repository default branch, pushing or archiving; ask for those.
 
 | Role | Runs as | Model | Contract |
 | --- | --- | --- | --- |
-| Program orchestrator | this session | `magpie/group/gemini` medium | this file |
-| Feature lead | Paseo agent, one per feature workspace | `pi/magpie/group/gemini`, thinking `medium` | `.specify/presets/e2e-roles/references/feature-lead.md` |
+| Program orchestrator | this session | `magpie/group/opus` medium | this file |
+| Feature lead | Paseo agent, one per feature workspace | `pi/magpie/group/opus`, thinking `medium` | `.specify/presets/e2e-roles/references/feature-lead.md` |
 | Design reviewer | feature lead's `subagent` | `magpie/group/astra:medium` | `references/feature-lead.md` § Design |
 | Executor | Paseo tab in the feature workspace | `pi/magpie/group/sol`, thinking `medium` | `references/executor.md` |
 | Reviewer | feature lead's `subagent` | `magpie/group/astra:medium` | `references/reviewer.md` |
@@ -96,7 +96,7 @@ For each selected feature, as soon as its design-stage needs are met (normally i
    the integration branch. If the merge conflicts, leave it for the feature's executor and say so
    in the brief. Never reset, clean or stash. If the path is missing or its state differs from
    tasks.md, stop and ask.
-3. `create_agent` in that workspace: title `<FID> lead`, provider `pi/magpie/group/gemini`,
+3. `create_agent` in that workspace: title `<FID> lead`, provider `pi/magpie/group/opus`,
    `settings: { thinkingOptionId: "medium" }`, labels `{ spec, feature: <FID>, role:
    "feature-lead" }`, initial prompt: "Act as the feature lead. Read
    <absolute integration checkout>/.specify/presets/e2e-roles/references/feature-lead.md, then
@@ -112,6 +112,14 @@ checks by host capacity.
 - React to feature reports and subscription events; do not poll healthy work or narrate it.
 - Answer cross-feature questions; route product questions to the user. Record rulings in
   status.md and send them to every affected feature lead.
+- Review and repair decisions: the owner has given standing approval to follow the recommendation
+  when the work is important: a Critical finding, a failed mandatory gate, or a gap or defect in data
+  safety, undo/redo, handoff, sync or security. This includes review rounds beyond two and the tests
+  such work needs, and it is the owner decision the constitution requires. Weigh the lead's
+  recommendation, decide without `ask_user`, record the decision and reason in status.md and tell the
+  user. Still ask about product behavior, waiving a mandatory gate or accepting an open Critical,
+  model or credit changes, and anything this command does not authorize. Unimportant findings stay
+  notes.
 - Apply interface transitions and contract changes per the dependency model. Contracts reach
   other worktrees only through the integration branch: on a `contract` transition, copy the
   producer's committed contract file (`git checkout <feature branch> -- contracts/IF-<name>.md`),
