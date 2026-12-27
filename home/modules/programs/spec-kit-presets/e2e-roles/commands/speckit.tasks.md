@@ -39,14 +39,15 @@ Declare dependencies on interfaces, never on whole features, following
 Map every task once to a feature or explicit gate. Preserve legacy IDs and approvals.
 Check for cycles, missing criteria and hidden dependencies through state, recovery,
 shared files and consumers. Require failing then passing tests for behavior changes.
-For each dependency name the reviewed contract IDs and independent work that can start
-on a stable contract, work requiring actual producer code, and any explicit start gates.
-List every upstream prerequisite in the integration column. Do not turn integration order
-into blanket start order. Mark [P] for independently testable work with stable interfaces
+For each dependency name the reviewed contract IDs and any explicit start gates.
+List every upstream prerequisite in the Needs column: a feature starts only after the producers of
+all its Needs are integrated, so declare only real dependencies and prefer splits that leave
+features independent. Order features so producers come first. Mark [P] for independently testable work with stable interfaces
 and disjoint ownership; keep one feature owner. Preserve explicit legacy start restrictions
 until the owner approves changing them. Schedule a rebase and a new gate run
-of early dependents on the accepted combined base before integration. Assign shared wiring to one integrating executor. Schedule by readiness, not
-global waves. Each feature has one executor in its own worktree; features execute concurrently without a cap.
+of each feature on the current integration HEAD before integration. Assign shared wiring to one integrating executor. Schedule by readiness, not
+global waves. Each feature has one executor in its own worktree; at most three
+features run concurrently, and only features that do not depend on each other.
 
 Schedule one final independent review and one gate run per completed feature, plus at most three
 review slices for risky work named in its design; never one per step. Schedule one

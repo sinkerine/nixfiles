@@ -28,8 +28,8 @@ cite existing documents rather than duplicating them, and distinguish proposals 
    recovery, user-visible errors and measurable performance limits. Link source sections. Record
    exclusions with reasons; do not prescribe private implementation details. Resolve known questions
    against approved sources first. Ask the user for material product decisions.
-   For cross-feature dependencies identify which reviewed contracts let consumers start
-   independently, which work needs a producer implementation, and any explicit start gates.
+   For cross-feature dependencies name the reviewed contracts and any explicit start gates. A
+   consumer feature starts only after its producers are integrated, so keep these dependencies few.
    Keep prerequisite acceptance as an integration gate even when implementation overlaps.
    Settle every cross-feature decision here: architecture, data model, the single owner of each
    shared hotspot (schema versions, migrations, registries, shared wiring) and every interface

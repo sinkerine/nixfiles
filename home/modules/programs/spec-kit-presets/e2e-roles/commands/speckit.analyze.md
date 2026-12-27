@@ -13,8 +13,8 @@ Block affected work for material gaps; never edit or approve changes here.
 
 ## Contract coverage (part of detection and report, read-only)
 
-Check start conditions separately from integration prerequisites. Flag unnecessary waits
-for upstream acceptance, missing contract IDs, dependency cycles, shared writers and any
+Check start conditions separately from integration prerequisites. A feature starts only after
+the producers of its Needs are integrated. Flag unnecessary Needs, missing contract IDs, dependency cycles, shared writers and any
 path to integration before prerequisite acceptance. Respect explicit start and safety gates.
 Trace each requirement → contracts/index.md invariant → task → acceptance check and consumer.
 Report missing links, unresolved contradictions, stale or absent contract-review.md manifests,

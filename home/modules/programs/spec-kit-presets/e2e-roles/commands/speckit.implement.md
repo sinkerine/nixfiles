@@ -94,7 +94,28 @@ with `paseo project create`. Record its ID in status.md and pass it as `projectI
 a separate project. Check the returned `projectId` before creating an agent; if it differs, stop and
 report.
 
-For each selected feature, as soon as its design-stage needs are met (normally immediately):
+**Launch gate**: keep up to three features running, never more, and none that blocks another. A
+launched feature holds a slot while it can make progress. It gives the slot up when all its work is
+blocked (`blocked_on` in state.json), when it is a candidate waiting to integrate, or when the user
+pauses it. Rebasing and integrating a candidate needs no slot. Fill a free slot first with a launched
+feature that is no longer blocked, then with a new one. Launch a new feature only when both hold:
+
+- fewer than three features are running;
+- the producer of every interface in its `Needs`, for any stage and at any level, is `integrated`.
+  A frozen contract alone is not enough to launch.
+
+This gate overrides looser start rules in tasks.md. Pick eligible features in tasks.md order, and
+re-evaluate whenever a slot frees or a feature is integrated. Leave a slot empty rather than launch a dependent feature. List
+queued features and what each waits for in status.md; create no workspace or lead for them. If nothing
+is running and no selected feature is eligible, report what blocks each one and ask the user.
+
+A feature that becomes unblocked while all slots are taken waits for the next free one. If more than
+three are running on resume, hold the extra ones at their next stage boundary, never during a review
+round or gate run. If a contract change makes one running feature depend on another, integrate the
+producer first and pause only the affected consumer work; the consumer gives up its slot if nothing
+else is left to do.
+
+For each feature that passes the gate:
 
 1. Write `features/<FID>/brief.md`: Design mode (`full`/`skip`); spec, plan, tasks, constitution and contract paths; covered
    task IDs and acceptance criteria; Provides/Needs with current levels; owned paths and hotspots;
@@ -119,8 +140,8 @@ For each selected feature, as soon as its design-stage needs are met (normally i
    `subscribe_agent`.
 4. Record workspace, agent and branch in status.md.
 
-Do not cap concurrent features; start each stage as soon as its needs are met. qex admits heavy
-checks by host capacity.
+Inside a running feature, start each stage as soon as its needs are met. qex admits heavy checks by
+host capacity.
 
 ### Coordinate
 

@@ -1,7 +1,12 @@
 # Dependency model: interfaces, not features
 
-Dependencies point at interfaces with a readiness level, never at whole features. A stage waits only
-on its own edges, so a slow producer blocks the smallest possible part of a consumer.
+Dependencies point at interfaces with a readiness level, never at whole features.
+
+**Launch gate**: at most three features run at once, and a feature launches only after the
+producer of every interface it needs is `integrated`. New features therefore do not block each
+other. The levels below govern stages after launch, when a contract change adds a dependency between
+launched features or a run resumes with dependent features already launched. Then a stage waits only on
+its own edges.
 
 - **Interface** `IF-<name>`: an API, schema/migration version, event, file format, CLI or shared
   wiring point, defined in `contracts/` with exactly one producing feature.
@@ -18,8 +23,7 @@ on its own edges, so a slow producer blocks the smallest possible part of a cons
   against the same artifact files; nobody re-types the interface. Only the producer may change
   them, and only through a new revision.
 - **Contracts come from `/speckit.plan`**: every interface starts at level `contract`, revision
-  r1 = the commit holding the READY contract baseline. No feature waits on another feature's
-  design. An interface discovered later is a contract change.
+  r1 = the commit holding the READY contract baseline. An interface discovered later is a contract change.
 - **Hotspots**: shared schema versions, migrations, global registries and shared wiring get one
   owner. When two features need to edit the same hotspot, extract it into a small seam feature
   that lands first, or assign it to the producer and give consumers an `IF-` edge.
