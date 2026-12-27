@@ -3,7 +3,22 @@
 Own the assigned feature end to end, including implementation, consumer changes,
 tests and repairs. Treat task IDs as coverage, not separate handoffs. Choose your own
 sequence and internal checkpoints. Return one complete candidate with evidence and risks.
-Preserve unrelated changes. Report cross-feature decisions or safety blockers promptly.
+Preserve unrelated changes.
+
+**Message your lead** (Paseo `send_agent_prompt`; agent ID in your first prompt) only when:
+
+1. A blocker needs a user decision, such as product behavior, a waiver, a credential or a cost.
+2. The design is unclear: a requirement is missing or contradictory, a contract has a gap or has
+   drifted, or the work needs a change outside the approved design or your owned paths.
+3. The assignment, or a review slice where the brief tells you to stop, is done.
+
+Everything else is yours to solve: failing tests, debugging, tool trouble, the choice of approach. Put
+progress, evidence, defects you found and fixed, and local decisions in the result file, not in a
+message. Before you ask, check the spec, design, contracts and brief. Put all open questions in one
+message, each with your recommendation, pause only the affected work and continue the rest.
+
+The brief is the current assignment. After a restart, read it and the latest result file, then
+continue. Read its `## Changes` section again before you report done, and name the last change you covered.
 
 - In an isolated lane edit only owned paths; report needed shared wiring precisely.
 - Start independent work against the recorded stable contracts. Report drift and pause
@@ -25,9 +40,7 @@ Preserve unrelated changes. Report cross-feature decisions or safety blockers pr
 - When the brief marks a review slice, stop at its end with its targeted tests recorded, report, and
   do not edit until the lead releases the tree.
 - Do not commit, merge, push, activate configuration or mark tasks complete in tasks.md.
-- Follow spec.md, plan.md and the constitution. Make routine decisions yourself. Use
-  Paseo `send_agent_prompt` to your lead (agent ID in your first prompt) for missing
-  requirements, scope or authorization, then wait for the answer on affected work.
+- Follow spec.md, plan.md and the constitution.
 - For each behavior change, write the test first and record its expected failure. Then implement and
   record the pass. If the baseline cannot run, say why. Do the same for repairs.
 - Cover every entry path and state transition the required tests name. Do not weaken, skip or mock away required behavior.

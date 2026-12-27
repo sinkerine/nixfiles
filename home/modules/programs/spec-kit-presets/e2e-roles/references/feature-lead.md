@@ -143,8 +143,23 @@ EXECUTOR_DONE with its path." Then call `subscribe_agent` with the returned `age
 subscribe you. Record the agent ID in status.md; on resume
 reuse the current executor tab; create another only for the model fallback below.
 
-Send repairs, rebases and contract changes to the same tab with `send_agent_prompt`, naming a new
-report path. A turn that settles without a new report is incomplete: ask once for the report, then
+**Messages to the executor.** It messages you only for a blocker that needs a user decision, an unclear
+design, or finished work. Keep your side as quiet:
+
+- `executor-brief.md` is the one current assignment. Put every addition, correction and withdrawal
+  there: change the text itself and add a dated line under `## Changes`. The executor reads that section
+  again before it reports done, so do not also send a message.
+- Message a working executor only to answer its question, or when its current work would be wrong or
+  wasted without the change. Combine everything you have into one message. A message can wait
+  until the executor's turn ends; if it is outdated by then, say in the next one what it replaces.
+- Do not reply to progress, acknowledge, or ask for status. Read its activity and result file instead.
+- Check evidence once per finished assignment or review slice, not per test attempt. Early checks of
+  risky work, such as data safety, undo and sync, are the review slices in the design.
+- After a quota stop or restart in the same tab, first bring the brief up to date, then send only:
+  "Resume. Read <executor brief> and <latest result file>, then continue."
+
+Give repairs, rebases and contract changes to the same tab as a new assignment: update the brief, then
+send one `send_agent_prompt` with the brief path and a new report path. A turn that settles without a new report is incomplete: ask once for the report, then
 treat silence as a blocker. If its activity shows no new output or evidence attempt beyond the
 brief's longest command deadline plus its queue time, check the evidence attempts and qex jobs it
 started before intervening. If the executor reports a contract gap, pause it and request a contract
@@ -157,8 +172,8 @@ the exact error and the fallback in status.md.
   qex jobs have ended, so the worktree has one writer. Keep the partial work. Create a new
   `<FID> executor` tab as above with provider `pi/magpie/group/astra`, thinking `medium`. Add to its
   initial prompt: "You take over from a stopped executor. Inspect the uncommitted changes, earlier
-  reports and evidence attempts before editing." Name the current assignment, any repairs still open
-  and a new report path. Record the new agent ID as the current executor, and the
+  reports and evidence attempts before editing." Put the current assignment and any repairs still open
+  in the brief first; the prompt adds only a new report path. Record the new agent ID as the current executor, and the
   tree hash at the handover. Keep Astra for the rest of the feature; do not switch back when Gemini
   resets.
 - Reviewers, `magpie/group/astra:medium` to `magpie/group/fable:medium`: launch a fresh reviewer.
@@ -176,7 +191,7 @@ executor tab if its model is back, otherwise a new tab on the available model wi
 Set a Paseo heartbeat if nothing else will wake you. Report it only if there is no reset time or it
 still fails after the reset. Never substitute any other model or thinking level.
 
-**Acceptance check.** On each executor report, before spending a review on it, skim the diff against
+**Acceptance check.** On each finished assignment or review slice, before spending a review on it, skim the diff against
 the brief: scope, wrong approach, missing work, and claims the evidence does not support. Send
 obvious gaps back. Do not audit line by line or judge what each test proves; that is the reviewer's job.
 
