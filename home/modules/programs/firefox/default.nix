@@ -101,14 +101,30 @@ in {
         };
         search = {
           force = true;
-          default = "google";
-          privateDefault = "google";
+          default = "google-ai-mode";
+          privateDefault = "google-ai-mode";
           engines = {
             "bing".metaData.hidden = true;
             "ebay".metaData.hidden = true;
             "ddg".metaData.hidden = true;
             "amazondotcom-us".metaData.hidden = true;
             "google".metaData.alias = "@gg";
+            "google-ai-mode" = {
+              name = "Google AI Mode";
+              urls = [
+                {
+                  template =
+                    "https://www.google.com/search?udm=50&q={searchTerms}";
+                }
+                {
+                  type = "application/x-suggestions+json";
+                  template =
+                    "https://www.google.com/complete/search?client=firefox&q={searchTerms}";
+                }
+              ];
+              icon = "https://www.google.com/favicon.ico";
+              definedAliases = [ "@ai" ];
+            };
             "wikipedia".metaData.alias = "@wiki";
           } // (builtins.listToAttrs cfg.searchEngines);
           order = cfg.searchEnginesOrderPrepend
