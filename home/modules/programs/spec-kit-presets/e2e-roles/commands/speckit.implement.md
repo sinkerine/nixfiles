@@ -27,14 +27,17 @@ repository default branch, pushing or archiving; ask for those.
 | --- | --- | --- | --- |
 | Program orchestrator | this session | `magpie/group/opus` medium | this file |
 | Feature lead | Paseo agent, one per feature workspace | `pi/magpie/group/opus`, thinking `medium` | `.specify/presets/e2e-roles/references/feature-lead.md` |
-| Design reviewer | feature lead's `subagent` | `magpie/group/astra:medium` | `references/feature-lead.md` § Design |
+| Design reviewer | feature lead's `subagent` | `magpie/group/astra:medium` (fallback `magpie/group/fable:medium` on Astra quota/unavailability) | `references/feature-lead.md` § Design |
 | Executor | Paseo tab in the feature workspace | `pi/magpie/group/gemini`, thinking `medium` | `references/executor.md` |
-| Reviewer | feature lead's `subagent` | `magpie/group/astra:medium` | `references/reviewer.md` |
+| Reviewer | feature lead's `subagent` | `magpie/group/astra:medium` (fallback `magpie/group/fable:medium` on Astra quota/unavailability) | `references/reviewer.md` |
 | E2E verifier | this session's `subagent`, phase end and final acceptance only | `magpie/group/astra:medium` | `references/verifier.md` |
 
-No role has a fallback model. If a role's model is unavailable or out of quota, keep its partial work,
-record the blocker in status.md and report the exact error; never substitute another model or
-thinking level. Resume the same role on its assigned model once it is available.
+Only reviewer roles (Design reviewer, Reviewer, and phase-end cross-feature reviewer) have a fallback
+model: if `magpie/group/astra:medium` is unavailable or out of quota, run a fresh reviewer on
+`magpie/group/fable:medium` and record the fallback in status.md. No other role has a fallback model:
+if another role's model (or both Astra and Fable for a reviewer) is unavailable or out of quota, keep
+its partial work, record the blocker in status.md and report the exact error; never substitute another
+model or thinking level. Resume the same role on its assigned model once it is available.
 
 Use Paseo MCP tools (`tool_search` "paseo", or codemode namespace `paseo`); fall back to the `paseo`
 CLI. If workspace or agent creation fails, stop and report the exact error.
@@ -158,7 +161,8 @@ Integration is a serial queue on the integration branch, in dependency order, fi
 At phase end and final acceptance launch a fresh E2E verifier (`subagent`, `magpie/group/astra:medium`,
 `references/verifier.md`) on the integration branch to run the E2E journeys, plus the full mandatory
 list and integrated seams. There is no per-feature verifier; feature gates are run by the executor. This is the independent verification the constitution requires; never skip it. Launch a
-fresh reviewer (`magpie/group/astra:medium`, `toolBudget` from `references/review-budget.md`) for
+fresh reviewer (`magpie/group/astra:medium`, fallback `magpie/group/fable:medium` on Astra
+quota/unavailability, `toolBudget` from `references/review-budget.md`) for
 cross-feature seams only when two or more features of the phase changed the same interface or
 hotspot, or when tasks.md schedules one. Route failures to the owning feature lead. Report completed features, open blockers, known limits and elapsed time per
 feature and stage (design, execution, review and gates, waiting on dependencies, waiting on user).

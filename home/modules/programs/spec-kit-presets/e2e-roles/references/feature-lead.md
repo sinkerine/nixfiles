@@ -44,8 +44,9 @@ needed change as a contract change request to the program orchestrator, not a de
 
 1. **Draft** the design.
 2. **Consolidate with the design reviewer in at most three rounds.** Launch one `subagent` with
-   `agent: "reviewer"`, exactly `model: "magpie/group/astra:medium"` (no other model or thinking
-   level) and a `toolBudget` from `references/review-budget.md`, asking it to critique the draft
+   `agent: "reviewer"`, `model: "magpie/group/astra:medium"` (fallback `"magpie/group/fable:medium"`
+   if Astra is unavailable or out of quota; no other model or thinking level) and a `toolBudget`
+   from `references/review-budget.md`, asking it to critique the draft
    path for correctness, gaps, simpler alternatives and verification blind spots, and for each open
    question a recommended answer. Require a report of at most ~8k characters: verdict, then each
    Critical finding as one block with location (file:line or design section), trigger, impact and
@@ -87,10 +88,12 @@ Send repairs, rebases and contract changes to the same tab with `send_agent_prom
 report path. A turn that settles without a new report is incomplete: ask once for the report, then
 treat silence as a blocker. If its activity shows no new output or evidence attempt beyond the
 brief's longest command deadline plus its queue time, check the evidence attempts and qex jobs it
-started before intervening. No role has a fallback model: if the
-executor's or a reviewer's model is unavailable or out of quota, keep the partial work, record the
-blocker and report the exact error to the program orchestrator; never substitute another model or
-thinking level. If the executor reports a contract
+started before intervening. The executor has no fallback model; only the reviewer roles fall back
+from `magpie/group/astra:medium` to `magpie/group/fable:medium` when Astra is unavailable or out of
+quota (record the fallback in status.md). If the executor's model — or both Astra and Fable for a
+reviewer — is unavailable or out of quota, keep the partial work, record the blocker and report the
+exact error to the program orchestrator; never substitute another model or thinking level. If the
+executor reports a contract
 gap, pause it and request a contract change from the program orchestrator; do not let it invent
 the interface.
 
@@ -101,8 +104,9 @@ obvious gaps back. Do not audit line by line or map design rows to tests; that i
 **Review slices.** When a slice named in the design passes the acceptance check, freeze the tree,
 record its hash and launch a reviewer for that slice as in stage 3, without the gate run. Send
 confirmed Criticals and uncovered rows to the executor before work that builds on the slice. Each
-slice is one review scope with at most two rounds. If the reviewer is out of quota, do not wait:
-record it, move the slice into the next review and continue.
+slice is one review scope with at most two rounds. If Astra is out of quota, fall back to
+`magpie/group/fable:medium`; if both Astra and Fable are out of quota, do not wait: record it, move
+the slice into the next review and continue.
 
 ### 3. Review and gates
 
@@ -111,7 +115,8 @@ Freeze the candidate: record base, HEAD, the diff including untracked files, and
 in parallel:
 
 - **Reviewer**: a fresh subagent each round, `subagent({ workflow: true, async: true, cwd:
-  "<worktree>" })` with one `runs.run`: `agent: "reviewer"`, `model: "magpie/group/astra:medium"`,
+  "<worktree>" })` with one `runs.run`: `agent: "reviewer"`, `model: "magpie/group/astra:medium"`
+  (fallback `"magpie/group/fable:medium"` if Astra is unavailable or out of quota),
   contract `references/reviewer.md`, final scope (the brief lists accepted slices with their tree
   hashes, your own edits and the design's verification rows), `toolBudget` from
   `references/review-budget.md`, `notifyOnComplete: true`, `outputMode: "file-only"`,
