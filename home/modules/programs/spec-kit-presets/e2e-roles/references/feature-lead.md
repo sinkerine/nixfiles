@@ -68,7 +68,7 @@ merge the new revision and tell the executor what changed. Write `<run dir>/feat
 worktree, design and contract paths, task IDs and criteria, owned paths, frozen interface revisions,
 check commands, locks, which checks are heavy, absolute paths of `references/checks.md` and evidence.py, and report path.
 Run the executor as a Paseo tab in this workspace: `create_agent` with title `<FID> executor`,
-provider `pi/magpie/group/sol`, `settings: { thinkingOptionId: "medium" }`, labels `{ spec, feature:
+provider `pi/magpie/group/gemini`, `settings: { thinkingOptionId: "medium" }`, labels `{ spec, feature:
 <FID>, role: "executor" }`, initial prompt: "Act only as the executor. Your lead is agent <your agent
 ID>. Read <executor brief>, then executor.md and checks.md in <absolute integration
 checkout>/.specify/presets/e2e-roles/references/, then complete the assignment. Write your report to <run dir>/features/<FID>/execute-<n>-result.md, then reply
