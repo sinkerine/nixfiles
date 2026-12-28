@@ -184,8 +184,8 @@ the exact error and the fallback in status.md.
 **Code reviewer model.** It depends on who wrote the code in the review scope, tests included:
 
 - Only Gemini executors: `magpie/group/astra:medium`, falling back to `magpie/group/fable:medium`.
-- Any part by an Astra executor: `magpie/group/fable:medium`, with no fallback. Astra never reviews
-  Astra's work, so do not resume an Astra reviewer on it either; launch a fresh Fable reviewer with
+- Any part by an Astra executor: `magpie/group/opus:medium`, with no fallback. Astra never reviews
+  Astra's work, so do not resume an Astra reviewer on it either; launch a fresh Opus reviewer with
   the same scope and the earlier findings. Slices Astra accepted before the handover stay accepted.
 
 If no permitted model of a role is available and in quota, keep the partial work, record the exact
@@ -219,7 +219,7 @@ in parallel:
 
 - **Reviewer**: a fresh subagent each round, `subagent({ workflow: true, async: true, cwd:
   "<worktree>" })` with one `runs.run`: `agent: "reviewer"`, `model` per § Execute,
-  **Code reviewer model** (`"magpie/group/astra:medium"` or `"magpie/group/fable:medium"`),
+  **Code reviewer model** (`"magpie/group/astra:medium"`, `"magpie/group/fable:medium"` or `"magpie/group/opus:medium"`),
   contract `references/reviewer.md`, final scope (the brief lists accepted slices with their tree
   hashes, your own edits and the design's verification rows), `toolBudget` from
   `references/review-budget.md`, `notifyOnComplete: true`, `outputMode: "file-only"`,

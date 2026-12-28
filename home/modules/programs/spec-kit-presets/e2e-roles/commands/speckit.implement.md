@@ -33,7 +33,7 @@ repository default branch, pushing or archiving; ask for those.
 | Feature lead | Paseo agent, one per feature workspace | `pi/magpie/group/opus`, thinking `medium` | `.specify/presets/e2e-roles/references/feature-lead.md` |
 | Design reviewer | feature lead's `subagent` | `magpie/group/astra:medium` (fallback `magpie/group/fable:medium` on Astra quota/unavailability) | `references/feature-lead.md` § Design |
 | Executor | Paseo tab in the feature workspace | `pi/magpie/group/gemini`, thinking `medium` (fallback `pi/magpie/group/astra`, thinking `medium`, on Gemini quota/unavailability) | `references/executor.md` |
-| Reviewer | feature lead's `subagent` | Gemini-written code: `magpie/group/astra:medium` (fallback `magpie/group/fable:medium` on Astra quota/unavailability). Any Astra-written code in scope: `magpie/group/fable:medium`, no fallback | `references/reviewer.md` |
+| Reviewer | feature lead's `subagent` | Gemini-written code: `magpie/group/astra:medium` (fallback `magpie/group/fable:medium` on Astra quota/unavailability). Any Astra-written code in scope: `magpie/group/opus:medium`, no fallback | `references/reviewer.md` |
 | E2E verifier | this session's `subagent`, phase end and final acceptance only | `magpie/group/astra:medium` | `references/verifier.md` |
 
 Only the executor and reviewer roles (Design reviewer, Reviewer, and phase-end cross-feature reviewer)
@@ -42,10 +42,10 @@ it in status.md:
 
 - Executor: the feature lead hands the partial work to a new `pi/magpie/group/astra` medium tab, per
   `references/feature-lead.md` § Execute.
-- Reviewers: run a fresh reviewer on `magpie/group/fable:medium`.
+- Reviewers assigned Astra: run a fresh reviewer on `magpie/group/fable:medium`.
 
 Astra never reviews code an Astra executor wrote. When a code review scope, including a cross-feature
-one, contains any such code, assign Fable from the start; it then has no fallback.
+one, contains any such code, assign Opus from the start; it then has no fallback.
 
 If a role has no permitted model left that is available and in quota, keep
 its partial work, record the blocker in status.md and report the exact error; never substitute another
@@ -206,7 +206,7 @@ At phase end and final acceptance launch a fresh E2E verifier (`subagent`, `magp
 `references/verifier.md`) on the integration branch to run the core E2E journeys, plus the mandatory
 list and the data flow across integrated seams. It passes when those pass; other gaps are notes. There is no per-feature verifier; feature gates are run by the executor. This is the independent verification the constitution requires; never skip it. Launch a
 fresh reviewer (`magpie/group/astra:medium`, fallback `magpie/group/fable:medium` on Astra
-quota/unavailability; `magpie/group/fable:medium` only, if an Astra executor wrote any code in scope,
+quota/unavailability; `magpie/group/opus:medium` only, if an Astra executor wrote any code in scope,
 per the features' status.md; `toolBudget` from `references/review-budget.md`) for
 cross-feature seams only when two or more features of the phase changed the same interface or
 hotspot, or when tasks.md schedules one. Route failures to the owning feature lead. Report completed features, open blockers, known limits and elapsed time per
