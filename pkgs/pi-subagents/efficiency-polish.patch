@@ -1,13 +1,18 @@
---- a/src/extension/subagent-options.ts
-+++ b/src/extension/subagent-options.ts
-@@ -30 +30 @@
--		if (topLevel.workflow !== undefined) throw new Error("subagent: options.script replaces workflow; pass only one of them.");
-+		if (topLevel.workflow !== undefined) throw new Error('subagent: remove the top-level workflow field when using options.script. Use { options: { script: "return {ok: true};" } } for inline source, or { workflow: true } with one ```js workflow block in this reply. Do not combine them.');
+diff --git a/src/intercom/native-supervisor-channel.ts b/src/intercom/native-supervisor-channel.ts
+index 7e9226f..4fb2b2e 100644
 --- a/src/intercom/native-supervisor-channel.ts
 +++ b/src/intercom/native-supervisor-channel.ts
-@@ -287 +287 @@
+@@ -288,11 +288,11 @@ const CONTACT_SUPERVISOR_DECLARATION = {
+ 	name: CONTACT_SUPERVISOR_TOOL_NAME,
+ 	...MODEL_ONLY_TOOL,
+ 	label: "Contact Supervisor",
 -	description: "Contact the parent/supervisor session for a blocking decision, structured interview, or progress update.",
-+	description: "Child sessions only: contact the parent/supervisor for a blocking decision, structured interview, or progress update. A top-level session must never call this tool; use subagent_supervisor to answer children or ask_user for a user decision.",
-@@ -291 +291 @@
++	description: "Child sessions only: contact the parent/supervisor for a blocking decision, structured interview, or progress update. A top-level session must never call this tool; use subagent_reply to answer children or ask_user for a user decision.",
+ 	parameters: ContactSupervisorParamsSchema,
+ };
+ 
 -export const TOP_LEVEL_SUPERVISOR_REFUSAL = "contact_supervisor works only inside a subagent; this session has no supervisor.";
-+export const TOP_LEVEL_SUPERVISOR_REFUSAL = "contact_supervisor works only inside a subagent; this session has no supervisor. Use subagent_supervisor to answer a child, or ask_user for a user decision. Do not retry contact_supervisor here.";
++export const TOP_LEVEL_SUPERVISOR_REFUSAL = "contact_supervisor works only inside a subagent; this session has no supervisor. Use subagent_reply to answer a child, or ask_user for a user decision. Do not retry contact_supervisor here.";
+ 
+ /** `contact_supervisor` for a session that is not a subagent: every call is an error. */
+ export function topLevelSupervisorTool(): ToolDefinition<typeof ContactSupervisorParamsSchema, Record<string, unknown>> {

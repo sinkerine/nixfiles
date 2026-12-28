@@ -217,8 +217,8 @@ Freeze the candidate: record base, HEAD, the diff including untracked files, and
 `references/checks.md` as the source ID. No writes to the tree until both of these finish. Start them
 in parallel:
 
-- **Reviewer**: a fresh subagent each round, `subagent({ workflow: true, async: true, cwd:
-  "<worktree>" })` with one `runs.run`: `agent: "reviewer"`, `model` per § Execute,
+- **Reviewer**: a fresh subagent each round, `subagent_workflow({ async: true, cwd:
+  "<worktree>" })` running the reply's ```` ```js workflow ```` block with one `runs.run`: `agent: "reviewer"`, `model` per § Execute,
   **Code reviewer model** (`"magpie/group/astra:medium"`, `"magpie/group/fable:medium"` or `"magpie/group/opus:medium"`),
   contract `references/reviewer.md`, final scope (the brief lists accepted slices with their tree
   hashes, your own edits and the design's verification rows), `toolBudget` from

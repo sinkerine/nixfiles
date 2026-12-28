@@ -11,15 +11,7 @@ const {resolveHostPeerAliases} = await bootstrap.import(path.join(packageRoot, "
 const {aliases, missing} = resolveHostPeerAliases(process.env.PI_TEST_HOST);
 assert.deepEqual(missing, []);
 const jiti = createJiti(import.meta.url, {alias: aliases});
-const {flattenSubagentToolOptions} = await jiti.import(path.join(packageRoot, "src/extension/subagent-options.ts"));
 const {registerNativeSupervisorClient, topLevelSupervisorTool, TOP_LEVEL_SUPERVISOR_REFUSAL} = await jiti.import(path.join(packageRoot, "src/intercom/native-supervisor-channel.ts"));
-
-test("mixed inline and fenced scripts explain the exact repair and both valid shapes work", () => {
-  const script = "return {ok: true};";
-  assert.throws(() => flattenSubagentToolOptions({workflow: true, options: {script}}), /remove the top-level workflow field.*Do not combine them/);
-  assert.equal(flattenSubagentToolOptions({options: {script}}).workflowScript, script);
-  assert.equal(flattenSubagentToolOptions({workflow: true}).workflow, true);
-});
 
 test("supervisor registration preserves child metadata, cache identity and actionable parent refusal", async () => {
   const tools = [];
@@ -39,10 +31,10 @@ test("supervisor registration preserves child metadata, cache identity and actio
   assert.deepEqual(declaration(parent), declaration(child));
   assert.match(parent.description, /Child sessions only/);
   assert.match(parent.description, /top-level session must never call this tool/);
-  assert.match(parent.description, /subagent_supervisor.*ask_user/);
+  assert.match(parent.description, /subagent_reply.*ask_user/);
   const result = await parent.execute("parent-test", {reason: "need_decision", message: "test"});
   assert.equal(result.isError, true);
   assert.equal(result.content[0].text, TOP_LEVEL_SUPERVISOR_REFUSAL);
-  assert.match(result.content[0].text, /subagent_supervisor.*ask_user/);
+  assert.match(result.content[0].text, /subagent_reply.*ask_user/);
   assert.match(result.content[0].text, /Do not retry contact_supervisor here/);
 });

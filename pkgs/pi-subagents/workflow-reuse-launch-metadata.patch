@@ -1,6 +1,8 @@
+diff --git a/src/runs/foreground/subagent-executor.ts b/src/runs/foreground/subagent-executor.ts
+index 33f35ac..54d61f0 100644
 --- a/src/runs/foreground/subagent-executor.ts
 +++ b/src/runs/foreground/subagent-executor.ts
-@@ -6289,10 +6289,12 @@
+@@ -6640,10 +6640,12 @@ export function createSubagentExecutor(deps: ExecutorDeps): {
  					// A reused child launches nothing, so neither the launch observer nor the post-launch classification
  					// runs. Capacity release holds the workflow's slot while any step lacks `async`, so name the reused run
  					// and whether it ran detached (it has a run directory); its own process proof then decides.
@@ -14,7 +16,7 @@
  						step.async = runId !== undefined && path.basename(runId) === runId && fs.existsSync(path.join(path.dirname(asyncDir), runId));
  						persist({ tolerateStatusWriteFailure: true });
  					};
-@@ -6389,7 +6391,9 @@
+@@ -6773,7 +6775,9 @@ export function createSubagentExecutor(deps: ExecutorDeps): {
  								const priorChild = workflowReuseSource ? matchWorkflowReuse(workflowReuseSource, key, journalFingerprint) : undefined;
  								if (priorChild?.kind === "settled") {
  									if (priorChild.result.runId) workflowChildRunIds.set(key, priorChild.result.runId);
@@ -25,7 +27,7 @@
  									return { ...priorChild.result, reused: true };
  								}
  								if (priorChild?.kind === "started") {
-@@ -6398,7 +6402,14 @@
+@@ -6782,7 +6786,14 @@ export function createSubagentExecutor(deps: ExecutorDeps): {
  									const priorRunId = priorChild.runId;
  									const priorAsyncDir = path.join(DIRS.async, priorRunId);
  									appendWorkflowChildJournal(asyncDir, { type: "start", key, fingerprint: journalFingerprint, runId: priorRunId });
@@ -41,9 +43,11 @@
  									// The journal names this exact run, which may belong to another session anywhere in the relaunch chain.
  									const stopListener = stopAwaitedAsyncChildOnAbort(workflowSignal, deps.state, priorRunId, priorAsyncDir, deps.kill, true);
  									const reattached = await awaitExistingAsyncRun(priorAsyncDir, priorRunId, workflowSignal).finally(stopListener.remove);
+diff --git a/test/integration/workflow-owner-killed.test.ts b/test/integration/workflow-owner-killed.test.ts
+index 65d3fc7..f41a433 100644
 --- a/test/integration/workflow-owner-killed.test.ts
 +++ b/test/integration/workflow-owner-killed.test.ts
-@@ -10,6 +10,7 @@
+@@ -10,6 +10,7 @@ import { SUBAGENT_CHILD_ENV } from "../../src/runs/shared/child-runtime-config.t
  import { createEventBus, makeAgent, makeMinimalCtx } from "../support/helpers.ts";
  import { installAsyncExecutionHooks, available, createSubagentExecutor, waitForAsyncState, ASYNC_DIR, tempDir, mockPi } from "../support/async-execution-fixture.ts";
  import type { AsyncStatus } from "../../src/shared/types.ts";
@@ -51,7 +55,7 @@
  
  const repo = fileURLToPath(new URL("../../", import.meta.url));
  
-@@ -87,6 +88,27 @@
+@@ -87,6 +88,27 @@ function startKilledWorkflow(nonce: string, sessionId: string) {
  	return { script, args, release, callsBefore, killed, finish };
  }
  
@@ -79,7 +83,7 @@
  type Handler = (event: unknown, ctx: unknown) => unknown;
  
  /** Opens the session again in this process through the extension's session start, as `pi --session <file>` does. */
-@@ -135,9 +157,10 @@
+@@ -135,9 +157,10 @@ describe("a workflow whose Pi process is killed", { skip: process.platform === "
  		const run = startKilledWorkflow(nonce, `session-killed-${nonce}`);
  		try {
  			const { killedId, stage2RunId } = await run.killed;
@@ -91,7 +95,7 @@
  				config: {},
  				asyncByDefault: false,
  				tempArtifactsDir: tempDir,
-@@ -150,17 +173,27 @@
+@@ -150,17 +173,27 @@ describe("a workflow whose Pi process is killed", { skip: process.platform === "
  			mockPi.onCall({ matchArgIncludes: `Stage three ${nonce}`, output: "stage three done" });
  			const relaunch = await executor.execute(`${nonce}-relaunch`, { workflowScript: run.script, args: run.args, async: true, mission: false, reuseFrom: killedId }, new AbortController().signal, undefined, ctx);
  			assert.notEqual(relaunch.isError, true, relaunch.content[0]?.text);
@@ -121,7 +125,7 @@
  			assert.deepEqual(done.workflow?.value, { first: "stage one done", firstReused: true, second: "stage two done", secondReused: true, third: "stage three done" });
  			assert.equal(done.steps?.find((step) => step.workflowKey === "stage2")?.runId, stage2RunId, "stage2 is the same run, not a second copy");
  			assert.equal(mockPi.callCount(), run.callsBefore + 3, "stage1 and stage2 ran once each, stage3 exactly once");
-@@ -180,7 +213,7 @@
+@@ -180,7 +213,7 @@ describe("a workflow whose Pi process is killed", { skip: process.platform === "
  		const run = startKilledWorkflow(nonce, sessionFile);
  		let reopened: Awaited<ReturnType<typeof reopenSession>> | undefined;
  		try {
@@ -130,7 +134,7 @@
  			mockPi.onCall({ matchArgIncludes: `Stage three ${nonce}`, output: "stage three done" });
  			reopened = await reopenSession(sessionFile, agentDir);
  			const resumedRuns = () => fs.readdirSync(ASYNC_DIR).filter((entry) => readJson<AsyncStatus>(path.join(ASYNC_DIR, entry, "status.json"))?.workflow?.resumeOrigin?.sourceRunId === killedId);
-@@ -188,6 +221,7 @@
+@@ -188,6 +221,7 @@ describe("a workflow whose Pi process is killed", { skip: process.platform === "
  			assert.deepEqual(readJson<AsyncStatus>(path.join(ASYNC_DIR, resumedId, "status.json"))?.workflow?.resumeOrigin, { sourceRunId: killedId, attempt: 1 });
  
  			await waitForAsyncState(resumedId, (status) => (status as AsyncStatus).workflow?.trace.some((entry) => entry.key === "stage2" && entry.state === "started") ?? false, 30_000);

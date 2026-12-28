@@ -9,13 +9,13 @@
 
 buildNpmPackage {
   pname = "pi-subagents";
-  version = "0.89.2";
+  version = "0.91.0";
 
   src = fetchFromGitHub {
     owner = "nicobailon";
     repo = "pi-subagents";
-    rev = "v0.89.2";
-    hash = "sha256-6XHZ/+KPcx2AcVB2TY9V49Ticw5NbHU4RML7lJ9OsdU=";
+    rev = "v0.91.0";
+    hash = "sha256-OuqiWwfX6fuO5z1Bfimtv2mIvp8nAeCdeSPVGcCB+UE=";
   };
 
   patches = [
@@ -25,7 +25,7 @@ buildNpmPackage {
     ./efficiency-polish.patch
   ];
 
-  npmDepsHash = "sha256-Rx+IzIc1+iv5RoUfc23KmF884D7bd+522qr9I28gu6Q=";
+  npmDepsHash = "sha256-2AYwgVIxZsdepjhjYa1k+B+MShkohgt2fMDRpcRmqtk=";
   npmFlags = [ "--omit=dev" ];
   dontNpmBuild = true;
   dontStrip = true;

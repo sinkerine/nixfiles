@@ -66,7 +66,7 @@ The independent verifier is already an async background child. Prefer synchronou
 When the current Pi runtime actually exposes the `subagent` tool, registered resource and authority for this exact native host wait, the Nix-managed resource is an optional alternative:
 
 ```typescript
-subagent({ workflow: "qex-wait", args: { id: "1234abcd", timeoutMs: 3_600_000 } })
+subagent_workflow({ name: "qex-wait", args: { id: "1234abcd", timeoutMs: 3_600_000 } })
 ```
 
 Use the actual retained ID. This launches one host wait and wakes the session on completion, without a model worker or polling. Return control after launch; ordinary async completion already wakes the session, so do not call `bg_wait` or repeatedly inspect workflow status. `timeoutMs` includes queue wait plus execution (default 1 hour, range 1 minute to 23 hours 59 minutes); the host-command deadline adds 60 seconds for qex to report its result. A failed/cancelled job or expired wait surfaces as a failed host step with evidence. The wait never submits, cancels or kills a job. If the wait expires, the job continues: inspect the same ID once before reattaching. A default worker must not assume nested subagent workflows are available. Native `qex-wait` grants only its exact host wait, never model subdelegation. The verifier must not run short-poll loops.
