@@ -214,6 +214,13 @@ let
       exec pi --provider magpie --model group/opus "$@"
     '';
   };
+  piSonnet = pkgs.writeShellApplication {
+    name = "pi-sonnet";
+    runtimeInputs = [ piCodingAgent ];
+    text = ''
+      exec pi --provider magpie --model group/sonnet "$@"
+    '';
+  };
   piAgyOpus = pkgs.writeShellApplication {
     name = "pi-agy-opus";
     runtimeInputs = [ piCodingAgent ];
@@ -410,6 +417,14 @@ in
           (magpieClaudeMessages // {
             id = "group/opus";
             name = "Opus";
+            reasoning = true;
+            input = [ "text" "image" ];
+            contextWindow = 1000000;
+            maxTokens = 128000;
+          })
+          (magpieClaudeMessages // {
+            id = "group/sonnet";
+            name = "Sonnet";
             reasoning = true;
             input = [ "text" "image" ];
             contextWindow = 1000000;
@@ -613,6 +628,7 @@ in
       piGeminiSpeed
       piGeminiDeep
       piOpus
+      piSonnet
       piAgyOpus
       piQwen
       # Moves active workspace agent tabs between hosts.
