@@ -128,6 +128,35 @@ with lib;
         ExecStart = "${pkgs.python3}/bin/python ${./proxy-state.py} michiru";
       };
     };
+    # Runs only while the Michiru TUN does: started and stopped along with it.
+    systemd.services.asako-proxy-hk-watchdog = {
+      description = "Recover Asako's Michiru TUN when a relay path gets stuck";
+      wantedBy = [ "sing-box-hk-tun.service" ];
+      bindsTo = [ "sing-box-hk-tun.service" ];
+      after = [ "sing-box-hk-tun.service" ];
+      environment = {
+        ASAKO_CURL = "${pkgs.curl}/bin/curl";
+        ASAKO_SS = "${pkgs.iproute2}/bin/ss";
+      };
+      serviceConfig = {
+        ExecStart = "${pkgs.python3}/bin/python ${./hk-watchdog.py}";
+        RuntimeDirectory = "asako-hk-watchdog";
+        RuntimeDirectoryPreserve = true;
+        Restart = "on-failure";
+        RestartSec = "30s";
+        NoNewPrivileges = true;
+        ProtectSystem = "strict";
+        ProtectHome = true;
+      };
+    };
+    systemd.services.asako-proxy-hk-recover = {
+      description = "Restart Asako's stuck Michiru TUN";
+      environment = stateEnvironment;
+      serviceConfig = {
+        Type = "oneshot";
+        ExecStart = "${pkgs.python3}/bin/python ${./proxy-state.py} recover";
+      };
+    };
 
     security.polkit = {
       enable = true;

@@ -211,6 +211,8 @@ asako-proxy sachi
 
 Asako's HK selection installs policy rules for both tailnet IPv4 and IPv6 ahead of native Tailscale routes. A blackhole guard remains while HK is selected, so a stopped/failed HK TUN cannot silently restore direct peer access. Switching off or selecting an existing direct profile removes the HK policy. Makina selects its generated profile in Android sing-box.
 
+While `michiru` is selected on Asako, `asako-proxy-hk-watchdog.service` checks both relay paths every 30 seconds. If only `hk-direct` or only `hk-us` hangs for three checks in a row, it restarts the TUN and its routes, at most once every 10 minutes. It leaves the TUN alone when both paths fail, since that points to an outage or an IP block. Each restart drops connections using the TUN. To recover by hand, run `asako-proxy off` and then `asako-proxy michiru`; restarting only `sing-box-hk-tun.service` loses the tailnet routes. History: `journalctl -u asako-proxy-hk-watchdog -u asako-proxy-hk-recover`.
+
 Inspect the affected host after activation:
 
 ```sh

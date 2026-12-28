@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Persist and restore Asako's local TUN routing choice."""
 
+from contextlib import contextmanager
+import fcntl
 import os
 from pathlib import Path
 import shlex
@@ -31,6 +33,17 @@ HK_INTERFACE_ATTEMPTS = int(os.environ.get("ASAKO_HK_INTERFACE_ATTEMPTS", "20"))
 HK_INTERFACE_RETRY_DELAY = float(os.environ.get("ASAKO_HK_INTERFACE_RETRY_DELAY", "0.5"))
 TS_INPUT_ATTEMPTS = int(os.environ.get("ASAKO_TS_INPUT_ATTEMPTS", "60"))
 TS_INPUT_RETRY_DELAY = float(os.environ.get("ASAKO_TS_INPUT_RETRY_DELAY", "0.5"))
+RECOVER_RETRY_DELAY = 15
+RECOVER_MAX_RETRY_DELAY = 300
+
+
+@contextmanager
+def state_lock():
+    """Serialize user selections with automatic recovery."""
+    STATE_DIR.mkdir(mode=0o755, parents=True, exist_ok=True)
+    with open(STATE_DIR / "lock", "w", encoding="ascii") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
 
 
 def save(choice):
@@ -206,8 +219,7 @@ def tailnet_return_rule(enabled):
 
 
 def guard_if_hk_selected():
-    selected = STATE_FILE.read_text(encoding="ascii").strip() if STATE_FILE.exists() else ""
-    if selected in {"hk", "michiru"}:
+    if hk_selected():
         guard_tailnet(True)
 
 
@@ -282,17 +294,52 @@ def select(choice):
     raise RuntimeError(f"sing-box Clash API did not become ready: {last_error}")
 
 
+def hk_selected():
+    return STATE_FILE.exists() and STATE_FILE.read_text(encoding="ascii").strip() in {"hk", "michiru"}
+
+
+def recover():
+    """Restart a stuck HK TUN and reinstall the routes lost with its interface."""
+    delay = RECOVER_RETRY_DELAY
+    retrying = False
+    while True:
+        with state_lock():
+            # The user may have changed or repaired the selection meanwhile.
+            if not hk_selected():
+                return
+            active = subprocess.run([SYSTEMCTL, "is-active", "--quiet", HK_TUN]).returncode == 0
+            if active == retrying:
+                return
+            try:
+                systemctl("stop", HK_TUN)
+                select("michiru")
+                return
+            except (subprocess.CalledProcessError, RuntimeError) as error:
+                # select() leaves the TUN stopped and the tailnet guard in place.
+                print(f"HK TUN recovery failed, retrying in {delay}s: {error}", flush=True)
+        time.sleep(delay)
+        delay = min(delay * 2, RECOVER_MAX_RETRY_DELAY)
+        retrying = True
+
+
 def main(args):
     if args == ["guard"]:
         guard_if_hk_selected()
-        return
+    elif args == ["recover"]:
+        recover()
+    else:
+        with state_lock():
+            select_from_args(args)
+
+
+def select_from_args(args):
     if len(args) == 1 and args[0] in {"off", "amane", "sachi", "michiru", "on", "enable", "disable"}:
         select({"on": "amane", "enable": "amane", "disable": "off"}.get(args[0], args[0]))
     elif len(args) == 2 and args[0] == "restore" and args[1] in {"amane", "sachi", "michiru", "off", "on"}:
         choice = STATE_FILE.read_text(encoding="ascii").strip() if STATE_FILE.exists() else args[1]
         select("amane" if choice == "on" else choice)
     else:
-        raise SystemExit("usage: proxy-state.py off|amane|sachi|michiru|restore amane|sachi|michiru|off")
+        raise SystemExit("usage: proxy-state.py guard|recover|off|amane|sachi|michiru|restore amane|sachi|michiru|off")
 
 
 if __name__ == "__main__":
