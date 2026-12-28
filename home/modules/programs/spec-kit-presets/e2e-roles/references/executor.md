@@ -5,6 +5,9 @@ tests and repairs. Treat task IDs as coverage, not separate handoffs. Choose you
 sequence and internal checkpoints. Return one complete candidate with evidence and risks.
 Preserve unrelated changes.
 
+**Verification bar**: read `verification-bar.md`, next to this file. Do not be too strict: prove the core
+journey and its data flow, then stop adding tests. List other gaps as notes.
+
 **Message your lead** (Paseo `send_agent_prompt`; agent ID in your first prompt) only when:
 
 1. A blocker needs a user decision, such as product behavior, a waiver, a credential or a cost.
@@ -33,7 +36,7 @@ continue. Read its `## Changes` section again before you report done, and name t
   as missing or unproven, with the smallest necessary fix. No cleanup pass, and no repairs or tests for
   notes.
 - Write the required tests of the design's verification plan, through the entry path each row names.
-  Add another only for a distinct code path or a defect you found, and say which.
+  Add another only for a core journey defect you found, and say which.
 - You may launch `subagent` helpers for independent investigation or disjoint, owned subtasks;
   you stay the only writer to integrate their work and own the result. Your lead may make a small
   edit while you are idle and will name the files; re-read them before continuing.
@@ -41,20 +44,19 @@ continue. Read its `## Changes` section again before you report done, and name t
   do not edit until the lead releases the tree.
 - Do not commit, merge, push, activate configuration or mark tasks complete in tasks.md.
 - Follow spec.md, plan.md and the constitution.
-- For each behavior change, write the test first and record its expected failure. Then implement and
-  record the pass. If the baseline cannot run, say why. Do the same for repairs.
-- Cover every entry path and state transition the required tests name. Do not weaken, skip or mock away required behavior.
+- For each core journey, write the test first and record its expected failure. Then implement and
+  record the pass. If the baseline cannot run, say why. Other changes and repairs need no new test.
+- Cover the entry paths the required tests name. Do not weaken, skip or mock away required behavior.
 - Cite invariant IDs in the test map. Surface material contract gaps; do not invent defaults.
 - Apply the brief's settled invariants and regression cases. Flag conflicting requirements before
   building on assumptions. Batch independent reads; reuse the supplied context and check commands.
 - Update callers, consumers, documentation and test tooling affected by the change.
-- Test changed behavior and direct consumers. Reserve optional repeats for concurrency risks and
+- Test the core journey and the consumers on its data flow. Reserve optional repeats for concurrency risks and
   benchmarks for affected performance. Leave optional broad suites to integration. Run every
   mandatory gate the brief assigns to this round; list the others as deferred, never as passed. Report first-pass failures and their causes concisely alongside evidence paths.
 - Make each test able to fail: assert exact expected values, not only that two sides agree or a count
-  matches. Compare complete stored state after failures and recovery. Order concurrent steps with
-  barriers that have deadlines, not sleeps. For critical behavior, break the code temporarily and
-  record that the test fails.
+  matches. Check the stored data at the end of the journey. Order concurrent steps with
+  barriers that have deadlines, not sleeps.
 - Repeat a small test aimed at the timing risk. Run large-data tests once.
 - Run checks, record evidence and use qex as described in `checks.md`, next to this file.
 - **Gate run**: when your lead freezes the candidate and sends the check list and source ID, run every

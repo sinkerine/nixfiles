@@ -3,6 +3,8 @@
 Applies to every read-only reviewer launch: contract, design, feature, focused and integration
 reviews. The budget stops runaways; it must not decide when a normal review ends.
 
+- Spend the budget on the core journey and data flow first (`verification-bar.md`); unread optional
+  variants do not make a review incomplete.
 - Pass `toolBudget` on every launch and resume. It replaces the agent's configured default, which
   may be sized for quick checks. Put it inside `options` for a direct `subagent` call, or on the
   `runs.run` item in a workflow.

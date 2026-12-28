@@ -2,6 +2,9 @@
 
 Applies to every agent that runs checks: executors and the E2E verifier.
 
+**Verification bar**: read `verification-bar.md`, next to this file. Do not be too strict: gates are the build,
+the core journey and data flow tests, and the checks the project declares mandatory.
+
 ## Order
 
 Run the brief's cheap format, compile, boundary and inventory checks first. Fix (executor) or report
@@ -26,7 +29,8 @@ first. Repeats cover only new or changed tests with concurrency risk.
 ## Gate audit
 
 The lead writes the gate list as JSON (format in audit_gates.py) with the exact argv of each check
-and, in `tests`, the required tests from the executor's test map. After the gate run:
+and, in `tests`, the required tests from the executor's test map. Choose argv that select the required tests;
+keep optional suites out of the list, because any failure or skip in a listed check fails the audit. After the gate run:
 `python3 <absolute audit_gates.py> <gate list> <run-dir>/evidence/<assignment>`. It checks source,
 cwd, argv, exit code, skipped, cached or unrun tests, and required tests that did not pass. Exit 0
 means every gate is proven. Run `go test` gates with `-v -count=1`. For other test runners check in

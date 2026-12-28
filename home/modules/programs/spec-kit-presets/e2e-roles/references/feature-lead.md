@@ -12,6 +12,9 @@ contract change), and small fixes to product code or tests under these limits:
 - Record the files and reason in status.md and list them in the next reviewer brief. An edit made
   after the final review needs a focused review.
 
+**Verification bar**: read `verification-bar.md`, next to this file. Do not be too strict: the feature passes
+once its core journey and data flow are verified. Do not ask the executor or reviewer for more.
+
 ## Decisions and reports
 
 **You decide local matters** without asking: executor assignments and batches, tests, freeze timing,
@@ -77,17 +80,16 @@ needed change as a contract change request to the program orchestrator, not a de
 - Technical details: schema changes within owned hotspots, concurrency, security and privacy
   handling, performance targets.
 - Provides / Needs with pinned revisions and the level each stage needs.
-- Verification plan: each acceptance criterion → entry path → required tests (below) with commands;
+- Verification plan: each core journey and its data flow → entry path → required tests (below) with commands;
   mandatory gates, repeats only for concurrency risks, heavy checks, and E2E contribution.
 - Review slices: at most three groups of risky work (file safety, undo/redo, sync, handoff, security,
   migrations), each large enough that later work would build on its defects. Most features need none.
 - Decisions taken and their reasons; open questions.
 
-**Required tests.** Each row names the entry path users or callers really take, one main test through
-it and, for data safety, undo/redo, handoff, sync, security or migrations, one failure or recovery
-test. Add another only for a distinct code path or a known defect, and name it in the row. Every other
-variant is optional and never blocks. Design approval freezes this list. After that a test becomes
-required only when someone names a reachable failure it would catch and the impact; record it in
+**Required tests.** Each row is a core journey with its data flow. It names the entry path users or
+callers really take and one main test through it. Add a failure or recovery test only when that
+behavior is itself the core journey. Everything else is optional and never blocks. Design approval freezes this list. After that a test becomes
+required only when someone names a reachable failure of the core journey or data flow it would catch; record it in
 status.md.
 
 1. **Draft** the design.
@@ -115,7 +117,8 @@ status.md.
    design path. Ask together with step 3 if nothing is open at the program orchestrator. Record the
    approval in status.md and continue to Execute. Material changes after approval need a new approval.
 
-Check that each covered acceptance criterion maps to a test or check before leaving design.
+Check that each core journey and its data flow maps to a test or check before leaving design. List
+criteria left without one as notes.
 
 ### 2. Execute
 
@@ -234,18 +237,19 @@ Then check the gates yourself; the executor's report is not evidence:
   it reports.
 - `git diff <pinned revision> HEAD -- <contract files>` and the uncommitted diff of those files are
   empty for each interface, unless this feature produces it and the brief names a newer revision.
-- List failed attempts. A failure followed by a pass needs an explained cause, not a rerun.
+- List failed attempts. A core journey or data flow failure followed by a pass needs an explained cause,
+  not a rerun; for other checks note it.
 
 **What blocks.** Only these; everything else is a note and gets no repair or extra test:
 
 - a confirmed Critical finding;
 - a mandatory gate that is missing, failed or mismatched;
-- an open row: a required test is `missing` or `unproven`. Rows on data safety, undo/redo, handoff,
-  sync or security block `candidate`, all others block `READY_TO_INTEGRATE`.
+- an open row: a required core journey or data flow test is `missing` or `unproven`. It blocks
+  `READY_TO_INTEGRATE`.
 
 A gate that has not run yet is a pending gate, not an open row. A row that needs another feature's code
 stays open with its test and dependency in status.md until integration. If the reviewer asks for a test
-that is not on the required list, accept it only with a reachable failure and its impact.
+that is not on the required list, accept it only for a reachable failure of the core journey or data flow.
 
 Send all blocking items to the executor together. Each round is narrower than the last:
 

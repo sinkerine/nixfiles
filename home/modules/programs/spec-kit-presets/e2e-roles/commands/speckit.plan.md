@@ -3,6 +3,10 @@ description: Design the feature and review one contract baseline before tasks.
 strategy: wrap
 ---
 
+**Verification bar**: do not be too strict. A feature passes once its core journey and data flow are
+verified; other gaps are notes. See `.specify/presets/e2e-roles/references/verification-bar.md`.
+Name each feature's core journey and data flow in plan.md; plan checks for those only.
+
 ## Architecture maintenance
 
 Before design read docs/architecture/{README,invariants}.md and relevant decisions. If absent,
@@ -23,7 +27,7 @@ The planner defines contracts; a separate reviewer checks them. Keep one durable
 cite existing documents rather than duplicating them, and distinguish proposals from requirements.
 
 1. Map each requirement to stable invariant IDs, producer and consumers, authoritative state,
-   preconditions, observable outcomes and acceptance examples (including failures). Cover applicable
+   preconditions, observable outcomes and acceptance examples for the core journey and data flow. Cover applicable
    wire formats/defaults, identity, transitions, concurrency, retries, cancellation, partial success,
    recovery, user-visible errors and measurable performance limits. Link source sections. Record
    exclusions with reasons; do not prescribe private implementation details. Resolve known questions
@@ -35,7 +39,8 @@ cite existing documents rather than duplicating them, and distinguish proposals 
    shared hotspot (schema versions, migrations, registries, shared wiring) and every interface
    between features. For each interface write `contracts/IF-<name>.md` naming its producer plus
    its code artifacts: shared types, interface or schema definitions and contract tests that
-   compile and fail until the producer implements them. No implementation or fakes. These are
+   compile and fail until the producer implements them. Contract tests cover the behavior the core
+   journeys use, not every variant. No implementation or fakes. These are
    the only cross-feature design inputs; feature leads design internals only.
 2. Identify the baseline by feature and a sorted path → content hash manifest (git hash-object)
    of spec, plan, applicable constitution, data model, referenced decisions, applicable architecture files, feature delta, contract files and contract code artifacts.

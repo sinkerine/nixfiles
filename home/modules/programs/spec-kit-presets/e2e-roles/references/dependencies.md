@@ -19,7 +19,8 @@ its own edges.
   reason (e.g. behavior too subtle to fake).
 - **Executable contracts**: a contract is the text in `contracts/IF-<name>.md` plus its code
   artifacts: shared types, interface or schema definitions (Go interface/types package, OpenAPI,
-  protobuf, SQL migration header) and the producer-owned contract test suite. Both sides compile
+  protobuf, SQL migration header) and the producer-owned contract test suite, which covers the behavior
+  core journeys use (`verification-bar.md`), not every variant. Both sides compile
   against the same artifact files; nobody re-types the interface. Only the producer may change
   them, and only through a new revision.
 - **Contracts come from `/speckit.plan`**: every interface starts at level `contract`, revision

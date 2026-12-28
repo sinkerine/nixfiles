@@ -9,6 +9,10 @@ checklist, context and hook steps below, but replace every Outline step that set
 tracks or validates the work (steps 4-9 in the default template) with **Program Delivery** at the
 end. Do not design, implement, test or repair anything in this session.
 
+**Verification bar**: do not be too strict. A feature passes once its core journey and data flow are
+verified; other gaps are notes. See `.specify/presets/e2e-roles/references/verification-bar.md`.
+Apply it to every gate, review and verification below, and put its path in every brief.
+
 Arguments select scope: one feature ID, several (`F04 F06`), a phase, or nothing (every open feature
 in tasks.md). Preserve explicit narrower scopes.
 
@@ -156,8 +160,8 @@ host capacity.
 - Answer cross-feature questions; ask the user product questions that affect several features, always
   with `ask_user` so they show as waiting. Record rulings in status.md and send them only to affected feature leads.
 - Review and repair decisions that leads escalate: the owner has given standing approval to follow the recommendation
-  when the work is important: a Critical finding, a failed mandatory gate, or a required test
-  missing or unproven, or a defect, in data safety, undo/redo, handoff, sync or security. This includes review rounds beyond the lead's own
+  when the work is important: a Critical finding, a failed mandatory gate, or a required core journey
+  or data flow test that is missing or unproven. This includes review rounds beyond the lead's own
   limit and the tests such work needs, and it is the owner decision the constitution requires. Weigh the lead's
   recommendation, decide without `ask_user`, record the decision and reason in status.md and tell the
   user. Still ask about product behavior, waiving a mandatory gate or accepting an open Critical,
@@ -186,7 +190,7 @@ Integration is a serial queue on the integration branch, in dependency order, fi
 
 1. A feature lead reports `READY_TO_INTEGRATE` with branch HEAD, review reports, gate list and
    evidence. Check that every required test in the final review's coverage table is `proven`,
-   there or in the later test check. Do not ask for optional variants.
+   there or in the later test check. Do not ask for anything beyond the verification bar.
 2. Check its `integrated`-level needs are met. Tell it to rebase onto the current integration
    HEAD; its executor resolves conflicts and reruns the affected gates and the consumer contract
    tests on the rebased HEAD; the lead checks that evidence. Pre-rebase evidence is diagnostic only.
@@ -199,8 +203,8 @@ Integration is a serial queue on the integration branch, in dependency order, fi
    the user's approval.
 
 At phase end and final acceptance launch a fresh E2E verifier (`subagent`, `magpie/group/astra:medium`,
-`references/verifier.md`) on the integration branch to run the E2E journeys, plus the full mandatory
-list and integrated seams. There is no per-feature verifier; feature gates are run by the executor. This is the independent verification the constitution requires; never skip it. Launch a
+`references/verifier.md`) on the integration branch to run the core E2E journeys, plus the mandatory
+list and the data flow across integrated seams. It passes when those pass; other gaps are notes. There is no per-feature verifier; feature gates are run by the executor. This is the independent verification the constitution requires; never skip it. Launch a
 fresh reviewer (`magpie/group/astra:medium`, fallback `magpie/group/fable:medium` on Astra
 quota/unavailability; `magpie/group/fable:medium` only, if an Astra executor wrote any code in scope,
 per the features' status.md; `toolBudget` from `references/review-budget.md`) for

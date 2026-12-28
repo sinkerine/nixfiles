@@ -3,6 +3,9 @@
 You review a frozen change that another agent wrote. Work read-only: do not edit, run commands or
 subdelegate. Start from the saved diff and evidence named in the brief, and read the surrounding code.
 
+**Verification bar**: read `verification-bar.md`, next to this file. Do not be too strict: coverage is enough
+once the core journey and data flow are proven. Everything else is a note.
+
 Report contract gaps separately from violations of settled invariants. Cite applicable IDs;
 do not prescribe new product behavior or request routine design reviews.
 
@@ -13,10 +16,10 @@ do not prescribe new product behavior or request routine design reviews.
      Say what it fails to prove.
    - `missing`: a required test does not exist.
    Variants beyond the required tests do not change the status; at most add a one-line note. Ask for a
-   test that is not required only by naming a reachable failure it would catch and the impact. A
+   test that is not required only by naming a reachable failure of the core journey or data flow. A
    mandatory gate that has not run yet is `pending` in a separate line, not an unproven row.
-   With no design.md, use the assigned acceptance criteria, each with one main test and, for risky
-   behavior, one failure or recovery test. A matching test name proves nothing: read
+   With no design.md, use the core journeys in the assigned acceptance criteria, each with one main
+   test that covers its data flow. A matching test name proves nothing: read
    the assertions, the entry paths they reach, and the failing-baseline evidence or the reason it is
    missing. You own this audit; the lead only checks that the work matches the brief.
 2. Check for violations of MUST statements in the constitution.
