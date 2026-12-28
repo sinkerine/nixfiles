@@ -32,6 +32,7 @@ in
     ./hardware-configuration.nix
     ./book-example.nix
     ./bookorbit-sync.nix
+    ./theme-receiver.nix
     ../modules/services/gateway/paseo.nix
     ../common/baseline.nix
     ../common/reality-sni.nix

@@ -35,6 +35,8 @@ let
     )
   '';
 in {
+  imports = [ ./push.nix ];
+
   options.my.programs.set-theme = {
     enable = mylib.mkDefaultTrueEnableOption "Noctalia theme synchronization";
     package = lib.mkOption {

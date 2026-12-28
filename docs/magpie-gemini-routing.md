@@ -1,7 +1,8 @@
-# Magpie Gemini routing for Hermes and Hindsight
+# Magpie routing for Hermes and Hindsight
 
-Gemini Helium (`agy-cli/gemini-helium`) is the main model for both Hermes and
-Hindsight. This is live service state, not Nix configuration.
+Hermes uses Gemini Helium (`agy-cli/gemini-helium`). Hindsight uses Claude Haiku
+5.5 (`claude/claude-haiku-5-5`). This is live service state, not Nix
+configuration.
 
 | Client | Magpie group | Gateway key |
 | --- | --- | --- |
@@ -9,15 +10,16 @@ Hindsight. This is live service state, not Nix configuration.
 | Hindsight (assistant, engineer, books) on `sachi` | `group/hindsight` | `hindsight` |
 | Pi and every other client | any Gemini group | `dummy` |
 
-`group/hindsight` contains only `agy-cli/gemini-helium:low`. The effort is pinned
+`group/hindsight` contains only `claude/claude-haiku-5-5:low`. The effort is pinned
 in the group because Hindsight does not send its effort setting for this name.
 
 ## Quota
 
 All Gemini models and clients share one Antigravity account's 5-hour and 7-day
 windows. The `dummy` key is refused Gemini at 80% of the 5-hour window or 90% of
-the 7-day window. The `hermes` and `hindsight` keys have no limit, so they share
-what is left. They are not capped or reserved separately from each other.
+the 7-day window, which leaves the rest for Hermes: the `hermes` key has no limit.
+The `hindsight` key has no limit either, but Hindsight uses the Claude
+subscription's 5-hour and 7-day windows, shared with other Claude clients.
 
 - The limits match only `agy-cli/gemini-*`. Codex, Claude and `group/agy-opus`
   are unaffected.
@@ -29,9 +31,9 @@ what is left. They are not capped or reserved separately from each other.
 - An unknown reading counts as stopped, so general Gemini can be refused for up to
   about 10 minutes after a reset.
 
-Neither `group/gemini-speed` nor `group/hindsight` has a fallback. When
-either window is used up, Hermes and Hindsight get HTTP 429 until it resets.
-Hindsight work that needs the model, such as storing new memories, is delayed or
+Neither `group/gemini-speed` nor `group/hindsight` has a fallback. When a Gemini
+window is used up, Hermes stops working until it resets; the same applies to
+Hindsight when a Claude window is used up. Hindsight work that needs the model, such as storing new memories, is delayed or
 fails.
 
 Helium can also return HTTP 503 (`16 agy processes are running`) under many
@@ -77,8 +79,8 @@ docker exec magpie-magpie-1 magpie gateway-key limit "$KEY" list
 Keep the `Gemini ·` prefix: the Claude & GPT pool has windows with the same names.
 Use `gateway-key limit "$KEY" off` to remove every limit on the key.
 
-To return Hindsight to Haiku:
+To return Hindsight to Helium:
 
 ```sh
-docker exec magpie-magpie-1 magpie group set hindsight models=claude/claude-haiku-5-5:low
+docker exec magpie-magpie-1 magpie group set hindsight models=agy-cli/gemini-helium:low
 ```

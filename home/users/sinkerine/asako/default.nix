@@ -27,6 +27,11 @@
     enableKeepassxcQuickUnlock = true;
   };
 
+  my.programs.set-theme.push = {
+    enable = true;
+    sopsKeyFile = ./theme-push.key;
+  };
+
   home.packages = with pkgs; [ radeontop ];
 
   my.display.monitors = {
