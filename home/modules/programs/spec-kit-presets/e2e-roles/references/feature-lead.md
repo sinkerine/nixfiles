@@ -48,6 +48,10 @@ the program orchestrator. If you are unsure, send it there.
 - Give the context, options, your recommendation first, and what is lost with each. Put open questions
   in one batch.
 - Continue all work the answer does not affect. Set `decision` in state.json while you wait.
+- Before calling `ask_user`, pack all answer-independent work into the executor brief so the
+  executor keeps moving, and pass a 30–45 min timeout (`timeout: 1800000` to `2700000` ms) to
+  `ask_user`. On timeout, process waiting executor reports, dispatch any further unaffected work,
+  keep `decision` set in `state.json`, and re-ask when next idle.
 - Record the answer in status.md, and in design.md if it changes the design. Do not relay it to the
   program orchestrator, unless the answer turns out to reach beyond the feature.
 
@@ -210,7 +214,9 @@ Check that no row is empty, that the entry path is the one in the design, and th
 with the test runner's list command. Send gaps back now, not after the review. The map is
 reviewer input.
 
-**Review slices.** When a slice named in the design passes the acceptance check, freeze the tree,
+**Review slices.** Before freezing a slice named in the design, run the project's cheap repo-wide
+build and lint so obvious compile or lint failures are fixed before review. When the slice passes
+those and the acceptance check, freeze the tree,
 record its hash and launch a reviewer for that slice as in stage 3, without the gate run. Send
 confirmed Criticals and open rows to the executor before work that builds on the slice. Each
 slice is one review scope with the round limits of stage 3. Choose the model per
@@ -219,7 +225,9 @@ into the next review and continue.
 
 ### 3. Review and gates
 
-Freeze the candidate: record base, HEAD, the diff including untracked files, and the tree hash from
+Before launching the final reviewer, run the project's repo-wide build, lint and full unit test
+suite so final review never runs on a broken tree. Once green, freeze the candidate: record base,
+HEAD, the diff including untracked files, and the tree hash from
 `references/checks.md` as the source ID. No writes to the tree until both of these finish. Start them
 in parallel:
 
@@ -289,5 +297,6 @@ orchestrator then archives this workspace; start no further work in it.
 ## Check budget
 
 Development rounds run cheap preflight, static checks and targeted tests of changed behavior and
-callers. The full mandatory list runs once on the frozen candidate, and affected checks again after
-rebase.
+callers. Each review slice runs cheap repo-wide build and lint before freeze. The full unit test
+suite runs before the final review; remaining heavy mandatory checks run once on the frozen
+candidate, and affected checks again after rebase.

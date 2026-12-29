@@ -76,7 +76,15 @@ CLI. If workspace or agent creation fails, stop and report the exact error.
    workspace or orchestrator for a feature that has a live one. Never move, re-register or
    replace a feature's workspace or lead while its review round or gate run is active; wait for
    it to finish so its result is not lost.
-4. **E2E**: read root `AGENTS.md` E2E declarations. E2E runs once at phase end and in final
+4. **Per-session watchdog**: on start and on resume (including after host dispatch), start the
+   external per-session watchdog so a quota reset wakes you without burning LLM tokens or prompt
+   cache while healthy:
+   `e2e-watchdog start --agent "$PASEO_AGENT_ID" --run-dir "<run dir>"`
+   (if `e2e-watchdog` is not yet on `PATH`, run `python3 <preset>/references/watchdog.py start ...`).
+   On an owner pause/resume, run `e2e-watchdog pause --run-dir "<run dir>"` /
+   `e2e-watchdog unpause --run-dir "<run dir>"`. When all selected features are closed, run
+   `e2e-watchdog stop --agent "$PASEO_AGENT_ID" --run-dir "<run dir>"`.
+5. **E2E**: read root `AGENTS.md` E2E declarations. E2E runs once at phase end and in final
    acceptance on the integration branch, never per feature. Missing journeys or new resource
    costs need the user's choice before they run.
 
@@ -173,7 +181,9 @@ host capacity.
   producer's committed contract file (`git checkout <feature branch> -- contracts/IF-<name>.md`),
   commit it alone on the integration branch, and record that commit as the revision in deps.md.
   The producer's lead writes a new or revised contract on its branch; before copying it, run the
-  targeted contract review of `/speckit.plan` step 3-5 on the changed interface.
+  targeted contract review of `/speckit.plan` step 3-5 on the changed interface. Before publishing
+  any contract revision that contains code, run the project's full check on it; only contract tests
+  that wait for a producer may fail, each listed by name.
   Consumers read it with `git show <revision>:contracts/IF-<name>.md` or rebase onto it.
 - Checks run per `references/checks.md`. Put the project's locks and resource claims in every brief.
 

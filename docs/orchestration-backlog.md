@@ -5,7 +5,7 @@ and rules in `.agents/skills/orchestration-audit/SKILL.md`. Nothing here is appl
 
 ## The whole run stays stopped after a quota reset when the orchestrator's own model was out
 
-- Status: open
+- Status: applied in 2.15.0
 - Scope: preset
 - Evidence: 2026-12-26, yeuta 001-raw-photo-editor implementation, preset 2.1.2 to 2.2.0: orchestrator and
   leads shared one Gemini quota and stopped together twice. Stop 03:06, reset about 04:58, resumed 06:09 by
@@ -14,15 +14,17 @@ and rules in `.agents/skills/orchestration-audit/SKILL.md`. Nothing here is appl
   08:22 and 10:55. F08, F10 and F12 were also paused by the owner's scope from 06:09, so their longer waits do
   not count here. Path: `<yeuta git dir>/speckit/001-raw-photo-editor/status.md`, 06:09 and 14:47 entries;
   orchestrator session `2026-12-26T07-07-45-554Z_01a2b12d-4c11-72e7-8d88-8d8cf88f7028.jsonl`.
-- Proposal: while any feature is unfinished, keep one recurring Paseo heartbeat on the orchestrator tab, so a
-  beat after the reset restarts it and it resumes the leads. Preset 2.7.0 covers only executor and reviewer
-  quotas (`references/feature-lead.md`), where the lead is still able to set a wakeup.
+- Proposal: run a per-session external deterministic watchdog (`e2e-watchdog` /
+  `references/watchdog.py`, transient `systemd-run --user` timer) on the orchestrator session so
+  a quota reset wakes it with zero LLM tokens or prompt-cache burn while healthy, with 5-layer
+  cleanup (stable installed path, explicit stop, self-stop on missing/archived/integrated/deleted
+  run dir, TTL/stale cap, and runtime-only units).
 - Expected gain, risk and how to check it worked: about 2 h in this window. Risk: idle beats cost tokens, and a
   beat must respect an owner pause. Check: time from reset to first orchestrator turn stays under one interval.
 
 ## Missing test coverage is found only after the candidate was reviewed
 
-- Status: open
+- Status: applied in 2.15.0
 - Scope: preset
 - Evidence: 2026-12-26, yeuta 001-raw-photo-editor implementation, preset 2.2.1 to 2.3.0: test names and rows
   were compared with the design only after 2-3 review rounds. F06: 13 test prefixes matched no test, 15 rows
@@ -35,13 +37,14 @@ and rules in `.agents/skills/orchestration-audit/SKILL.md`. Nothing here is appl
   example a lens test that measured private helpers instead of the required `develop.Render`. The test map now
   catches absent tests, not tests that prove too little. The same round had 9 Criticals, so no separate cost is
   known. Path: `features/F08/status.md` lines 69 and 78, `features/F08/reviewer-1-A.md`.
-- Proposal: none yet. Preset 2.6.0 and later already require a test map before the first freeze; see whether it is enough.
+- Proposal: preset 2.6.0+ requires a test map before the first freeze; 2.15.0 explicitly clarifies in
+  `references/reviewer.md` that testing private helpers instead of the required production entrypoint is `unproven`.
 - Expected gain, risk and how to check it worked: avoids a second freeze and review per feature. Check: features
   first frozen under 2.6.0 or later have no unmatched test names or empty rows in their first review.
 
 ## Contract revisions are published without the project's full check, so the first feature to integrate repairs them
 
-- Status: open
+- Status: applied in 2.15.0
 - Scope: preset
 - Evidence: 2026-12-26, yeuta 001-raw-photo-editor implementation, preset 2.1.2: contract revision r2 (55024f3)
   was published after build, vet and unit tests. F04's post-merge check at 06:42 found 3 failures from it: a
@@ -56,7 +59,7 @@ and rules in `.agents/skills/orchestration-audit/SKILL.md`. Nothing here is appl
 
 ## The first full project check of a feature runs only after its slices were reviewed
 
-- Status: open
+- Status: applied in 2.15.0
 - Scope: preset
 - Evidence: 2026-12-26 to 2026-12-27, sachi, yeuta 001-raw-photo-editor implementation, preset 2.7.0 to 2.9.0.
   F05: slices 1 and 2 were reviewed at 00:08 to 00:23 and repairs re-reviewed by 02:44; the first full test run
@@ -66,15 +69,15 @@ and rules in `.agents/skills/orchestration-audit/SKILL.md`. Nothing here is appl
   run at 21:01 failed in 2 packages; the first green one was at 02:37. Repair time was not separable from other
   work. Path: status.md 03:33 and 05:03 entries, `evidence/F05/attempt-psm17pnv`, `evidence/F12/attempt-z9ecbcm3`,
   `evidence/F12/attempt-r56fxq1l`, `evidence/F12/attempt-4n1v16ku`.
-- Proposal: before a feature's first slice freeze, run the project's full check once as a diagnostic, and give
-  the reviewer the list of failures with their causes. `references/executor.md` now tells executors to leave
-  optional broad suites to integration.
+- Proposal: run cheap repo-wide build and lint before every slice freeze, and run the full unit test
+  suite before launching the final reviewer (instead of in parallel with final review) so review never
+  runs on a broken tree.
 - Expected gain, risk and how to check it worked: failures surface while the slice is still being written. Risk:
   about 20 min of heavy checks per feature. Check: the first check of a final candidate shows no unlisted failure.
 
 ## Benchmarks prepare their data in a way the product never does, so their passes are not valid
 
-- Status: open
+- Status: applied in 2.15.0
 - Scope: preset
 - Evidence: 2026-12-27, sachi, yeuta 001-raw-photo-editor implementation, preset 2.9.0: F12's desktop SC-002 and
   SC-013 benchmarks ran `ANALYZE`, which the application never runs. That hid lookups that read every shared
@@ -90,7 +93,7 @@ and rules in `.agents/skills/orchestration-audit/SKILL.md`. Nothing here is appl
 
 ## Parallel features drain a shared quota and stop the feature that the others wait for
 
-- Status: open
+- Status: rejected: owner prefers not to special-case shared executor quota scheduling
 - Scope: preset
 - Evidence: 2026-12-27, sachi, yeuta 001-raw-photo-editor implementation, preset 2.9.0 to 2.11.0: all executors
   used one Astra quota. After the 06:24 reset it lasted until 08:16, with F05, F07 and F08 running, and F10 from
@@ -98,8 +101,50 @@ and rules in `.agents/skills/orchestration-audit/SKILL.md`. Nothing here is appl
   of them before this audit ended). F08 became a candidate in that time but cannot integrate before F12-R1. The
   owner had asked for three running features at 07:21; the orchestrator's earlier order was F05 first. Path:
   status.md 03:59, 07:21, 08:14, 08:16 and 08:20 entries.
+- Evidence: 2026-12-27 to 2026-12-28, sachi, yeuta 001-raw-photo-editor implementation, preset 2.13.0 (same
+  phase, so not `ready`): two more windows. F07 and F10 emptied Astra at 18:27, so F06's join, ready at 20:04,
+  started at 21:28 (84 min). F10, last in the order, then ran beside F06 and F08 and wrote about twice F06's
+  output until the quota ended at 23:02. F06 needed a blocking repair at 23:58 and got it at 02:28 (150 min, partly
+  covered by a running `just check`). At 23:58 the orchestrator ordered F06 alone first; F06 was integrated at
+  03:51. Path: status.md 23:58 entry, `features/F06/status.md` lines 281 to 303, `features/F10/status.md` lines
+  123 to 149.
 - Proposal: in the launch gate, when running executors share one quota, let the feature first in the integration
   order use it alone while it is unfinished; start others only on a different quota or when that feature is blocked.
 - Expected gain, risk and how to check it worked: up to one quota wait per window on the critical path. Risk:
   less parallel work, and quota left unused if the first feature is slow. The owner must weigh this against
   three running features. Check: the first feature in the order never waits on a quota that a later one used.
+
+## A lead that waits in `ask_user` cannot receive its executor's report
+
+- Status: applied in 2.15.0
+- Scope: preset
+- Evidence: 2026-12-27, sachi, yeuta 001-raw-photo-editor implementation, preset 2.11.0: F10's lead asked the
+  owner two questions about one model at 11:28 and stayed inside the tool call until 17:22. Its executor finished
+  at 12:19; that report and two executor messages reached the lead only at 17:22, and the executor restarted at
+  17:24 (305 min idle while F10 held a running slot). Part of the next work did not depend on the answer, for
+  example the test file access repairs made at 17:28. F10 is late in the integration order, so the delay to the
+  whole run is not known. Path: `features/F10/status.md`, `features/F10/execute-5-result.md`, lead session
+  `2026-12-26T07-20-26-282Z_01a2b138-e7a9-73d5-96b0-868a76701274.jsonl` 11:28 to 17:24.
+- Proposal: `references/feature-lead.md` says to continue all work the answer does not affect, but the open call
+  prevents it. Before a lead calls `ask_user`, its executor brief must hold all work that does not need the answer,
+  and the call gets a timeout (for example 30 min). After a timeout the lead handles waiting messages, keeps
+  `decision` set in state.json and asks again when it is next idle.
+- Expected gain, risk and how to check it worked: up to 5 h of one executor here. Risk: the question disappears
+  from the owner's view between two calls. Check: no executor report waits over 30 min behind an open question.
+
+## Code without a caller in the product passes review, and the defect appears at a later join
+
+- Status: applied in 2.15.0
+- Scope: preset
+- Evidence: 2026-12-27 to 2026-12-28, sachi, yeuta 001-raw-photo-editor implementation, preset 2.13.0. F06 was a
+  reviewed candidate, but its stack conflict resolver had no production caller: Keep and Discard did not work, and
+  Discard left the stack stuck. The join review found it at 23:58; repair, second review and gates ran from 02:28
+  to 03:51 (83 min, after the quota wait counted above). F12 was integrated with `ReverseManaged`, which only F07
+  will call; its undo of a managed move never ended for a photo with aliases and history. F07 found it at 04:39 and
+  repairs it in its own join (cost not separable). Path: `features/F06/reviewer-join-1.md`, status.md 04:39 entry,
+  `features/F07/execute-18-result.md`.
+- Proposal: in `references/reviewer.md`, list each new function or branch that only tests call. The feature either
+  connects it and tests it through the entry path, or names the later feature that will, with one test on realistic
+  stored data (history, links, restart).
+- Expected gain, risk and how to check it worked: about 80 min here on the integration path. Risk: a few minutes
+  per review. Check: no join review finds a resolver or hook of a reviewed candidate without a caller.

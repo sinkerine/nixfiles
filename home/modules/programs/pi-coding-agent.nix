@@ -132,6 +132,16 @@ let
       fi
     '';
   };
+  e2eWatchdog = pkgs.writeShellApplication {
+    name = "e2e-watchdog";
+    runtimeInputs = [
+      pkgs.python3
+      pkgs.systemd
+    ];
+    text = ''
+      exec python3 ${./spec-kit-presets/e2e-roles/references/watchdog.py} "$@"
+    '';
+  };
   speckitInitExtension = pkgs.writeTextFile {
     name = "speckit-init.ts";
     text = builtins.replaceStrings
@@ -634,6 +644,7 @@ in
       # Moves active workspace agent tabs between hosts.
       pkgs.workspace-dispatch
       pkgs.spec-kit
+      e2eWatchdog
     ] ++ optional config.my.programs.claude-code.enable claudeReviewer;
   };
 }

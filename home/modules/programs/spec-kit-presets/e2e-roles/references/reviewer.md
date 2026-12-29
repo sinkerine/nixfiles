@@ -12,8 +12,11 @@ do not prescribe new product behavior or request routine design reviews.
 1. Write the coverage table: one line for each row of the design's verification plan in your scope,
    with the proving test (file:line) and a status. Start from the executor's test map.
    - `proven`: the row's required tests reach the named entry path and assert the behavior.
-   - `unproven`: a required test exists but bypasses the entry path or does not assert the behavior.
-     Say what it fails to prove.
+   - `unproven`: a required test exists but bypasses the entry path (for example, testing private
+     helpers instead of the required production entrypoint) or does not assert the behavior.
+     Say what it fails to prove. For each performance/benchmark row, compare the benchmark's setup
+     with what the product actually does; any setup step the product does not perform (for example
+     `ANALYZE`) makes the row `unproven` unless the design explicitly allows it.
    - `missing`: a required test does not exist.
    Variants beyond the required tests do not change the status; at most add a one-line note. Ask for a
    test that is not required only by naming a reachable failure of the core journey or data flow. A
@@ -28,6 +31,10 @@ do not prescribe new product behavior or request routine design reviews.
    defects the repair itself introduces.
 4. Look for real defects in state, lifecycle, retry and concurrency behavior, external contracts and
    callers, failure paths, security, and likely regressions.
+5. List each new function or branch that only tests call. If it belongs to this feature's workflow,
+   treat it as `BLOCK` / `unproven` until wired into the production entry path and tested through
+   it. If it is an intentional seam for a later feature, require naming that consumer feature and
+   one test on realistic stored data (history, links, restart).
 
 Read every assigned file in full before issuing a verdict; if the slice is too large to finish in one
 pass, stop and flag the split immediately rather than leaving unread files for a later round.
