@@ -14,6 +14,7 @@ in
       tailscale = attrsOption;
       grafana = attrsOption;
       aria2 = attrsOption;
+      hysteria2 = attrsOption;
       xray = attrsOption;
     };
   };
@@ -58,6 +59,9 @@ in
   };
   config.my.ports.aria2 = {
     listen = 6800;
+  };
+  config.my.ports.hysteria2 = {
+    listen = 49300;
   };
   config.my.ports.xray = {
     listen = 10087;

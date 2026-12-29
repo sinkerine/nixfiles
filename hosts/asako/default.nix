@@ -99,6 +99,14 @@ in
         group = "sinkerine";
         mode = "0440";
       };
+    } // genAttrs [ "hy2DirectPassword" "hy2USPassword" "hy2ObfsPassword" ] (_: {
+      sopsFile = ../michiru/relay-secrets.yaml;
+    });
+    templates."asako-hysteria2.json".content = builtins.toJSON {
+      port = config.my.ports.hysteria2.listen;
+      direct_password = config.sops.placeholder.hy2DirectPassword;
+      us_password = config.sops.placeholder.hy2USPassword;
+      obfs_password = config.sops.placeholder.hy2ObfsPassword;
     };
     templates."asako-hk.json" = {
       owner = "root";

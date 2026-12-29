@@ -6,15 +6,17 @@ and serial output at 115200 baud. zram swap supports this one GiB VM.
 Installation steps and recovery procedure: [Michiru bootstrap](../../bootstrap/michiru/README.md).
 
 The host configuration enables the HK relay, RouterOS WireGuard peer, and TURN.
-TCP 10087 provides public VLESS+REALITY; authenticated SOCKS is available through
-`tailscale0` on TCP 10088. The public inbound has separate `hk-direct` and
+TCP 10087 provides public VLESS+REALITY and UDP 49300 provides obfuscated
+Hysteria2 for Asako; authenticated SOCKS is available through `tailscale0` on
+TCP 10088. The public inbounds have separate `hk-direct` and
 `us-exit` users: HK-direct routes tailnet CIDRs over Tailscale and other
 destinations through the HK uplink, while us-exit uses Sachi's authenticated
 SOCKS exit.
 
-The relay uses sing-box 1.14.1. SOPS provisions eight credential files through
+The relay uses sing-box 1.14.1. SOPS provisions twelve credential files through
 symlinks in `/etc/regional-proxy/credentials/`: `hk-direct-uuid`, `us-exit-uuid`,
-`reality-private-key`, `reality-short-id`, `tailnet-socks-user`,
+`reality-private-key`, `reality-short-id`, `hy2-direct-password`,
+`hy2-us-password`, `hy2-obfs-password`, `hy2-tls-key`, `tailnet-socks-user`,
 `tailnet-socks-password`, `sachi-socks-user`, and `sachi-socks-password`.
 Targets have mode `0400` and are owned by `sing-box:sing-box` while the relay is
 enabled; the credential directory has mode `0750`. Relay credentials come from

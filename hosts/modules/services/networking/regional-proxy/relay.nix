@@ -26,11 +26,32 @@ let
       };
     };
   } // lib.optionalAttrs mux { multiplex = { enabled = true; padding = true; }; };
+  # Hotel networks in China cut off Michiru's IP seconds after a TLS or QUIC
+  # handshake. Salamander obfuscation hides the QUIC handshake from them.
+  hysteria2Inbound = {
+    type = "hysteria2";
+    tag = "public-hysteria2";
+    listen = "::";
+    listen_port = config.my.ports.hysteria2.listen;
+    users = [
+      { name = "hk-direct"; password = "@HY2_DIRECT_PASSWORD@"; }
+      { name = "us-exit"; password = "@HY2_US_PASSWORD@"; }
+    ];
+    obfs = { type = "salamander"; password = "@HY2_OBFS_PASSWORD@"; };
+    tls = {
+      enabled = true;
+      alpn = [ "h3" ];
+      certificate_path = "${./hysteria2-cert.pem}";
+      key_path = "${credentialDir}/hy2-tls-key";
+    };
+  };
+  publicInbounds = [ "public-reality" "public-reality-legacy" "public-hysteria2" ];
   singBoxConfig = builtins.toJSON {
     log.level = "warn";
     inbounds = [
       (publicRealityInbound "public-reality" "::" 443 false)
       (publicRealityInbound "public-reality-legacy" "::" 10087 true)
+      hysteria2Inbound
       {
         type = "socks";
         tag = "tailnet-socks";
@@ -55,9 +76,9 @@ let
     ];
     route = {
       rules = [
-        { inbound = [ "public-reality" "public-reality-legacy" ]; auth_user = [ "hk-direct" ]; ip_cidr = [ "100.64.0.0/10" "fd7a:115c:a1e0::/48" ]; outbound = "tailnet"; }
-        { inbound = [ "public-reality" "public-reality-legacy" ]; auth_user = [ "hk-direct" ]; outbound = "hk-uplink"; }
-        { inbound = [ "public-reality" "public-reality-legacy" ]; auth_user = [ "us-exit" ]; outbound = "sachi-us-exit"; }
+        { inbound = publicInbounds; auth_user = [ "hk-direct" ]; ip_cidr = [ "100.64.0.0/10" "fd7a:115c:a1e0::/48" ]; outbound = "tailnet"; }
+        { inbound = publicInbounds; auth_user = [ "hk-direct" ]; outbound = "hk-uplink"; }
+        { inbound = publicInbounds; auth_user = [ "us-exit" ]; outbound = "sachi-us-exit"; }
         { inbound = [ "tailnet-socks" ]; ip_cidr = [ "100.64.0.0/10" "fd7a:115c:a1e0::/48" ]; outbound = "tailnet"; }
         { inbound = [ "tailnet-socks" ]; outbound = "hk-uplink"; }
       ];
@@ -72,6 +93,8 @@ let
   '';
 in
 {
+  imports = [ ../../../misc/ports.nix ];
+
   config = mkIf cfg.hkRelay {
     assertions = [
       {
@@ -91,7 +114,7 @@ in
     users.groups.sing-box = { };
     systemd.tmpfiles.rules = [ "d /run/sing-box-hk-relay 0750 sing-box sing-box - -" ];
     systemd.services.sing-box-hk-relay = {
-      description = "Hong Kong VLESS Reality relay";
+      description = "Hong Kong VLESS Reality and Hysteria2 relay";
       wantedBy = [ "multi-user.target" ];
       after = [ "network-online.target" "tailscaled.service" ];
       wants = [ "network-online.target" "tailscaled.service" ];
@@ -115,6 +138,7 @@ in
       };
     };
     networking.firewall.allowedTCPPorts = [ 443 10087 ];
+    networking.firewall.allowedUDPPorts = [ config.my.ports.hysteria2.listen ];
     networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 10088 ];
   };
 }

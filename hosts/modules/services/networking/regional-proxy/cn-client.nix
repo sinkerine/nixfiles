@@ -29,11 +29,14 @@ in
       Type = "simple";
       RuntimeDirectory = "asako-hk";
       RuntimeDirectoryMode = "0700";
+      # Holds the rule-set cache, so a start does not depend on downloads.
+      StateDirectory = "asako-hk";
+      StateDirectoryMode = "0700";
       Environment = [
         "REALITY_SNI_TARGETS_FILE=${../../../../common/reality-sni-targets.json}"
         "REALITY_PRIMARY_TARGETS_FILE=${../../../../common/reality-primary-targets.json}"
       ];
-      ExecStartPre = "${pkgs.python3}/bin/python ${./asako-hk.py} ${config.sops.templates."asako-hk.json".path} /run/asako-hk/config.json ${../../../../makina/android-profiles.py}";
+      ExecStartPre = "${pkgs.python3}/bin/python ${./asako-hk.py} ${config.sops.templates."asako-hk.json".path} ${config.sops.templates."asako-hysteria2.json".path} ${./hysteria2-cert.pem} /run/asako-hk/config.json ${../../../../makina/android-profiles.py}";
       ExecStart = "${pkgs.sing-box}/bin/sing-box run -c /run/asako-hk/config.json";
       ExecStartPost = "+${tunDnsUp}";
       ExecStopPost = "+-${pkgs.openresolv}/bin/resolvconf -f -d singtun-hk0";

@@ -48,7 +48,8 @@ Use sing-box 1.14.4 for REALITY ingress, client TUNs, and authenticated SOCKS; n
 
 | Endpoint | Purpose when enabled |
 | --- | --- |
-| Michiru public TCP/10087 | VLESS REALITY, separate `hk-direct` and `us-exit` identities |
+| Michiru public TCP/10087 | VLESS REALITY, separate `hk-direct` and `us-exit` identities; used by Makina |
+| Michiru public UDP/49300 | Hysteria2 with Salamander obfuscation, same two identities; used by Asako because some hotel networks in China block Michiru's IP after a TLS or QUIC handshake |
 | Michiru tailnet `100.64.0.11:10088` | Authenticated SOCKS for optional US host clients; current Michiru enrollment address |
 | Sachi tailnet `100.64.0.1:1080` | Authenticated residential SOCKS exit |
 | Michiru public UDP/51820 | RouterOS WireGuard peer |
@@ -175,7 +176,7 @@ Sachi and Michiru consume the same encrypted SOCKS file, with no duplicated cred
 
 Both targets are mode `0400`, owned by `root:root` while `hkRelay` is off and by `sing-box:sing-box` when enabled. The credential directory is mode `0750` with the corresponding group. Credential changes restart `sing-box-hk-relay.service` only when enabled.
 
-The relay renderer requires eight files in `/etc/regional-proxy/credentials`. Michiru provisions `sachi-socks-user` and `sachi-socks-password` from Sachi's shared encrypted file, and `hk-direct-uuid`, `us-exit-uuid`, `reality-private-key`, `reality-short-id`, `tailnet-socks-user`, and `tailnet-socks-password` from `hosts/michiru/relay-secrets.yaml`. SOPS exposes runtime files readable by the relay; never embed plaintext in Nix expressions or store outputs. Optional US host clients need the matching `tailnet-socks-user` and `tailnet-socks-password` in their configured credential directory. Asako/Makina require matching REALITY public parameters and client identities in their runtime profile input.
+The relay renderer requires twelve files in `/etc/regional-proxy/credentials`. Michiru provisions `sachi-socks-user` and `sachi-socks-password` from Sachi's shared encrypted file, and `hk-direct-uuid`, `us-exit-uuid`, `reality-private-key`, `reality-short-id`, `hy2-direct-password`, `hy2-us-password`, `hy2-obfs-password`, `hy2-tls-key`, `tailnet-socks-user`, and `tailnet-socks-password` from `hosts/michiru/relay-secrets.yaml`. `hy2-tls-key` is the private key for `hysteria2-cert.pem`, which Asako pins; replace both together. SOPS exposes runtime files readable by the relay; never embed plaintext in Nix expressions or store outputs. Optional US host clients need the matching `tailnet-socks-user` and `tailnet-socks-password` in their configured credential directory. Asako/Makina require matching REALITY public parameters and client identities in their runtime profile input.
 
 Prerequisites: Michiru installed and reachable by SSH; RouterOS 7.16.0 or newer reachable as the configured `router` alias with DNS requests already enabled; encrypted Michiru and RouterOS files decryptable on Kazuki; Michiru public endpoint and UDP 51820 reachable; operator account permitted to upload/import RouterOS files. Current RouterOS 7.24.5 satisfies the version gate. Install the disabled configuration, then explicitly toggle it:
 

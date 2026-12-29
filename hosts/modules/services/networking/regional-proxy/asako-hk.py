@@ -11,13 +11,37 @@ import tempfile
 import sys
 
 
-def render(profile_path, android_profiles_path):
+CACHE_FILE = "/var/lib/asako-hk/cache.db"
+
+
+def hysteria2(outbound, settings, certificate):
+    """Replace a Michiru VLESS outbound, keeping its tag and server address."""
+    password = settings["direct_password" if outbound["tag"].startswith("hk-direct") else "us_password"]
+    return {
+        "type": "hysteria2", "tag": outbound["tag"],
+        "server": outbound["server"], "server_port": settings["port"],
+        "password": password,
+        "obfs": {"type": "salamander", "password": settings["obfs_password"]},
+        "tls": {"enabled": True, "server_name": "michiru-hy2", "alpn": ["h3"],
+                "certificate": certificate.splitlines()},
+    }
+
+
+def render(profile_path, hysteria2_path, certificate_path, android_profiles_path):
     spec = importlib.util.spec_from_file_location("asako_android_profiles", android_profiles_path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     with open(profile_path, encoding="utf-8") as source:
         profile = json.load(source)
     config = module.hk_profile(profile)
+    with open(hysteria2_path, encoding="utf-8") as source:
+        settings = json.load(source)
+    certificate = Path(certificate_path).read_text(encoding="ascii")
+    config["outbounds"] = [
+        hysteria2(outbound, settings, certificate) if outbound["type"] == "vless" else outbound
+        for outbound in config["outbounds"]
+    ]
+    config["experimental"] = {"cache_file": {"enabled": True, "path": CACHE_FILE}}
     # Asako does not enroll an embedded Tailscale endpoint; Michiru's hk-direct
     # relay already forwards tailnet IPv4/IPv6 CIDRs onto its own tailscale0.
     config.pop("endpoints", None)
@@ -51,8 +75,8 @@ def render(profile_path, android_profiles_path):
         "172.16.0.0/12", "192.168.0.0/16",
     ]
     # With strict TUN routing, explicitly bypass every resolved relay address
-    # plus the pinned dual-stack Michiru relay addresses; otherwise VLESS's own
-    # TCP connection can be captured by its TUN.
+    # plus the pinned dual-stack Michiru relay addresses; otherwise the relay
+    # connection itself can be captured by its TUN.
     relay_addresses = {
         ipaddress.ip_address(result[4][0].split("%", 1)[0])
         for result in socket.getaddrinfo(
@@ -72,17 +96,18 @@ def render(profile_path, android_profiles_path):
 
 
 def main(args):
-    if len(args) != 3:
-        raise SystemExit("usage: asako-hk.py PROFILE_JSON OUTPUT_JSON ANDROID_PROFILES_PY")
-    config = render(args[0], args[2])
-    output_dir = os.path.dirname(args[1]) or "."
+    if len(args) != 5:
+        raise SystemExit("usage: asako-hk.py PROFILE_JSON HYSTERIA2_JSON CERTIFICATE_PEM OUTPUT_JSON ANDROID_PROFILES_PY")
+    profile, settings, certificate, output_path, android_profiles = args
+    config = render(profile, settings, certificate, android_profiles)
+    output_dir = os.path.dirname(output_path) or "."
     fd, temporary = tempfile.mkstemp(dir=output_dir, prefix=".asako-hk.")
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as output:
             json.dump(config, output, indent=2)
             output.write("\n")
         os.chmod(temporary, 0o600)
-        os.replace(temporary, args[1])
+        os.replace(temporary, output_path)
     finally:
         if os.path.exists(temporary):
             os.unlink(temporary)

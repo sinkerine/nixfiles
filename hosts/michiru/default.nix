@@ -54,6 +54,10 @@ in
       "regionalProxyUSExitUUID"
       "regionalProxyRealityPrivateKey"
       "regionalProxyRealityShortID"
+      "regionalProxyHy2DirectPassword"
+      "regionalProxyHy2USPassword"
+      "regionalProxyHy2ObfsPassword"
+      "regionalProxyHy2TLSKey"
       "regionalProxyTailnetSocksUser"
       "regionalProxyTailnetSocksPassword"
     ] (name: {
@@ -63,6 +67,10 @@ in
         regionalProxyUSExitUUID = "usExitUUID";
         regionalProxyRealityPrivateKey = "realityPrivateKey";
         regionalProxyRealityShortID = "realityShortId";
+        regionalProxyHy2DirectPassword = "hy2DirectPassword";
+        regionalProxyHy2USPassword = "hy2USPassword";
+        regionalProxyHy2ObfsPassword = "hy2ObfsPassword";
+        regionalProxyHy2TLSKey = "hy2TLSKey";
         regionalProxyTailnetSocksUser = "tailnetSocksUser";
         regionalProxyTailnetSocksPassword = "tailnetSocksPassword";
       };
@@ -95,6 +103,10 @@ in
     "L+ /etc/regional-proxy/credentials/us-exit-uuid - - - - ${config.sops.secrets.regionalProxyUSExitUUID.path}"
     "L+ /etc/regional-proxy/credentials/reality-private-key - - - - ${config.sops.secrets.regionalProxyRealityPrivateKey.path}"
     "L+ /etc/regional-proxy/credentials/reality-short-id - - - - ${config.sops.secrets.regionalProxyRealityShortID.path}"
+    "L+ /etc/regional-proxy/credentials/hy2-direct-password - - - - ${config.sops.secrets.regionalProxyHy2DirectPassword.path}"
+    "L+ /etc/regional-proxy/credentials/hy2-us-password - - - - ${config.sops.secrets.regionalProxyHy2USPassword.path}"
+    "L+ /etc/regional-proxy/credentials/hy2-obfs-password - - - - ${config.sops.secrets.regionalProxyHy2ObfsPassword.path}"
+    "L+ /etc/regional-proxy/credentials/hy2-tls-key - - - - ${config.sops.secrets.regionalProxyHy2TLSKey.path}"
     "L+ /etc/regional-proxy/credentials/tailnet-socks-user - - - - ${config.sops.secrets.regionalProxyTailnetSocksUser.path}"
     "L+ /etc/regional-proxy/credentials/tailnet-socks-password - - - - ${config.sops.secrets.regionalProxyTailnetSocksPassword.path}"
   ];

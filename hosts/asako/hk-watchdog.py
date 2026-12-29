@@ -2,7 +2,7 @@
 """Recover Asako's Michiru TUN when one of its relay paths gets stuck.
 
 hk-direct and hk-us share Michiru's address and port. Only one of them hanging
-means a stuck multiplexed session; both failing means an outage or an IP block,
+means a stuck relay session; both failing means an outage or an IP block,
 where reconnecting cannot help and may prolong the block.
 """
 
@@ -14,10 +14,8 @@ import time
 
 
 CURL = os.environ.get("ASAKO_CURL", "curl")
-SS = os.environ.get("ASAKO_SS", "ss")
 SYSTEMCTL = os.environ.get("ASAKO_SYSTEMCTL", "systemctl")
 RECOVER_UNIT = "asako-proxy-hk-recover.service"
-RELAY_PORT = "10087"
 # Kept across watchdog restarts (each recovery restarts it), cleared on reboot.
 STAMP = Path(os.environ.get("RUNTIME_DIRECTORY", "/run/asako-hk-watchdog")) / "last-recovery"
 INTERVAL = 30
@@ -60,8 +58,7 @@ def cooling_down(now):
 
 
 def recover(path, now):
-    print(f"{path} stuck for {FAILURES} checks; restarting the Michiru TUN. Relay sockets:", flush=True)
-    subprocess.run([SS, "-tino", "dport", "=", f":{RELAY_PORT}"])
+    print(f"{path} stuck for {FAILURES} checks; restarting the Michiru TUN", flush=True)
     STAMP.write_text(str(now), encoding="ascii")
     # Recovery stops the TUN, and with it this service, so it runs in its own unit.
     subprocess.run([SYSTEMCTL, "start", "--no-block", RECOVER_UNIT], check=True)

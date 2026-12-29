@@ -134,10 +134,7 @@ with lib;
       wantedBy = [ "sing-box-hk-tun.service" ];
       bindsTo = [ "sing-box-hk-tun.service" ];
       after = [ "sing-box-hk-tun.service" ];
-      environment = {
-        ASAKO_CURL = "${pkgs.curl}/bin/curl";
-        ASAKO_SS = "${pkgs.iproute2}/bin/ss";
-      };
+      environment.ASAKO_CURL = "${pkgs.curl}/bin/curl";
       serviceConfig = {
         ExecStart = "${pkgs.python3}/bin/python ${./hk-watchdog.py}";
         RuntimeDirectory = "asako-hk-watchdog";
