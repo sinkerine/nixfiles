@@ -1,6 +1,6 @@
 # Regional proxy
 
-`my.services.regionalProxy` exposes five opt-in role switches: `hkRelay`, `usExit`, `cnClient`, `routerOsPeer`, and `turn`. Asako and RouterOS retain runtime switches. The manual US domain allowlist is runtime profile data under `us_domains` in the Asako/Makina profile JSON, not a Nix option. Existing direct sing-box paths through Amane and Sachi remain available.
+`my.services.regionalProxy` exposes four opt-in role switches: `hkRelay`, `usExit`, `routerOsPeer`, and `turn`. Asako and RouterOS retain runtime switches. The manual US domain allowlist is runtime profile data under `us_domains` in the Asako/Makina profile JSON, not a Nix option. Existing direct sing-box paths through Amane and Sachi remain available.
 
 ## Current setup
 
@@ -11,7 +11,7 @@ Status updated on 2026-10-09. The US-to-HK client module was removed from Kazuki
 | Kazuki | US home, NixOS | US-to-HK client removed; existing direct sing-box client remains available. |
 | Sachi | US home, NixOS | US-to-HK client removed; residential SOCKS exit and direct sing-box server remain active. |
 | Michiru | HK, NixOS VPS | Installed at `103.117.101.12`; HK relay, RouterOS WireGuard peer, and TURN active. |
-| Asako | Nix-managed Linux laptop | `cnClient = true`; selects `off`, `amane`, `sachi`, or `hk` at runtime. HK path accepted for tested IPv4 traffic; selector currently OFF. |
+| Asako | Nix-managed Linux laptop | [Proxy flake](../../../../../proxy/README.md); selects `off`, `amane`, `sachi`, or `hk` at runtime. HK path accepted for tested IPv4 traffic; selector currently OFF. |
 | Makina | Android phone | Runs sing-box profiles generated from Asako's Nix-managed tooling; generation does not select or activate a profile. |
 | Amane | JP, NixOS VPS | Existing direct sing-box server and applications; no new Michiru TCP/443 forwarding. |
 | RouterOS | US home RB4011, main LAN gateway | Native regional WireGuard policy installed and ON; main-LAN HK/US and guest-US paths passed bounded live checks. |
@@ -61,7 +61,7 @@ HK-direct tailnet destinations use Tailscale; other HK-direct traffic uses Michi
 
 ## Android profile provisioning
 
-Android HK profile generation is optional. Asako's generator reads `/etc/regional-proxy/asako-hk.json` when readable unless `MICHIRU_PROFILE_CONFIG_FILE` selects another path. Provision the default file as `root:sinkerine` with mode `0440` so both the Asako user generating profiles and the root HK TUN service can read it. Manage the profile input as a SOPS-encrypted Git secret decrypted to this runtime file; keep plaintext outside the Nix store; do not put them in Nix expressions or generated store paths. On Makina, select the generated profile in the profile selector; profile generation does not enable or select it automatically. Without a readable default file or explicit custom profile path, Amane and Sachi profile generation continues without HK credentials.
+`makina-sing-box-android-profiles` on Kazuki or Asako runs the exporter from the [proxy flake](../../../../../proxy/README.md), which decrypts its inputs from SOPS with the host's age key. Set `MICHIRU_PROFILE_CONFIG_FILE` to use another Michiru profile input; keep plaintext outside the Nix store. On Makina, select the generated profile in the profile selector; profile generation does not enable or select it automatically.
 
 ## Routing and DNS
 
@@ -82,7 +82,7 @@ The concrete stack uses sing-box 1.14.4, VLESS REALITY, Tailscale, authenticated
 | Shared module contract | `default.nix`: five opt-in role switches, all disabled by default. |
 | Michiru relay | `relay.nix`, `render.py`, and `hosts/michiru/default.nix`: VLESS REALITY relay, Tailscale peer, authenticated SOCKS listener, runtime credentials, systemd service, firewall. |
 | Sachi exit | `exit.nix` and `hosts/sachi/default.nix`: tailnet-only authenticated SOCKS; systemd-managed `ip rule` returns marked proxy sockets to physical routing table to avoid optional client TUN loop. |
-| Asako laptop | `cn-client.nix`, `asako-hk.py`, and `hosts/asako/default.nix`, `hosts/asako/proxy-options.nix`, `hosts/asako/proxy-state.py`: China direct routing, HK relay, GeoIP-US/`us_domains` OR matching, `mado.moe` precedence, runtime TUN switch. |
+| Asako laptop | `proxy/`, `asako-hk.py`, `hosts/asako/proxy-options.nix`, `hosts/asako/proxy-state.py`: China direct routing, HK relay, GeoIP-US/`us_domains` OR matching, `mado.moe` precedence, runtime TUN switch. |
 | Makina Android | `hosts/makina/android-profiles.py` and `hosts/asako/test-android-profiles.py` only: optional generated sing-box profiles, runtime `us_domains` list, and matching route precedence; profile selection happens on Makina. |
 | TURN | `turn.nix` only: coturn, ACME DNS challenge, systemd ordering, firewall. Configure runtime options `turnOptions.sharedSecretFile` (default `/run/secrets/matrix-turn-shared-secret`), `turnOptions.cloudflareTokenFile` (default `/run/secrets/cloudflare-turn-acme-token`), and required `turnOptions.publicIPv4`; keep secret values out of Nix. |
 | RouterOS gateway | `routeros.nix`, `routeros/`, and this README: optional Michiru WireGuard peer, RouterOS allowlist/provisioning scripts, main-LAN HK route and DNS controls. |

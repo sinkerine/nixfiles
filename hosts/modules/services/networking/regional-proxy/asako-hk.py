@@ -14,19 +14,6 @@ import sys
 CACHE_FILE = "/var/lib/asako-hk/cache.db"
 
 
-def hysteria2(outbound, settings, certificate):
-    """Replace a Michiru VLESS outbound, keeping its tag and server address."""
-    password = settings["direct_password" if outbound["tag"].startswith("hk-direct") else "us_password"]
-    return {
-        "type": "hysteria2", "tag": outbound["tag"],
-        "server": outbound["server"], "server_port": settings["port"],
-        "password": password,
-        "obfs": {"type": "salamander", "password": settings["obfs_password"]},
-        "tls": {"enabled": True, "server_name": "michiru-hy2", "alpn": ["h3"],
-                "certificate": certificate.splitlines()},
-    }
-
-
 def render(profile_path, hysteria2_path, certificate_path, android_profiles_path):
     spec = importlib.util.spec_from_file_location("asako_android_profiles", android_profiles_path)
     module = importlib.util.module_from_spec(spec)
@@ -38,7 +25,8 @@ def render(profile_path, hysteria2_path, certificate_path, android_profiles_path
         settings = json.load(source)
     certificate = Path(certificate_path).read_text(encoding="ascii")
     config["outbounds"] = [
-        hysteria2(outbound, settings, certificate) if outbound["type"] == "vless" else outbound
+        module.michiru_hysteria2(outbound["tag"], outbound["server"], settings, certificate)
+        if outbound["type"] == "vless" else outbound
         for outbound in config["outbounds"]
     ]
     config["experimental"] = {"cache_file": {"enabled": True, "path": CACHE_FILE}}

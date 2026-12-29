@@ -13,6 +13,7 @@ from pathlib import Path
 spec = importlib.util.spec_from_file_location("android_profiles", Path(__file__).parents[1] / "makina" / "android-profiles.py")
 android_profiles = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(android_profiles)
+HYSTERIA2 = {"port": 49300, "direct_password": "direct-pw", "us_password": "us-pw", "obfs_password": "obfs-pw"}
 state_path = Path(__file__).with_name("proxy-state.py")
 
 
@@ -32,6 +33,11 @@ class AndroidProfileTests(unittest.TestCase):
             secret.write_text(uuid, encoding="ascii")
             config_path = root / "hk.json"
             config_path.write_text(json.dumps(profile_config), encoding="utf-8")
+            hysteria2_path = root / "hysteria2.json"
+            hysteria2_path.write_text(json.dumps(HYSTERIA2), encoding="utf-8")
+            hysteria2_env = patch.dict(os.environ, {"MICHIRU_HYSTERIA2_CONFIG_FILE": str(hysteria2_path)})
+            hysteria2_env.start()
+            self.addCleanup(hysteria2_env.stop)
             output = root / "profiles"
             old = os.environ.get("MICHIRU_PROFILE_CONFIG_FILE")
             os.environ["MICHIRU_PROFILE_CONFIG_FILE"] = str(config_path)
@@ -42,7 +48,7 @@ class AndroidProfileTests(unittest.TestCase):
                     os.environ.pop("MICHIRU_PROFILE_CONFIG_FILE", None)
                 else:
                     os.environ["MICHIRU_PROFILE_CONFIG_FILE"] = old
-            self.assertEqual(len(paths), 2 + len(android_profiles.SERVERS) * (1 + len(android_profiles.SNI_TARGETS)))
+            self.assertEqual(len(paths), 4 + len(android_profiles.SERVERS) * (1 + len(android_profiles.SNI_TARGETS)))
             config = json.loads((output / "michiru-cn-direct-tailscale.json").read_text())
             self.assertEqual(config["dns"]["strategy"], "ipv4_only")
             self.assertEqual(config["dns"]["final"], "managed-dns")
@@ -96,6 +102,19 @@ class AndroidProfileTests(unittest.TestCase):
                 rule for rule in rules if rule.get("rule_set") not in (["geosite-cn"], ["geoip-cn"])
             ])
             self.assertEqual([item["tag"] for item in always["route"]["rule_set"]], ["geosite-google", "geoip-us"])
+            for name, plain in (("cn-direct", config), ("always-proxy", always)):
+                with self.subTest(hysteria2=name):
+                    fast = json.loads((output / f"michiru-{name}-hysteria2-tailscale.json").read_text())
+                    fast_outbounds = {x["tag"]: x for x in fast["outbounds"]}
+                    # A REALITY handshake to Michiru gets its IP blocked on hotel Wi-Fi.
+                    self.assertEqual(set(fast_outbounds), {"hk-direct", "hk-us", "direct"})
+                    for tag, password in (("hk-direct", "direct-pw"), ("hk-us", "us-pw")):
+                        hy2 = fast_outbounds[tag]
+                        self.assertEqual((hy2["type"], hy2["server"], hy2["server_port"], hy2["password"]),
+                                         ("hysteria2", "103.117.101.12", 49300, password))
+                        self.assertEqual(hy2["obfs"], {"type": "salamander", "password": "obfs-pw"})
+                    self.assertEqual({k: v for k, v in fast.items() if k != "outbounds"},
+                                     {k: v for k, v in plain.items() if k != "outbounds"})
             enrolled = android_profiles.hk_profile(profile_config, "test-key", always_proxy=True)
             self.assertEqual(enrolled["endpoints"][0]["auth_key"], "test-key")
 
@@ -111,7 +130,12 @@ class AndroidProfileTests(unittest.TestCase):
                 "us_uuid": "22222222-2222-4222-8222-222222222222",
                 "public_key": "public-key", "short_id": "abcd1234", "us_domains": [],
             }), encoding="utf-8")
-            profile_env = patch.dict(os.environ, {"MICHIRU_PROFILE_CONFIG_FILE": str(hk_config_path)})
+            hysteria2_path = Path(temp) / "hysteria2.json"
+            hysteria2_path.write_text(json.dumps(HYSTERIA2), encoding="utf-8")
+            profile_env = patch.dict(os.environ, {
+                "MICHIRU_PROFILE_CONFIG_FILE": str(hk_config_path),
+                "MICHIRU_HYSTERIA2_CONFIG_FILE": str(hysteria2_path),
+            })
             profile_env.start()
             self.addCleanup(profile_env.stop)
             output_dir = Path(temp) / "profiles"
@@ -120,7 +144,8 @@ class AndroidProfileTests(unittest.TestCase):
                 f"{server}{suffix}-tailscale.json"
                 for server in android_profiles.SERVERS
                 for suffix in ("", *(f"-{mode}" for mode in android_profiles.SNI_TARGETS))
-            } | {"michiru-cn-direct-tailscale.json", "michiru-always-proxy-tailscale.json"}
+            } | {"michiru-cn-direct-tailscale.json", "michiru-always-proxy-tailscale.json",
+                 "michiru-cn-direct-hysteria2-tailscale.json", "michiru-always-proxy-hysteria2-tailscale.json"}
             self.assertEqual({path.name for path in paths}, expected)
             for path in paths:
                 self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)

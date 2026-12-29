@@ -49,6 +49,11 @@ MICHIRU_PROXY_HOST_V6 = "2403:18c0:4:3cb:be24:11ff:fe2e:3260"
 # Michiru's legacy REALITY listener; some hotel Wi-Fi rewrites TLS on 443.
 MICHIRU_PROXY_PORT = 10087
 
+HYSTERIA2_CERTIFICATE_FILE = Path(os.environ.get(
+    "MICHIRU_HYSTERIA2_CERTIFICATE_FILE",
+    Path(__file__).resolve().parents[1] / "modules/services/networking/regional-proxy/hysteria2-cert.pem",
+))
+
 LAN_DIRECT_CIDRS = [
     "10.0.0.0/8", "100.64.0.0/10", "127.0.0.0/8", "169.254.0.0/16",
     "172.16.0.0/12", "192.168.0.0/16", "fc00::/7", "fe80::/10",
@@ -196,7 +201,18 @@ def profile(uuid, server_name, mode, tailnet=False, tailnet_auth_key=None):
     return result
 
 
-def hk_profile(config, tailnet_auth_key=None, *, always_proxy=False):
+def michiru_hysteria2(tag, server, settings, certificate):
+    """Obfuscated Hysteria2 outbound to Michiru; the tag prefix picks the exit."""
+    return {
+        "type": "hysteria2", "tag": tag, "server": server, "server_port": settings["port"],
+        "password": settings["direct_password" if tag.startswith("hk-direct") else "us_password"],
+        "obfs": {"type": "salamander", "password": settings["obfs_password"]},
+        "tls": {"enabled": True, "server_name": "michiru-hy2", "alpn": ["h3"],
+                "certificate": certificate.splitlines()},
+    }
+
+
+def hk_profile(config, tailnet_auth_key=None, *, always_proxy=False, hysteria2=None):
     required = ("host", "port", "direct_uuid", "us_uuid", "public_key", "short_id")
     missing = [key for key in required if key not in config]
     if missing:
@@ -299,6 +315,15 @@ def hk_profile(config, tailnet_auth_key=None, *, always_proxy=False):
         "route": {"final": "hk-direct", "auto_detect_interface": True,
                   "default_domain_resolver": "bootstrap", "rules": rules, "rule_set": sets},
     }
+    if hysteria2:
+        # No REALITY fallback: urltest probes every member, and one REALITY
+        # handshake makes hotel filters block Michiru's IP for Hysteria2 too.
+        certificate = HYSTERIA2_CERTIFICATE_FILE.read_text(encoding="ascii")
+        result["outbounds"] = [
+            michiru_hysteria2(item["tag"], host, hysteria2, certificate)
+            if item["type"] == "urltest" else item
+            for item in result["outbounds"] if item["type"] != "vless"
+        ]
     if always_proxy:
         # Keep LAN and tailnet access, but never bypass Michiru for China.
         china_sets = {"geosite-cn", "geoip-cn"}
@@ -324,6 +349,11 @@ def generate(secret_path, output_dir, tailnet_auth_keys=None):
         raise ValueError("MICHIRU_PROFILE_CONFIG_FILE is required")
     with open(hk_config_path, encoding="utf-8") as source:
         hk_source = json.load(source)
+    hysteria2_path = os.environ.get("MICHIRU_HYSTERIA2_CONFIG_FILE")
+    if not hysteria2_path:
+        raise ValueError("MICHIRU_HYSTERIA2_CONFIG_FILE is required")
+    with open(hysteria2_path, encoding="utf-8") as source:
+        hysteria2 = json.load(source)
 
     os.makedirs(output_dir, mode=0o700, exist_ok=True)
     paths = []
@@ -344,10 +374,15 @@ def generate(secret_path, output_dir, tailnet_auth_keys=None):
                 if os.path.exists(temporary):
                     os.unlink(temporary)
             paths.append(path)
-    for name, always_proxy in (("michiru-cn-direct-tailscale", False),
-                               ("michiru-always-proxy-tailscale", True)):
+    for name, always_proxy, settings in (
+        ("michiru-cn-direct-tailscale", False, None),
+        ("michiru-always-proxy-tailscale", True, None),
+        ("michiru-cn-direct-hysteria2-tailscale", False, hysteria2),
+        ("michiru-always-proxy-hysteria2-tailscale", True, hysteria2),
+    ):
         hk_config = hk_profile(hk_source, keys.get(name) or keys.get("michiru-cn-direct-tailscale")
-                               or keys.get("sachi-tailscale"), always_proxy=always_proxy)
+                               or keys.get("sachi-tailscale"), always_proxy=always_proxy,
+                               hysteria2=settings)
         path = os.path.join(output_dir, f"{name}.json")
         fd, temporary = tempfile.mkstemp(dir=output_dir, prefix=f".{name}.", suffix=".tmp")
         try:

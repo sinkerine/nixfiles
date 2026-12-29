@@ -3,7 +3,8 @@
 Makina is the Android mobile host. Its sing-box Android profile generator lives in this directory.
 
 The exporter writes `amane-tailscale`, `sachi-tailscale`,
-`michiru-cn-direct-tailscale`, `michiru-always-proxy-tailscale`, and one `<server>-<target>-tailscale` profile for
+`michiru-cn-direct-tailscale`, `michiru-always-proxy-tailscale`, a
+`-hysteria2-tailscale` variant of each Michiru profile, and one `<server>-<target>-tailscale` profile for
 both Amane and Sachi for every entry in
 [`../common/reality-sni-targets.json`](../common/reality-sni-targets.json).
 All profiles have a Tailscale endpoint enabled.
@@ -47,9 +48,9 @@ profiles, so no Python mode table or per-airline Nix routing edits are needed.
 The Nix-installed exporter embeds the registry through `REALITY_SNI_TARGETS_FILE`;
 source-tree invocation reads it from the repository by default.
 
-Deploy the Amane/Sachi server changes and either Kazuki or Asako's updated
-exporter (`hosts/makina/exporter.nix`, using `hosts/makina/secrets.yaml`), then
-run `makina-sing-box-android-profiles` (writes to `/nas/storage/inbox/singbox`
+Deploy the Amane/Sachi server changes, update `/nixfiles` on Kazuki or Asako,
+then run `makina-sing-box-android-profiles` there. It runs the exporter from the
+[proxy flake](../../proxy/README.md), so no system switch is needed (writes to `/nas/storage/inbox/singbox`
 by default; `asako-sing-box-android-profiles` remains as an alias on Asako) and
 import the desired JSON profile into Android sing-box. Sachi's public TCP/443
 must reach its Traefik listener through the upstream router. Backend listener
@@ -91,3 +92,9 @@ US exit rules for US IPs and configured US domains. Private LAN access and the
 embedded Tailscale endpoint remain available, sharing the same Sachi identity.
 It uses the same enrollment key as `michiru-cn-direct-tailscale` (or
 `sachi-tailscale`) unless a profile-specific key is supplied.
+
+`michiru-cn-direct-hysteria2-tailscale` and
+`michiru-always-proxy-hysteria2-tailscale` route the same way but reach Michiru
+only over obfuscated Hysteria2 (UDP 49300, IPv4). Hotel networks can block
+Michiru's IP after a single REALITY handshake, so these profiles have no REALITY
+fallback. Where UDP is blocked, select the matching REALITY profile by hand.

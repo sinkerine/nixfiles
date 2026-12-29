@@ -9,23 +9,10 @@
 
 with lib;
 
-let
-  primaryTargets = builtins.fromJSON (builtins.readFile ../common/reality-primary-targets.json);
-  sachiOutbound = { type = "vless"; server_port = config.my.ports.xray.listen; uuid = config.sops.placeholder.xrayClientId; flow = "xtls-rprx-vision"; domain_resolver = "local-dns"; tls = { enabled = true; server_name = primaryTargets.sachi; utls = { enabled = true; fingerprint = "chrome"; }; reality = { enabled = true; public_key = "-6pvY7DzL_M7q-7fNeZZrnxosjIFyNPltVCo4rFu1yo"; short_id = "e5f60718"; }; }; };
-  outbounds = [
-    { type = "vless"; tag = "amane"; server = "167.148.6.201"; server_port = config.my.ports.xray.listen; uuid = config.sops.placeholder.xrayClientId; flow = "xtls-rprx-vision"; domain_resolver = "local-dns"; tls = { enabled = true; server_name = primaryTargets.amane; utls = { enabled = true; fingerprint = "chrome"; }; reality = { enabled = true; public_key = "IM4pgDQbcql0ZIrzUWeU0HKE8GWbqsAV1t3c-PC20ks"; short_id = "a1b2c3d4"; }; }; }
-    (sachiOutbound // { tag = "sachi-local"; server = "sachi.m.mado.moe"; })
-    (sachiOutbound // { tag = "sachi-public"; server = "mado.moe"; })
-    { type = "urltest"; tag = "sachi"; outbounds = [ "sachi-local" "sachi-public" ]; interval = "10s"; }
-    { type = "selector"; tag = "proxy"; outbounds = [ "amane" "sachi" ]; default = "amane"; }
-    { type = "direct"; tag = "direct"; connect_timeout = "5s"; }
-  ];
-in
 {
   system.stateVersion = "22.05";
   # TUN routing starts off; choose `asako-proxy off|amane|sachi|michiru`.
   my.asakoProxy.defaultEnabled = false;
-  my.services.regionalProxy.cnClient = true;
   imports = [
     ./hardware-configuration.nix
     ../common/baseline.nix
@@ -43,29 +30,6 @@ in
     # Registers share/polkit-1/actions/org.keepassxc.KeePassXC.policy for Quick Unlock.
     keepassxc
     sing-box
-    (pkgs.writeShellApplication {
-      name = "asako-proxy";
-      runtimeInputs = with pkgs; [ systemd coreutils ];
-      text = ''
-        set -euo pipefail
-        case "''${1:-}" in
-          amane|on) systemctl restart asako-proxy-enable.service ;;
-          sachi) systemctl restart asako-proxy-sachi.service ;;
-          michiru) systemctl restart asako-proxy-michiru.service ;;
-          off) systemctl restart asako-proxy-disable.service ;;
-          status)
-            systemctl status --no-pager sing-box-tun.service || true
-            systemctl status --no-pager sing-box-hk-tun.service || true
-            if [ -f /var/lib/asako-proxy/state ]; then
-              echo "Boot choice: $(cat /var/lib/asako-proxy/state)"
-            else
-              echo "Boot choice: ${if config.my.asakoProxy.defaultEnabled then "amane" else "off"} (default)"
-            fi
-            ;;
-          *) echo "Usage: asako-proxy off|amane|sachi|michiru|status" >&2; exit 2 ;;
-        esac
-      '';
-    })
     (pkgs.writeShellApplication {
       name = "asako-sing-box-android-profiles";
       text = ''
@@ -91,59 +55,6 @@ in
     defaultSopsFile = ./secrets.yaml;
     secrets = {
       hashedPassword.neededForUsers = true;
-      xrayClientId = { owner = "root"; group = "sinkerine"; mode = "0440"; };
-      asakoHKProfile = {
-        sopsFile = ../michiru/relay-secrets.yaml;
-        key = "asakoHKProfile";
-        owner = "root";
-        group = "sinkerine";
-        mode = "0440";
-      };
-    } // genAttrs [ "hy2DirectPassword" "hy2USPassword" "hy2ObfsPassword" ] (_: {
-      sopsFile = ../michiru/relay-secrets.yaml;
-    });
-    templates."asako-hysteria2.json".content = builtins.toJSON {
-      port = config.my.ports.hysteria2.listen;
-      direct_password = config.sops.placeholder.hy2DirectPassword;
-      us_password = config.sops.placeholder.hy2USPassword;
-      obfs_password = config.sops.placeholder.hy2ObfsPassword;
-    };
-    templates."asako-hk.json" = {
-      owner = "root";
-      group = "sinkerine";
-      mode = "0440";
-      content = config.sops.placeholder.asakoHKProfile;
-    };
-    templates."sing-box-proxy.json" = {
-      owner = "root";
-      group = "root";
-      content = builtins.toJSON {
-        log.level = "warn";
-        dns.servers = [ { type = "local"; tag = "local-dns"; } ];
-        inbounds = [
-          { type = "socks"; tag = "socks-in"; listen = "127.0.0.1"; listen_port = 10809; }
-          { type = "http"; tag = "http-in"; listen = "127.0.0.1"; listen_port = 10808; }
-        ];
-        outbounds = outbounds;
-        http_clients = [ { tag = "rule-set-via-proxy"; detour = "proxy"; } ];
-        route = { final = "proxy"; auto_detect_interface = true; default_domain_resolver = "local-dns"; rules = [ { rule_set = [ "geosite-cn" ]; action = "route"; outbound = "direct"; } { rule_set = [ "geoip-cn" ]; action = "route"; outbound = "direct"; } ]; rule_set = [
-          { tag = "geosite-cn"; type = "remote"; format = "binary"; url = "https://github.com/SagerNet/sing-geosite/raw/rule-set/geosite-cn.srs"; http_client = "rule-set-via-proxy"; }
-          { tag = "geoip-cn"; type = "remote"; format = "binary"; url = "https://github.com/SagerNet/sing-geoip/raw/rule-set/geoip-cn.srs"; http_client = "rule-set-via-proxy"; }
-        ]; };
-      };
-      restartUnits = [ "sing-box-proxy.service" "sing-box-tun.service" ];
-    };
-    templates."sing-box-tun.json" = {
-      owner = "root";
-      group = "root";
-      content = builtins.toJSON {
-        log.level = "warn";
-        experimental.clash_api = { external_controller = "127.0.0.1:19090"; };
-        dns = { servers = [ { type = "udp"; tag = "local-dns"; server = "223.5.5.5"; detour = "direct"; } { type = "https"; tag = "remote-dns"; server = "1.1.1.1"; path = "/dns-query"; detour = "proxy"; } ]; final = "remote-dns"; };
-        inbounds = [ { type = "tun"; tag = "tun-in"; interface_name = "singtun0"; address = [ "198.18.0.1/30" "fdfe:dcba:9876::1/126" ]; mtu = 9000; auto_route = true; strict_route = true; route_exclude_address = [ "10.0.0.0/8" "100.64.0.0/10" "127.0.0.0/8" "169.254.0.0/16" "172.16.0.0/12" "192.168.0.0/16" "fd00::/8" "fe80::/10" ]; } ];
-        outbounds = outbounds;
-        route = { final = "proxy"; auto_detect_interface = true; default_domain_resolver = "local-dns"; rules = [ { protocol = "dns"; action = "hijack-dns"; } ]; };
-      };
     };
     age = {
       keyFile = "/keys/age/${hostname}.txt";

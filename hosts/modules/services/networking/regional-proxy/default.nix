@@ -7,7 +7,6 @@ in
   imports = [
     ./relay.nix
     ./exit.nix
-    ./cn-client.nix
     ./turn.nix
     ./routeros.nix
   ];
@@ -27,11 +26,6 @@ in
       type = types.str;
       default = "192.168.88.31";
       description = "Reserved Sachi source address for traffic leaving through the residential exit.";
-    };
-    cnClient = mkOption {
-      type = types.bool;
-      default = false;
-      description = "Enable the China-side proxy client.";
     };
     turn = mkOption {
       type = types.bool;
