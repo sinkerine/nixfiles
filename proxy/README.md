@@ -6,7 +6,7 @@ pins nixpkgs through the root `flake.lock`, so it has no lock file of its own.
 
 | Package | Contents |
 | --- | --- |
-| `asako` | sing-box, config templates, encrypted secrets and scripts for Asako's proxy units |
+| `asako` | sing-box, rule sets, config templates, encrypted secrets and scripts for Asako's proxy units |
 | `makina` | `makina-sing-box-android-profiles`, see [Makina](../hosts/makina/README.md) |
 
 ## Updating Asako

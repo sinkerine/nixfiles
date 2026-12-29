@@ -1,7 +1,7 @@
 # Everything Asako's proxy units run: sing-box, configs, scripts and encrypted
 # secrets. hosts/asako/proxy-options.nix holds only the units, which point at
 # the profile this is installed into.
-{ lib, coreutils, curl, formats, iproute2, iptables, linkFarm, openresolv, python3, sing-box, sops, systemd, writeShellScript }:
+{ lib, coreutils, curl, formats, iproute2, iptables, linkFarm, openresolv, python3, sing-box, sing-geoip, sing-geosite, sops, systemd, writeShellScript }:
 
 let
   inherit (import ../hosts/modules/misc/ports.nix { inherit lib; mylib = { }; }) config;
@@ -45,13 +45,14 @@ let
     { type = "selector"; tag = "proxy"; outbounds = [ "amane" "sachi" ]; default = "amane"; }
     { type = "direct"; tag = "direct"; connect_timeout = "5s"; }
   ];
-  ruleSet = repo: tag: {
+  # Shipped with the bundle: a download at start would go through a relay that
+  # may be unreachable, and sing-box exits when it fails.
+  ruleSets = lib.genAttrs [ "geosite-cn" "geosite-google" "geoip-cn" "geoip-us" ] (tag: {
     inherit tag;
-    type = "remote";
+    type = "local";
     format = "binary";
-    url = "https://github.com/SagerNet/${repo}/raw/rule-set/${tag}.srs";
-    http_client = "rule-set-via-proxy";
-  };
+    path = "${if lib.hasPrefix "geosite" tag then sing-geosite else sing-geoip}/share/sing-box/rule-set/${tag}.srs";
+  });
 
   templates = {
     proxy = json.generate "sing-box-proxy.json" {
@@ -62,7 +63,6 @@ let
         { type = "http"; tag = "http-in"; listen = "127.0.0.1"; listen_port = 10808; }
       ];
       inherit outbounds;
-      http_clients = [ { tag = "rule-set-via-proxy"; detour = "proxy"; } ];
       route = {
         final = "proxy";
         auto_detect_interface = true;
@@ -71,12 +71,16 @@ let
           { rule_set = [ "geosite-cn" ]; action = "route"; outbound = "direct"; }
           { rule_set = [ "geoip-cn" ]; action = "route"; outbound = "direct"; }
         ];
-        rule_set = [ (ruleSet "sing-geosite" "geosite-cn") (ruleSet "sing-geoip" "geoip-cn") ];
+        rule_set = [ ruleSets.geosite-cn ruleSets.geoip-cn ];
       };
     };
     tun = json.generate "sing-box-tun.json" {
       log.level = "warn";
-      experimental.clash_api.external_controller = "127.0.0.1:19090";
+      experimental = {
+        clash_api.external_controller = "127.0.0.1:19090";
+        # Keeps the selected exit when the TUN restarts.
+        cache_file = { enabled = true; path = "/var/lib/asako-proxy/tun-cache.db"; };
+      };
       dns = {
         servers = [
           { type = "udp"; tag = "local-dns"; server = "223.5.5.5"; detour = "direct"; }
@@ -102,6 +106,7 @@ let
         rules = [ { protocol = "dns"; action = "hijack-dns"; } ];
       };
     };
+    rule-sets = json.generate "rule-sets.json" ruleSets;
     hysteria2 = json.generate "asako-hysteria2.json" {
       port = ports.hysteria2.listen;
       direct_password = "@hy2DirectPassword@";
@@ -117,6 +122,7 @@ linkFarm "asako-proxy" {
   prepare = writeShellScript "asako-proxy-prepare" ''
     export SOPS=${sops}/bin/sops SOPS_AGE_KEY_FILE=/keys/age/asako.txt
     export PROXY_TEMPLATE=${templates.proxy} TUN_TEMPLATE=${templates.tun} HYSTERIA2_TEMPLATE=${templates.hysteria2}
+    export RULE_SETS=${templates.rule-sets}
     export ASAKO_SECRETS=${../hosts/asako/secrets.yaml} RELAY_SECRETS=${../hosts/michiru/relay-secrets.yaml}
     export ASAKO_HK=${regionalProxy + "/asako-hk.py"} ANDROID_PROFILES=${../hosts/makina/android-profiles.py}
     export HYSTERIA2_CERTIFICATE=${regionalProxy + "/hysteria2-cert.pem"}

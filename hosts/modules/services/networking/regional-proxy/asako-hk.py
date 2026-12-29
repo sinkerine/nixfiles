@@ -11,9 +11,6 @@ import tempfile
 import sys
 
 
-CACHE_FILE = "/var/lib/asako-hk/cache.db"
-
-
 def render(profile_path, hysteria2_path, certificate_path, android_profiles_path):
     spec = importlib.util.spec_from_file_location("asako_android_profiles", android_profiles_path)
     module = importlib.util.module_from_spec(spec)
@@ -29,7 +26,6 @@ def render(profile_path, hysteria2_path, certificate_path, android_profiles_path
         if outbound["type"] == "vless" else outbound
         for outbound in config["outbounds"]
     ]
-    config["experimental"] = {"cache_file": {"enabled": True, "path": CACHE_FILE}}
     # Asako does not enroll an embedded Tailscale endpoint; Michiru's hk-direct
     # relay already forwards tailnet IPv4/IPv6 CIDRs onto its own tailscale0.
     config.pop("endpoints", None)

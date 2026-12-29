@@ -52,7 +52,6 @@ class AsakoHKConfigTests(unittest.TestCase):
                 self.assertEqual(outbound["password"], password)
                 self.assertEqual(outbound["obfs"], {"type": "salamander", "password": "obfs-pw"})
                 self.assertNotIn("insecure", outbound["tls"])
-        self.assertTrue(config["experimental"]["cache_file"]["enabled"])
         rules = config["route"]["rules"]
         self.assertEqual(rules[0]["action"], "sniff")
         self.assertEqual(rules[2]["domain_suffix"], ["mado.moe"])

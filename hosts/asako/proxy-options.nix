@@ -118,8 +118,7 @@ with lib;
       wantedBy = [ "multi-user.target" ];
       after = [ "network-online.target" ];
       wants = [ "network-online.target" ];
-      # Rule-set downloads can fail while networking is reconfigured during a
-      # switch. Keep retrying after connectivity returns instead of giving up.
+      # Keep retrying while networking is down instead of giving up.
       startLimitIntervalSec = 0;
       serviceConfig = singBox "proxy" "sing-box-proxy" // { RestartSec = "5s"; };
     };
@@ -134,15 +133,9 @@ with lib;
       description = "Asako Hong Kong sing-box TUN routing";
       after = [ "network-online.target" ];
       wants = [ "network-online.target" ];
-      # Rule-set downloads can fail before Wi-Fi is up on boot. Keep retrying
-      # instead of hitting systemd's start limit before connectivity returns.
+      # Keep retrying while networking is down instead of giving up.
       startLimitIntervalSec = 0;
-      serviceConfig = singBox "michiru" "asako-hk" // tunDns "singtun-hk0" // {
-        # Holds the rule-set cache, so a start does not depend on downloads.
-        StateDirectory = "asako-hk";
-        StateDirectoryMode = "0700";
-        RestartSec = "3s";
-      };
+      serviceConfig = singBox "michiru" "asako-hk" // tunDns "singtun-hk0" // { RestartSec = "3s"; };
     };
     systemd.services.asako-proxy-restore = {
       description = "Restore Asako TUN routing choice";

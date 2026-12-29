@@ -42,7 +42,10 @@ def michiru():
         settings.write_text(json.dumps(template(
             "HYSTERIA2_TEMPLATE", "RELAY_SECRETS", ("hy2DirectPassword", "hy2USPassword", "hy2ObfsPassword"),
         )), encoding="utf-8")
-        return asako_hk.render(profile, settings, os.environ["HYSTERIA2_CERTIFICATE"], os.environ["ANDROID_PROFILES"])
+        config = asako_hk.render(profile, settings, os.environ["HYSTERIA2_CERTIFICATE"], os.environ["ANDROID_PROFILES"])
+    rule_sets = json.loads(Path(os.environ["RULE_SETS"]).read_text(encoding="utf-8"))
+    config["route"]["rule_set"] = [rule_sets[item["tag"]] for item in config["route"]["rule_set"]]
+    return config
 
 
 RENDERERS = {
