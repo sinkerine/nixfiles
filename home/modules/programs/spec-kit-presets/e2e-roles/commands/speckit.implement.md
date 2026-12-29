@@ -24,8 +24,9 @@ This section supersedes the replaced Outline steps, including `[P]` execution. R
 hooks and the Completion Report only after every selected feature is integrated.
 
 Invoking this command authorizes: Paseo workspaces and agents below, local commits on feature
-branches, and fast-forwarding the integration branch. It does not authorize merging into the
-repository default branch, pushing or archiving; ask for those.
+branches, fast-forwarding the integration branch, and archiving the workspace of an integrated feature
+(§ Close a feature). It does not authorize merging into the repository default branch, pushing or any
+other archiving; ask for those.
 
 | Role | Runs as | Model | Contract |
 | --- | --- | --- | --- |
@@ -199,8 +200,34 @@ Integration is a serial queue on the integration branch, in dependency order, fi
 3. With no other integration in flight, `git merge --ff-only <branch>` in this checkout. If the
    integration branch moved meanwhile, repeat step 2.
 4. Mark its provided interfaces `integrated` and its task IDs complete in tasks.md, commit that,
-   notify waiters, and tell the feature lead to finish. Archive the workspace only with
-   the user's approval.
+   notify waiters, and tell the feature lead to finish. Then close the feature.
+
+### Close a feature
+
+An integrated feature is final. Close it as soon as its lead has finished:
+
+1. Check that the worktree is clean, its HEAD is an ancestor of the integration HEAD, no job runs in
+   it, and design, evidence, open notes and unfinished repair briefs are on the integration branch or
+   in the run directory.
+2. Archive its workspace, without asking and without `force`. If Paseo warns, resolve the cause or
+   tell the user. Keep the branch ref. Record the archiving in status.md.
+3. Never reopen it, and assign nothing more to its lead or branch.
+
+### Repair integrated code
+
+A defect in integrated code is repaired by the **active** feature lead that found it or needs the
+repair, on that lead's own branch, never on the branch of a closed feature. If several qualify, choose
+the one that needs it first; only one lead owns a repair.
+
+- The repair is its own commit with a failing test first. It is reviewed, gated and integrated with
+  the owning feature. It still needs your ruling for contracts, schema, hotspots and shared undo,
+  sync or handoff behavior.
+- If no active lead needs it, record the defect, proof and proposed repair in `<run dir>/repairs.md`.
+  Put the open entries into the brief of the next feature that needs them; the last selected feature
+  takes all that remain. What blocks integration per the verification bar must be repaired before the
+  Completion Report.
+- If verification finds a blocker when every feature is closed, start one lead in one new workspace
+  from the integration HEAD for all of them, and close it the same way.
 
 At phase end and final acceptance launch a fresh E2E verifier (`subagent`, `magpie/group/astra:medium`,
 `references/verifier.md`) on the integration branch to run the core E2E journeys, plus the mandatory
@@ -209,5 +236,5 @@ fresh reviewer (`magpie/group/astra:medium`, fallback `magpie/group/fable:medium
 quota/unavailability; `magpie/group/opus:medium` only, if an Astra executor wrote any code in scope,
 per the features' status.md; `toolBudget` from `references/review-budget.md`) for
 cross-feature seams only when two or more features of the phase changed the same interface or
-hotspot, or when tasks.md schedules one. Route failures to the owning feature lead. Report completed features, open blockers, known limits and elapsed time per
+hotspot, or when tasks.md schedules one. Route failures per § Repair integrated code. Report completed features, open blockers, known limits and elapsed time per
 feature and stage (design, execution, review and gates, waiting on dependencies, waiting on user).

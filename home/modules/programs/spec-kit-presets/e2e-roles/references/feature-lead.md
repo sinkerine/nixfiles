@@ -28,7 +28,13 @@ repairs, and the third review round in stage 3. A matter is local only if all of
 
 If you are unsure, it is not local. Record local decisions and reasons in status.md; do not report them.
 
-**Ask another lead directly** (`send_agent_prompt`; agent IDs are in the run directory's status.md)
+**Repairs of integrated code.** Integrated features are closed: their workspaces are archived and their
+leads are gone. When you find a defect there or need its repair, report it once with proof and the
+smallest repair. If the program orchestrator assigns it to you, repair it on your own branch as a
+separate commit, failing test first, and name it in your reviewer brief; it is reviewed, gated and
+integrated with your feature. For facts about a closed feature read its design.md, notes and status.md.
+
+**Ask another active lead directly** (`send_agent_prompt`; agent IDs are in the run directory's status.md)
 for facts about its code or plans. Leads do not settle anything that is not local between themselves:
 send the program orchestrator one message with the agreed recommendation or the disagreement.
 
@@ -276,7 +282,9 @@ provided interfaces as `candidate`, and when the integration-level Needs are met
 On the program orchestrator's instruction, have the executor rebase onto the given integration HEAD
 and resolve conflicts preserving both intents, then rerun affected gates and consumer contract tests
 on the rebased HEAD. Check that evidence as in stage 3 and report the result. Finish only when told the feature is
-integrated: stop children, leave the worktree clean, report elapsed time per stage.
+integrated: stop children and heartbeats, leave the worktree clean, move open notes, repair briefs and
+anything worth keeping into the run directory, and report elapsed time per stage. The program
+orchestrator then archives this workspace; start no further work in it.
 
 ## Check budget
 
