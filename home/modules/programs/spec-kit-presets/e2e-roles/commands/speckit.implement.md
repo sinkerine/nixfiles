@@ -211,7 +211,12 @@ An integrated feature is final. Close it as soon as its lead has finished:
    in the run directory.
 2. Archive its workspace, without asking and without `force`. If Paseo warns, resolve the cause or
    tell the user. Keep the branch ref. Record the archiving in status.md.
-3. Never reopen it, and assign nothing more to its lead or branch.
+3. Remove what the feature leaves behind: its worktree if archiving did not remove it, every extra
+   worktree made for its slices, reviews or trial merges, and test databases or services it started
+   that nothing uses. Before removing a worktree with uncommitted files or commits no ref reaches,
+   save its exact state under `refs/archive/worktrees/<name>`. Never touch what another feature uses.
+   Confirm with `git worktree list` and `list_workspaces` that only active work is left.
+4. Never reopen it, and assign nothing more to its lead or branch.
 
 ### Repair integrated code
 
