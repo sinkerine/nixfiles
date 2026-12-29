@@ -1,19 +1,51 @@
-# Magpie routing for Hermes and Hindsight
+# Magpie routing for Hermes, Hindsight and Miniflux AI
 
 Hermes uses Gemini Helium (`agy-cli/gemini-helium`). Hindsight uses Claude Haiku
-5.5 (`claude/claude-haiku-5-5`). This is live service state, not Nix
+5.5 (`claude/claude-haiku-5-5`). Miniflux AI summaries use GPT-6 Luna at low
+effort (`codex/gpt-6-luna:low`). This is live service state, not Nix
 configuration.
 
 | Client | Magpie group | Gateway key |
 | --- | --- | --- |
 | Hermes on `reina` | `group/gemini-speed` | `hermes` |
 | Hindsight (assistant, engineer, books) on `sachi` | `group/hindsight` | `hindsight` |
-| Pi and every other client | any Gemini group | `dummy` |
+| Miniflux AI on `sachi` | `group/luna-low` | `miniflux-ai` |
+| Pi and every other client | any group | `dummy` |
 
 `group/hindsight` contains only `claude/claude-haiku-5-5:low`. The effort is pinned
 in the group because Hindsight does not send its effort setting for this name.
 
-## Quota
+## Codex quota
+
+The `dummy` key can use all five Codex accounts, with a per-key account usage
+cap on `reg5.openai` (`codex/reg5.openai@15cm.net · Team · 24e3de69`):
+
+- `5 hours`: 90% (leaves 10% for `miniflux-ai` and parallel-turn overshoot)
+- `7 days`: 95% (leaves 5% for `miniflux-ai`)
+
+When `reg5.openai` reaches either cap (or its usage is unreadable), `dummy`
+skips `reg5.openai` and routes to the other four Codex accounts up to 100%,
+while `miniflux-ai` remains uncapped and can use the reserved headroom. Across
+five Team accounts this keeps 99% of total 7-day quota and 98% of total 5-hour
+quota available to `dummy`.
+
+Set, inspect, or remove the caps on `sachi` (key ID from `gateway-key list`,
+account from `quota codex`):
+
+```sh
+KEY='<dummy-key-id>'
+ACCOUNT='codex/reg5.openai@15cm.net · Team · 24e3de69'
+docker exec magpie-magpie-1 magpie gateway-key cap "$KEY" "$ACCOUNT" 90 --window '5 hours'
+docker exec magpie-magpie-1 magpie gateway-key cap "$KEY" "$ACCOUNT" 95 --window '7 days'
+docker exec magpie-magpie-1 magpie gateway-key cap "$KEY" list
+docker exec magpie-magpie-1 magpie gateway-key cap "$KEY" off
+```
+
+The Miniflux AI key is `llm.api_key` in
+`/pool/main/docker/available/miniflux/persist/miniflux-ai/config.yml`; restart
+the `ai` service after changing it.
+
+## Gemini quota
 
 All Gemini models and clients share one Antigravity account's 5-hour and 7-day
 windows. The `dummy` key is refused Gemini at 80% of the 5-hour window or 90% of
@@ -21,7 +53,7 @@ the 7-day window, which leaves the rest for Hermes: the `hermes` key has no limi
 The `hindsight` key has no limit either, but Hindsight uses the Claude
 subscription's 5-hour and 7-day windows, shared with other Claude clients.
 
-- The limits match only `agy-cli/gemini-*`. Codex, Claude and `group/agy-opus`
+- These limits match only `agy-cli/gemini-*`. Codex, Claude and `group/agy-opus`
   are unaffected.
 - Magpie reads this quota about every 10 minutes, and heavy use can consume about
   1% of the 5-hour window per minute. The 80% stop allows for that delay.
@@ -77,7 +109,7 @@ docker exec magpie-magpie-1 magpie gateway-key limit "$KEY" list
 ```
 
 Keep the `Gemini ·` prefix: the Claude & GPT pool has windows with the same names.
-Use `gateway-key limit "$KEY" off` to remove every limit on the key.
+`gateway-key limit "$KEY" off` removes every limit on the key.
 
 To return Hindsight to Helium:
 
