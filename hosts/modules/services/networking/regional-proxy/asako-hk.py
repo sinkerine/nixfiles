@@ -22,6 +22,11 @@ def render(profile_path, hysteria2_path, android_profiles_path):
     # LAN DNS can bypass the TUN on Linux. Recover HTTP/TLS hostnames before
     # domain rules so home-service and manual US overrides still take effect.
     config["route"]["rules"].insert(0, {"action": "sniff"})
+    # Keep geoclue's IP fallback on the physical uplink so automatic-timezoned
+    # does not adopt the HK exit's timezone when Wi-Fi BSSIDs are unknown.
+    config["route"]["rules"].insert(
+        2, {"domain": ["api.beacondb.net"], "action": "route", "outbound": "direct"}
+    )
     # System /etc/resolv.conf points exclusively at the TUN peer (198.18.0.2)
     # while sing-box-hk-tun is active so LAN/ISP DNS cannot poison lookups.
     # Using type="local" here would loop back into the TUN; query a direct

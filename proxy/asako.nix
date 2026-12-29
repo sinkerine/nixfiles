@@ -74,6 +74,11 @@ let
           { type = "udp"; tag = "local-dns"; server = "223.5.5.5"; detour = "direct"; }
           { type = "https"; tag = "remote-dns"; server = "1.1.1.1"; path = "/dns-query"; detour = "proxy"; }
         ];
+        rules = [
+          # Avoid AAAA records for direct BeaconDB lookups on IPv4-only Wi-Fi:
+          # singtun0 accepts the IPv6 TCP handshake before direct fails with ENETUNREACH.
+          { domain = [ "api.beacondb.net" ]; server = "remote-dns"; strategy = "ipv4_only"; }
+        ];
         final = "remote-dns";
       };
       inbounds = [ {
@@ -91,7 +96,13 @@ let
         final = "proxy";
         auto_detect_interface = true;
         default_domain_resolver = "local-dns";
-        rules = [ { protocol = "dns"; action = "hijack-dns"; } ];
+        rules = [
+          { action = "sniff"; }
+          { protocol = "dns"; action = "hijack-dns"; }
+          # Keep geoclue's IP fallback on the physical uplink so automatic-timezoned
+          # does not adopt the proxy exit's timezone when Wi-Fi BSSIDs are unknown.
+          { domain = [ "api.beacondb.net" ]; action = "route"; outbound = "direct"; }
+        ];
       };
     };
     rule-sets = json.generate "rule-sets.json" ruleSets;

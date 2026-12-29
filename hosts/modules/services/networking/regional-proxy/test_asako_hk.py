@@ -44,12 +44,16 @@ class AsakoHKConfigTests(unittest.TestCase):
                 self.assertNotIn("insecure", outbound["tls"])
         rules = config["route"]["rules"]
         self.assertEqual(rules[0]["action"], "sniff")
-        self.assertEqual(rules[2]["domain_suffix"], ["mado.moe"])
-        self.assertEqual(rules[3]["ip_cidr"], ["100.64.0.0/10", "fd7a:115c:a1e0::/48"])
-        self.assertEqual(rules[3]["outbound"], "hk-direct")
-        self.assertEqual(rules[5]["rule_set"], ["geosite-google"])
-        self.assertEqual(rules[5]["outbound"], "hk-us")
-        self.assertEqual(rules[7]["domain"], ["example.com"])
+        self.assertEqual(
+            rules[2],
+            {"domain": ["api.beacondb.net"], "action": "route", "outbound": "direct"},
+        )
+        self.assertEqual(rules[3]["domain_suffix"], ["mado.moe"])
+        self.assertEqual(rules[4]["ip_cidr"], ["100.64.0.0/10", "fd7a:115c:a1e0::/48"])
+        self.assertEqual(rules[4]["outbound"], "hk-direct")
+        self.assertEqual(rules[6]["rule_set"], ["geosite-google"])
+        self.assertEqual(rules[6]["outbound"], "hk-us")
+        self.assertEqual(rules[8]["domain"], ["example.com"])
         self.assertIn("103.117.101.12/32", config["inbounds"][0]["route_exclude_address"])
         self.assertEqual(config["dns"]["strategy"], "ipv4_only")
         dns_servers = {s["tag"]: s for s in config["dns"]["servers"]}
