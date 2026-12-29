@@ -35,6 +35,11 @@ writeShellApplication {
           "us_password": relay["hy2USPassword"],
           "obfs_password": relay["hy2ObfsPassword"],
       }))
+      (root / "servers.json").write_text(json.dumps({
+          "port": ${toString config.my.ports.hysteria2.listen},
+          "password": makina["hy2MakinaPassword"],
+          "obfs_password": makina["hy2ObfsPassword"],
+      }))
       (root / "keys.json").write_text(json.dumps({
           "amane-tailscale": amane, "amane-paypal-tailscale": amane,
           "sachi-tailscale": sachi, "sachi-paypal-tailscale": sachi,
@@ -43,9 +48,10 @@ writeShellApplication {
     ''} "$inputs"
     export MICHIRU_PROFILE_CONFIG_FILE="''${MICHIRU_PROFILE_CONFIG_FILE:-$inputs/hk.json}"
     export MICHIRU_HYSTERIA2_CONFIG_FILE="''${MICHIRU_HYSTERIA2_CONFIG_FILE:-$inputs/hysteria2.json}"
+    export HYSTERIA2_CONFIG_FILE="''${HYSTERIA2_CONFIG_FILE:-$inputs/servers.json}"
+    export HYSTERIA2_CERTIFICATE_FILE=${../hosts/common/hysteria2-cert.pem}
     export MICHIRU_HYSTERIA2_CERTIFICATE_FILE=${../hosts/modules/services/networking/regional-proxy/hysteria2-cert.pem}
     export REALITY_SNI_TARGETS_FILE=${../hosts/common/reality-sni-targets.json}
-    export REALITY_PRIMARY_TARGETS_FILE=${../hosts/common/reality-primary-targets.json}
     python3 ${../hosts/makina/android-profiles.py} "$inputs/uuid" "$out" "$inputs/keys.json"
   '';
 }

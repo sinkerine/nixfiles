@@ -35,6 +35,7 @@ in
     ./theme-receiver.nix
     ../modules/services/gateway/paseo.nix
     ../common/baseline.nix
+    ../common/hysteria2-server.nix
     ../common/reality-sni.nix
     ../common/boot-loader.nix
     ../common/users.nix
@@ -142,6 +143,7 @@ in
                 short_id = "01c886b3";
               }; };
             }
+            config.my.hysteria2Server.inbound
           ] ++ import ../common/reality-sni-inbounds.nix { inherit config lib; }
           ++ optional config.my.services.regionalProxy.usExit {
             type = "socks";

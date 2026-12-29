@@ -11,7 +11,6 @@ spec.loader.exec_module(asako_hk)
 
 
 HYSTERIA2 = {"port": 49300, "direct_password": "direct-pw", "us_password": "us-pw", "obfs_password": "obfs-pw"}
-CERTIFICATE = Path(__file__).with_name("hysteria2-cert.pem")
 
 
 class AsakoHKConfigTests(unittest.TestCase):
@@ -29,26 +28,17 @@ class AsakoHKConfigTests(unittest.TestCase):
             settings = Path(temp) / "hysteria2.json"
             settings.write_text(json.dumps(HYSTERIA2), encoding="utf-8")
             android_profiles = Path(__file__).parents[4] / "makina" / "android-profiles.py"
-            config = asako_hk.render(source, settings, CERTIFICATE, android_profiles)
+            config = asako_hk.render(source, settings, android_profiles)
         self.assertEqual(config["inbounds"][0]["interface_name"], "singtun-hk0")
         self.assertEqual(config["inbounds"][0]["address"], ["198.18.0.1/30", "fdfe:dcba:9876::1/126"])
         self.assertEqual(config["inbounds"][0]["route_address"], ["0.0.0.0/0", "fd7a:115c:a1e0::/48"])
         self.assertNotIn("endpoints", config)
         outbounds = {x["tag"]: x for x in config["outbounds"]}
-        self.assertEqual(outbounds["hk-direct"]["type"], "urltest")
-        self.assertEqual(outbounds["hk-direct"]["outbounds"], ["hk-direct-v4", "hk-direct-v6"])
-        self.assertEqual(outbounds["hk-us"]["type"], "urltest")
-        self.assertEqual(outbounds["hk-us"]["outbounds"], ["hk-us-v4", "hk-us-v6"])
-        for tag, server, password in (
-            ("hk-direct-v4", "103.117.101.12", "direct-pw"),
-            ("hk-direct-v6", "2403:18c0:4:3cb:be24:11ff:fe2e:3260", "direct-pw"),
-            ("hk-us-v4", "103.117.101.12", "us-pw"),
-            ("hk-us-v6", "2403:18c0:4:3cb:be24:11ff:fe2e:3260", "us-pw"),
-        ):
+        for tag, password in (("hk-direct", "direct-pw"), ("hk-us", "us-pw")):
             with self.subTest(tag=tag):
                 outbound = outbounds[tag]
                 self.assertEqual((outbound["type"], outbound["server"], outbound["server_port"]),
-                                 ("hysteria2", server, 49300))
+                                 ("hysteria2", "103.117.101.12", 49300))
                 self.assertEqual(outbound["password"], password)
                 self.assertEqual(outbound["obfs"], {"type": "salamander", "password": "obfs-pw"})
                 self.assertNotIn("insecure", outbound["tls"])
@@ -60,9 +50,7 @@ class AsakoHKConfigTests(unittest.TestCase):
         self.assertEqual(rules[5]["rule_set"], ["geosite-google"])
         self.assertEqual(rules[5]["outbound"], "hk-us")
         self.assertEqual(rules[7]["domain"], ["example.com"])
-        self.assertIn("203.0.113.2/32", config["inbounds"][0]["route_exclude_address"])
         self.assertIn("103.117.101.12/32", config["inbounds"][0]["route_exclude_address"])
-        self.assertIn("2403:18c0:4:3cb:be24:11ff:fe2e:3260/128", config["inbounds"][0]["route_exclude_address"])
         self.assertEqual(config["dns"]["strategy"], "ipv4_only")
         dns_servers = {s["tag"]: s for s in config["dns"]["servers"]}
         self.assertEqual(

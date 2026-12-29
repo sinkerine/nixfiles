@@ -1,31 +1,18 @@
-#!/usr/bin/env python3
 """Render Asako's HK TUN config from its root-only runtime profile."""
 
 import importlib.util
 import ipaddress
 import json
-import os
-from pathlib import Path
-import socket
-import tempfile
-import sys
 
 
-def render(profile_path, hysteria2_path, certificate_path, android_profiles_path):
+def render(profile_path, hysteria2_path, android_profiles_path):
     spec = importlib.util.spec_from_file_location("asako_android_profiles", android_profiles_path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     with open(profile_path, encoding="utf-8") as source:
         profile = json.load(source)
-    config = module.hk_profile(profile)
     with open(hysteria2_path, encoding="utf-8") as source:
-        settings = json.load(source)
-    certificate = Path(certificate_path).read_text(encoding="ascii")
-    config["outbounds"] = [
-        module.michiru_hysteria2(outbound["tag"], outbound["server"], settings, certificate)
-        if outbound["type"] == "vless" else outbound
-        for outbound in config["outbounds"]
-    ]
+        config = module.hk_profile(profile, json.load(source))
     # Asako does not enroll an embedded Tailscale endpoint; Michiru's hk-direct
     # relay already forwards tailnet IPv4/IPv6 CIDRs onto its own tailscale0.
     config.pop("endpoints", None)
@@ -58,44 +45,8 @@ def render(profile_path, hysteria2_path, certificate_path, android_profiles_path
         "10.0.0.0/8", "127.0.0.0/8", "169.254.0.0/16",
         "172.16.0.0/12", "192.168.0.0/16",
     ]
-    # With strict TUN routing, explicitly bypass every resolved relay address
-    # plus the pinned dual-stack Michiru relay addresses; otherwise the relay
-    # connection itself can be captured by its TUN.
-    relay_addresses = {
-        ipaddress.ip_address(result[4][0].split("%", 1)[0])
-        for result in socket.getaddrinfo(
-            profile["host"], int(profile["port"]), type=socket.SOCK_STREAM
-        )
-    }
-    relay_addresses.update({
-        ipaddress.ip_address(module.MICHIRU_PROXY_HOST),
-        ipaddress.ip_address(module.MICHIRU_PROXY_HOST_V6),
-    })
-    excluded_addresses.extend(
-        f"{address}/{32 if address.version == 4 else 128}"
-        for address in sorted(relay_addresses, key=lambda item: (item.version, int(item)))
-    )
+    # With strict TUN routing, bypass the relay; otherwise the relay connection
+    # itself can be captured by its TUN.
+    excluded_addresses.append(f"{module.MICHIRU_PROXY_HOST}/32")
     config["inbounds"][0]["route_exclude_address"] = excluded_addresses
     return config
-
-
-def main(args):
-    if len(args) != 5:
-        raise SystemExit("usage: asako-hk.py PROFILE_JSON HYSTERIA2_JSON CERTIFICATE_PEM OUTPUT_JSON ANDROID_PROFILES_PY")
-    profile, settings, certificate, output_path, android_profiles = args
-    config = render(profile, settings, certificate, android_profiles)
-    output_dir = os.path.dirname(output_path) or "."
-    fd, temporary = tempfile.mkstemp(dir=output_dir, prefix=".asako-hk.")
-    try:
-        with os.fdopen(fd, "w", encoding="utf-8") as output:
-            json.dump(config, output, indent=2)
-            output.write("\n")
-        os.chmod(temporary, 0o600)
-        os.replace(temporary, output_path)
-    finally:
-        if os.path.exists(temporary):
-            os.unlink(temporary)
-
-
-if __name__ == "__main__":
-    main(sys.argv[1:])

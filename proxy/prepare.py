@@ -40,17 +40,17 @@ def michiru():
         profile, settings = Path(directory, "profile.json"), Path(directory, "hysteria2.json")
         profile.write_text(secret("RELAY_SECRETS", "asakoHKProfile"), encoding="utf-8")
         settings.write_text(json.dumps(template(
-            "HYSTERIA2_TEMPLATE", "RELAY_SECRETS", ("hy2DirectPassword", "hy2USPassword", "hy2ObfsPassword"),
+            "MICHIRU_TEMPLATE", "RELAY_SECRETS", ("hy2DirectPassword", "hy2USPassword", "hy2ObfsPassword"),
         )), encoding="utf-8")
-        config = asako_hk.render(profile, settings, os.environ["HYSTERIA2_CERTIFICATE"], os.environ["ANDROID_PROFILES"])
+        config = asako_hk.render(profile, settings, os.environ["ANDROID_PROFILES"])
     rule_sets = json.loads(Path(os.environ["RULE_SETS"]).read_text(encoding="utf-8"))
     config["route"]["rule_set"] = [rule_sets[item["tag"]] for item in config["route"]["rule_set"]]
     return config
 
 
 RENDERERS = {
-    "proxy": lambda: template("PROXY_TEMPLATE", "ASAKO_SECRETS", ("xrayClientId",)),
-    "tun": lambda: template("TUN_TEMPLATE", "ASAKO_SECRETS", ("xrayClientId",)),
+    "proxy": lambda: template("PROXY_TEMPLATE", "HYSTERIA2_SECRETS", ("hy2AsakoPassword", "hy2ObfsPassword")),
+    "tun": lambda: template("TUN_TEMPLATE", "HYSTERIA2_SECRETS", ("hy2AsakoPassword", "hy2ObfsPassword")),
     "michiru": michiru,
 }
 

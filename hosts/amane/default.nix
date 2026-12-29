@@ -18,6 +18,7 @@ in
   imports = [
     ./hardware-configuration.nix
     ../common/baseline.nix
+    ../common/hysteria2-server.nix
     ../common/reality-sni.nix
     ../common/users.nix
     ../common/grub-legacy.nix
@@ -93,6 +94,7 @@ in
                 };
               };
             }
+            config.my.hysteria2Server.inbound
           ] ++ import ../common/reality-sni-inbounds.nix { inherit config lib; };
           outbounds = [
             {

@@ -48,8 +48,8 @@ Use sing-box 1.14.4 for REALITY ingress, client TUNs, and authenticated SOCKS; n
 
 | Endpoint | Purpose when enabled |
 | --- | --- |
-| Michiru public TCP/10087 | VLESS REALITY, separate `hk-direct` and `us-exit` identities; used by Makina |
-| Michiru public UDP/49300 | Hysteria2 with Salamander obfuscation, same two identities; used by Asako because some hotel networks in China block Michiru's IP after a TLS or QUIC handshake |
+| Michiru public TCP/10087 | VLESS REALITY, separate `hk-direct` and `us-exit` identities; for profiles exported before Makina moved to Hysteria2 |
+| Michiru public UDP/49300 | Hysteria2 with Salamander obfuscation, same two identities; used by Asako and Makina because some hotel networks in China block Michiru's IP after a TLS or QUIC handshake |
 | Michiru tailnet `100.64.0.11:10088` | Authenticated SOCKS for optional US host clients; current Michiru enrollment address |
 | Sachi tailnet `100.64.0.1:1080` | Authenticated residential SOCKS exit |
 | Michiru public UDP/51820 | RouterOS WireGuard peer |

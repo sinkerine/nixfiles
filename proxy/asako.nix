@@ -7,41 +7,29 @@ let
   inherit (import ../hosts/modules/misc/ports.nix { inherit lib; mylib = { }; }) config;
   ports = config.my.ports;
   regionalProxy = ../hosts/modules/services/networking/regional-proxy;
-  primaryTargets = lib.importJSON ../hosts/common/reality-primary-targets.json;
   json = formats.json { };
 
   # prepare.py replaces "@name@" values with decrypted secrets at service start.
-  vless = { tag, server, serverName, publicKey, shortId }: {
-    type = "vless";
+  hysteria2 = tag: server: extra: {
+    type = "hysteria2";
     inherit tag server;
-    server_port = ports.xray.listen;
-    uuid = "@xrayClientId@";
-    flow = "xtls-rprx-vision";
-    domain_resolver = "local-dns";
+    server_port = ports.hysteria2.listen;
+    password = "@hy2AsakoPassword@";
+    obfs = { type = "salamander"; password = "@hy2ObfsPassword@"; };
     tls = {
       enabled = true;
-      server_name = serverName;
-      utls = { enabled = true; fingerprint = "chrome"; };
-      reality = { enabled = true; public_key = publicKey; short_id = shortId; };
+      server_name = "mado-hy2";
+      alpn = [ "h3" ];
+      certificate = lib.splitString "\n" (lib.trim (builtins.readFile ../hosts/common/hysteria2-cert.pem));
     };
-  };
-  sachi = tag: server: vless {
-    inherit tag server;
-    serverName = primaryTargets.sachi;
-    publicKey = "-6pvY7DzL_M7q-7fNeZZrnxosjIFyNPltVCo4rFu1yo";
-    shortId = "e5f60718";
-  };
+  } // extra;
   outbounds = [
-    (vless {
-      tag = "amane";
-      server = "167.148.6.201";
-      serverName = primaryTargets.amane;
-      publicKey = "IM4pgDQbcql0ZIrzUWeU0HKE8GWbqsAV1t3c-PC20ks";
-      shortId = "a1b2c3d4";
-    })
-    (sachi "sachi-local" "sachi.m.mado.moe")
-    (sachi "sachi-public" "mado.moe")
-    { type = "urltest"; tag = "sachi"; outbounds = [ "sachi-local" "sachi-public" ]; interval = "10s"; }
+    (hysteria2 "amane" "167.148.6.201" { })
+    # Tailscale's MTU is 1280 and QUIC packets are sent unfragmented.
+    (hysteria2 "sachi-tailnet" "100.64.0.1" { initial_packet_size = 1200; disable_path_mtu_discovery = true; })
+    (hysteria2 "sachi-public" "mado.moe" { domain_resolver = "local-dns"; })
+    # Stay on Tailscale unless it fails; filters only see WireGuard there.
+    { type = "urltest"; tag = "sachi"; outbounds = [ "sachi-tailnet" "sachi-public" ]; interval = "30s"; tolerance = 5000; }
     { type = "selector"; tag = "proxy"; outbounds = [ "amane" "sachi" ]; default = "amane"; }
     { type = "direct"; tag = "direct"; connect_timeout = "5s"; }
   ];
@@ -107,7 +95,7 @@ let
       };
     };
     rule-sets = json.generate "rule-sets.json" ruleSets;
-    hysteria2 = json.generate "asako-hysteria2.json" {
+    michiru = json.generate "michiru-hysteria2.json" {
       port = ports.hysteria2.listen;
       direct_password = "@hy2DirectPassword@";
       us_password = "@hy2USPassword@";
@@ -121,14 +109,13 @@ linkFarm "asako-proxy" {
   sing-box = "${sing-box}/bin/sing-box";
   prepare = writeShellScript "asako-proxy-prepare" ''
     export SOPS=${sops}/bin/sops SOPS_AGE_KEY_FILE=/keys/age/asako.txt
-    export PROXY_TEMPLATE=${templates.proxy} TUN_TEMPLATE=${templates.tun} HYSTERIA2_TEMPLATE=${templates.hysteria2}
+    export PROXY_TEMPLATE=${templates.proxy} TUN_TEMPLATE=${templates.tun} MICHIRU_TEMPLATE=${templates.michiru}
     export RULE_SETS=${templates.rule-sets}
-    export ASAKO_SECRETS=${../hosts/asako/secrets.yaml} RELAY_SECRETS=${../hosts/michiru/relay-secrets.yaml}
+    export HYSTERIA2_SECRETS=${../hosts/makina/secrets.yaml} RELAY_SECRETS=${../hosts/michiru/relay-secrets.yaml}
     export ASAKO_HK=${regionalProxy + "/asako-hk.py"} ANDROID_PROFILES=${../hosts/makina/android-profiles.py}
-    export HYSTERIA2_CERTIFICATE=${regionalProxy + "/hysteria2-cert.pem"}
-    export MICHIRU_HYSTERIA2_CERTIFICATE_FILE=$HYSTERIA2_CERTIFICATE
+    export HYSTERIA2_CERTIFICATE_FILE=${../hosts/common/hysteria2-cert.pem}
+    export MICHIRU_HYSTERIA2_CERTIFICATE_FILE=${regionalProxy + "/hysteria2-cert.pem"}
     export REALITY_SNI_TARGETS_FILE=${../hosts/common/reality-sni-targets.json}
-    export REALITY_PRIMARY_TARGETS_FILE=${../hosts/common/reality-primary-targets.json}
     exec ${python} ${./prepare.py} "$@"
   '';
   # Point system DNS at the TUN once its interface exists.

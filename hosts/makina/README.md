@@ -3,9 +3,9 @@
 Makina is the Android mobile host. Its sing-box Android profile generator lives in this directory.
 
 The exporter writes `amane-tailscale`, `sachi-tailscale`,
-`michiru-cn-direct-tailscale`, `michiru-always-proxy-tailscale`, a
-`-hysteria2-tailscale` variant of each Michiru profile, and one `<server>-<target>-tailscale` profile for
-both Amane and Sachi for every entry in
+`michiru-cn-direct-tailscale`, `michiru-always-proxy-tailscale`, all four over
+obfuscated Hysteria2 (UDP 49300), and one `<server>-<target>-tailscale` profile for
+both Amane and Sachi, over REALITY on TCP 443, for every entry in
 [`../common/reality-sni-targets.json`](../common/reality-sni-targets.json).
 All profiles have a Tailscale endpoint enabled.
 
@@ -23,11 +23,7 @@ For example, select `amane-delta-tailscale` or `sachi-cathay-tailscale` on Andro
 All registry profiles connect to the server on TCP/443. Traefik on Amane and
 Sachi passes the registered SNI names through to matching REALITY listeners while
 continuing to serve the existing HTTPS domains. The original PayPal listeners
-remain available on Amane port 10088 and Sachi port 10089. Normal profiles on
-port 10087 use the verified per-node institutional decoys from
-[`../common/reality-primary-targets.json`](../common/reality-primary-targets.json)
-(`amane`: `www.sinet.ad.jp`, `sachi`: `www.sdsc.edu`, `michiru`: `www.apple.com`),
-embedded via `REALITY_PRIMARY_TARGETS_FILE` in the Nix-installed exporter.
+remain available on Amane port 10088 and Sachi port 10089.
 
 To add another airline, add one entry to the shared registry:
 
@@ -75,15 +71,8 @@ destinations (`100.64.0.0/10`, `fd7a:115c:a1e0::/48`) through `hk-direct` (so
 Michiru's own Tailscale reaches the target peer, matching Asako), and sends
 other destinations through Michiru. It keeps the embedded Tailscale endpoint
 (reusing Makina's Sachi Tailscale identity because SFA runs only one profile at
-a time). Its `hk-direct` and `hk-us` outbounds use dual-stack IPv4/IPv6 TCP/10087 `urltest`
-groups (`103.117.101.12` and `2403:18c0:4:3cb:be24:11ff:fe2e:3260`) that prefer
-IPv4 and use IPv6 only when IPv4 fails its test, because mobile IPv6 paths to
-Michiru can stall TCP connections. Port 10087 (Michiru's `public-reality-legacy`
-listener) avoids hotel Wi-Fi that intercepts and rewrites TLS on TCP/443, which
-breaks REALITY authentication. That listener uses padded `h2mux` multiplexing
-instead of XTLS Vision, so apps share a few long-lived TLS sessions rather than
-opening many parallel ones that hotel filters flag and block; encrypted
-config still supplies credentials and TLS parameters. DNS remains `ipv4_only`
+a time). Hotel networks can block Michiru's IP after a single REALITY handshake,
+so the profile has no REALITY fallback. DNS remains `ipv4_only`
 with tailnet-only IPv6 TUN routing because Sachi's US exit is IPv4-only.
 
 `michiru-always-proxy-tailscale` removes the China-direct routing and DNS
@@ -93,8 +82,6 @@ embedded Tailscale endpoint remain available, sharing the same Sachi identity.
 It uses the same enrollment key as `michiru-cn-direct-tailscale` (or
 `sachi-tailscale`) unless a profile-specific key is supplied.
 
-`michiru-cn-direct-hysteria2-tailscale` and
-`michiru-always-proxy-hysteria2-tailscale` route the same way but reach Michiru
-only over obfuscated Hysteria2 (UDP 49300, IPv4). Hotel networks can block
-Michiru's IP after a single REALITY handshake, so these profiles have no REALITY
-fallback. Where UDP is blocked, select the matching REALITY profile by hand.
+Where UDP is blocked, none of the Hysteria2 profiles connect; use a
+`<server>-<target>-tailscale` profile there. Sachi's needs UDP 49300 forwarded to
+it by the home router.
