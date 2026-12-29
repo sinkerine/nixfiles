@@ -24,6 +24,7 @@ from pathlib import Path
 UNIT_PREFIX = "e2e-watchdog-"
 STATE_FILE = "watchdog.json"
 MAX_PASEO_ERRORS = 6
+DONE_STAGES = frozenset({"integrated", "closed"})
 WAKE_PROMPT = (
     "Watchdog: you are not running while unfinished features remain. "
     "Check status.md and overview.py, respect any user pause, and resume."
@@ -237,6 +238,46 @@ def cmd_stop(args: argparse.Namespace, runner=subprocess.run, now=now_ts) -> int
     return 0
 
 
+def find_descendants(root_id: str, agents: list[dict]) -> list[dict]:
+    """Return all live (non-archived, non-closed) descendants of root_id via parent links
+    and any live sibling agents inside a descendant's feature workspace."""
+    live = [a for a in agents if not a.get("archivedAt") and a.get("status") != "closed"]
+    by_parent: dict[str, list[dict]] = {}
+    for a in live:
+        parent = (a.get("labels") or {}).get("paseo.parent-agent-id")
+        if parent:
+            by_parent.setdefault(parent, []).append(a)
+
+    seen: set[str] = {root_id}
+    descendants: list[dict] = []
+    queue = [root_id]
+    while queue:
+        cur = queue.pop(0)
+        for child in by_parent.get(cur, ()):
+            cid = child.get("id")
+            if cid and cid not in seen:
+                seen.add(cid)
+                descendants.append(child)
+                queue.append(cid)
+
+    # Also include live agents sharing a descendant's feature workspace (excluding root's own workspace).
+    root = next((a for a in agents if a.get("id") == root_id), None)
+    root_ws = root.get("workspaceId") if root else None
+    desc_workspaces = {
+        a.get("workspaceId")
+        for a in descendants
+        if a.get("workspaceId") and a.get("workspaceId") != root_ws
+    }
+    if desc_workspaces:
+        for a in live:
+            aid = a.get("id")
+            if aid and aid not in seen and a.get("workspaceId") in desc_workspaces:
+                seen.add(aid)
+                descendants.append(a)
+
+    return descendants
+
+
 def evaluate_tick(
     agent_id: str,
     run_dir: Path,
@@ -255,8 +296,8 @@ def evaluate_tick(
         return "stop", "run_dir_missing"
     if state.get("finished"):
         return "stop", "finished"
-    if feature_states and all(f.get("stage") == "integrated" for f in feature_states):
-        return "stop", "all_integrated"
+    if feature_states and all(f.get("stage") in DONE_STAGES for f in feature_states):
+        return "stop", "all_done"
 
     last_progress = max(float(state.get("last_progress_at", 0.0)), latest_mtime)
     max_age_s = int(state.get("max_age_s", 48 * 3600))
@@ -292,27 +333,21 @@ def evaluate_tick(
     if orch.get("status") == "running":
         return "noop", "orchestrator_running"
 
-    unfinished = [f for f in feature_states if f.get("stage") != "integrated"]
+    unfinished = [f for f in feature_states if f.get("stage") not in DONE_STAGES]
     has_ready = any(f.get("stage") == "ready" for f in unfinished)
     all_waiting_on_user = bool(unfinished) and all(
         isinstance(f.get("decision"), str) and f["decision"].startswith("user:")
         for f in unfinished
     )
 
-    child_leads = [
-        a
-        for a in agents
-        if not a.get("archivedAt")
-        and a.get("status") != "closed"
-        and (a.get("labels") or {}).get("paseo.parent-agent-id") == agent_id
-    ]
-    any_lead_running = any(a.get("status") == "running" for a in child_leads)
+    descendants = find_descendants(agent_id, agents)
+    any_descendant_running = any(a.get("status") == "running" for a in descendants)
 
     if all_waiting_on_user and not has_ready:
         return "noop", "waiting_on_user"
 
-    if orch.get("status") == "idle" and any_lead_running and not has_ready:
-        return "noop", "leads_running"
+    if orch.get("status") == "idle" and any_descendant_running and not has_ready:
+        return "noop", "descendants_running"
 
     min_poke_s = int(state.get("min_poke_interval_s", 15 * 60))
     last_poke = float(state.get("last_poke_at", 0.0))

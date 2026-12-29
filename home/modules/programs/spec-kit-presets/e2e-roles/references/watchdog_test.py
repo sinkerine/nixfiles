@@ -32,14 +32,14 @@ class WatchdogTests(unittest.TestCase):
         )
         self.assertEqual((action, reason), ("stop", "run_dir_missing"))
 
-    def test_stops_when_all_features_integrated(self):
+    def test_stops_when_all_features_integrated_or_closed(self):
         with tempfile.TemporaryDirectory() as td:
-            rd = make_run_dir(Path(td), {"F01": {"stage": "integrated"}, "F02": {"stage": "integrated"}})
+            rd = make_run_dir(Path(td), {"F01": {"stage": "integrated"}, "F02": {"stage": "closed"}})
             states, mtime = watchdog.read_feature_states(rd)
             action, reason = watchdog.evaluate_tick(
                 "orch-1", rd, {}, states, mtime, [{"id": "orch-1", "status": "idle"}], True, 1000.0
             )
-            self.assertEqual((action, reason), ("stop", "all_integrated"))
+            self.assertEqual((action, reason), ("stop", "all_done"))
 
     def test_stops_when_agent_archived_or_missing(self):
         with tempfile.TemporaryDirectory() as td:
@@ -67,7 +67,30 @@ class WatchdogTests(unittest.TestCase):
                 {"id": "lead-1", "status": "running", "archivedAt": None, "labels": {"paseo.parent-agent-id": "orch-1"}},
             ]
             action, reason = watchdog.evaluate_tick("orch-1", rd, {}, states, mtime, agents, True, 1000.0)
-            self.assertEqual((action, reason), ("noop", "leads_running"))
+            self.assertEqual((action, reason), ("noop", "descendants_running"))
+
+    def test_noop_when_orch_and_lead_idle_but_executor_descendant_running(self):
+        with tempfile.TemporaryDirectory() as td:
+            rd = make_run_dir(Path(td), {"F01": {"stage": "execute"}})
+            states, mtime = watchdog.read_feature_states(rd)
+            agents = [
+                {"id": "orch-1", "status": "idle", "archivedAt": None, "workspaceId": "ws-orch", "labels": {}},
+                {"id": "lead-1", "status": "idle", "archivedAt": None, "workspaceId": "ws-f01", "labels": {"paseo.parent-agent-id": "orch-1"}},
+                {"id": "exec-1", "status": "running", "archivedAt": None, "workspaceId": "ws-f01", "labels": {"paseo.parent-agent-id": "lead-1"}},
+            ]
+            action, reason = watchdog.evaluate_tick("orch-1", rd, {}, states, mtime, agents, True, 1000.0)
+            self.assertEqual((action, reason), ("noop", "descendants_running"))
+
+    def test_noop_when_unfinished_waiting_on_user_and_others_closed(self):
+        with tempfile.TemporaryDirectory() as td:
+            rd = make_run_dir(
+                Path(td),
+                {"F01": {"stage": "closed"}, "F02": {"stage": "execute", "decision": "user: pick option"}},
+            )
+            states, mtime = watchdog.read_feature_states(rd)
+            agents = [{"id": "orch-1", "status": "idle", "archivedAt": None, "labels": {}}]
+            action, reason = watchdog.evaluate_tick("orch-1", rd, {}, states, mtime, agents, True, 1000.0)
+            self.assertEqual((action, reason), ("noop", "waiting_on_user"))
 
     def test_pokes_when_idle_and_feature_ready(self):
         with tempfile.TemporaryDirectory() as td:
