@@ -69,6 +69,11 @@ and rules in `.agents/skills/orchestration-audit/SKILL.md`. Nothing here is appl
   run at 21:01 failed in 2 packages; the first green one was at 02:37. Repair time was not separable from other
   work. Path: status.md 03:33 and 05:03 entries, `evidence/F05/attempt-psm17pnv`, `evidence/F12/attempt-z9ecbcm3`,
   `evidence/F12/attempt-r56fxq1l`, `evidence/F12/attempt-4n1v16ku`.
+- Evidence: 2026-12-28, sachi, yeuta 001-raw-photo-editor implementation, before 2.15.0 was installed, so not a
+  regression: F07's join review said OK at 09:54 under preset 2.13.0; the full check, reported at 10:22, failed 11
+  tests, among them four direct writes outside the catalog transaction. F10 (2.14.1) was in join review round 3 when
+  the lead's early check at 23:26 found 14 lint issues and two red boundary tests. Repairs were combined with other
+  work, so no separate cost. Path: `features/F07/status.md` 10:22 entry, `features/F10/status.md` 23:26 entry.
 - Proposal: run cheap repo-wide build and lint before every slice freeze, and run the full unit test
   suite before launching the final reviewer (instead of in parallel with final review) so review never
   runs on a broken tree.
@@ -86,6 +91,11 @@ and rules in `.agents/skills/orchestration-audit/SKILL.md`. Nothing here is appl
   numbers are void, including 46 min of runs at 20:13 to 21:01, and five other features must check their lookups
   when they join. Path: status.md 05:03 and 05:23 entries, `features/F12/known-defects-c3760b5.md` D9,
   `evidence/F12/attempt-2utx0fr5`, `evidence/F12/attempt-f53ogx3h`.
+- Evidence: 2026-12-28, sachi, yeuta 001-raw-photo-editor implementation, preset 2.13.0, before 2.15.0 was
+  installed: F06-R3-0 measured with a test setup that compared the whole search table at every commit. Two runs
+  (19:18 and 19:51, 91 min) gave private times that were withdrawn at 21:01; a 19 min run replaced them. These
+  numbers were for a design decision, not a performance row, so the applied reviewer rule would not cover them.
+  Path: status.md 21:01 entry, `features/F06/execute-r3-0-result.md`, `evidence/F06-r3-0/attempt-2du15em_`.
 - Proposal: in `references/reviewer.md`, for each performance row, compare the benchmark's setup with what the
   product does. Any setup step the product does not perform makes the row unproven unless the design allows it.
 - Expected gain, risk and how to check it worked: about 2 h here, plus the later joins. Risk: a few minutes per
@@ -148,3 +158,40 @@ and rules in `.agents/skills/orchestration-audit/SKILL.md`. Nothing here is appl
   stored data (history, links, restart).
 - Expected gain, risk and how to check it worked: about 80 min here on the integration path. Risk: a few minutes
   per review. Check: no join review finds a resolver or hook of a reviewed candidate without a caller.
+
+## State that depends on the order of events is reviewed case by case, so each round finds another order
+
+- Status: open
+- Scope: preset
+- Evidence: 2026-12-28 to 2026-12-29, sachi, yeuta 001-raw-photo-editor implementation, preset 2.13.0 to 2.14.1.
+  F05's save queue was already integrated. F05-R1 and R2 repaired single orders of edit, conflict, Keep and Discard;
+  reviews rejected three of these repairs, and one repair added a new silent overwrite. A test that generates event
+  orders then reproduced all eight known findings on the old code (184 and 52 of 556 orders failed), and the queue
+  was rebuilt against it: 10:05 to 13:48 (223 min, about 19 of them quota). F10's join had the same pattern with
+  held edits, reverts and restarts: four review rounds blocked, first at 22:03, and the fifth passed at 03:40 (337
+  min, 123 of them quota), on the integration path. Path: `features/F05/status.md` 10:05 to 13:47 entries,
+  `features/F05/r2-design.md`, `features/F10/reviewer-join-1-S.md` to `reviewer-join-5.md`.
+- Proposal: none yet for the preset text. Direction: when a feature queues, retries, merges or undoes writes, its
+  design lists the events and the rules that must always hold, and a seeded test that generates event orders passes
+  before the first freeze. After one review finds a wrong order, extend that test before repairing the single case.
+- Expected gain, risk and how to check it worked: part of about 200 min each in F05 and F10. Risk: up to an hour to
+  write the test, and a weak model of the events gives false confidence. Check: no second review round of such a
+  feature reports a new order of known events.
+
+## Code that can destroy user data gets its complete review only after the feature passed its normal reviews
+
+- Status: open
+- Scope: preset
+- Evidence: 2026-12-28, sachi, yeuta 001-raw-photo-editor implementation, preset 2.13.0: F07's join review said OK
+  with 0 Criticals at 09:54 and listed unread parts, among them deletion code. The orchestrator then ordered one
+  review of every place that unlinks, renames or overwrites a file. At 10:03 it found five blocking defects; one
+  could delete the last copy of a folder's photos. Repair and difference review took until 12:47 (164 min, about 16
+  of them quota). The full check also failed at 10:22, so part of this time was needed anyway. None of it was
+  integrated. Path: status.md 09:56 and 10:04 entries, `features/F07/reviewer-join.md` "Not read",
+  `features/F07/reviewer-deletion-brief.md`, `features/F07/reviewer-deletion.md`.
+- Proposal: none yet for the preset text. Direction: if a feature can delete, move or overwrite user data, its first
+  review of that code lists every such place with the proof that it is safe, including rollback, cancel and recovery.
+  A review that leaves one of these places unread is INCOMPLETE.
+- Expected gain, risk and how to check it worked: up to about 150 min here, and no data loss if nobody asks for the
+  extra review. Risk: one more focused review for these features. Check: no destructive place is first read after
+  the feature became a candidate.
