@@ -1,8 +1,9 @@
 # Proxy flake
 
 Asako's proxy and Makina's profile exporter, usable without evaluating or
-rebuilding a whole system. It reads files from the rest of the repository and
-pins nixpkgs through the root `flake.lock`, so it has no lock file of its own.
+rebuilding a whole system. It reads files from the rest of the repository but has
+its own `flake.lock`. When the root nixpkgs changes, set the same revision here
+(command in `flake.nix`) so Asako does not need a second nixpkgs.
 
 | Package | Contents |
 | --- | --- |

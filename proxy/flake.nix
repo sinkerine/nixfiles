@@ -1,13 +1,13 @@
 {
   description = "Asako's proxy and Makina's profile exporter, usable without evaluating a whole system";
 
-  # nixpkgs comes from the root flake.lock, so both always share store paths
-  # and there is no second lock file to update.
-  outputs = _:
+  # Keep the lock on the root flake's nixpkgs so both share store paths:
+  #   nix flake update --flake /nixfiles/proxy --override-input nixpkgs github:nixos/nixpkgs/<rev>
+  inputs.nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
+
+  outputs = { nixpkgs, ... }:
     let
       system = "x86_64-linux";
-      lock = builtins.fromJSON (builtins.readFile ../flake.lock);
-      nixpkgs = builtins.fetchTree lock.nodes.${lock.nodes.root.inputs.nixpkgs}.locked;
       pkgs = import nixpkgs { inherit system; };
       asako = pkgs.callPackage ./asako.nix { };
       makina = pkgs.callPackage ./makina.nix { };
