@@ -161,7 +161,7 @@ class AndroidProfileTests(unittest.TestCase):
                                 "control_url": "https://headscale.mado.moe", "detour": tailnet_detour, "accept_routes": True,
                                 "exit_node": "sachi", "exit_node_allow_lan_access": True,
                                 **({} if spoofed else
-                                   {"domain_resolver": "lan-dns"} if server_name == "sachi" else {}),
+                                   {"domain_resolver": "local-dns"} if server_name == "sachi" else {}),
                             }])
                         self.assertEqual(config["route"]["rules"][1:4], [
                                 {"action": "sniff"},
@@ -175,10 +175,13 @@ class AndroidProfileTests(unittest.TestCase):
                                 self.assertIn({"type": "hosts", "tag": "control-dns", "predefined": {
                                     "headscale.mado.moe": [android_profiles.SERVERS["sachi"]["lan_host"]],
                                 }}, config["dns"]["servers"])
-                            self.assertFalse(any(item["tag"] == "lan-dns" for item in config["dns"]["servers"]))
-                        elif server_name == "sachi":
-                            self.assertIn({"type": "local", "tag": "lan-dns"}, config["dns"]["servers"])
-                            self.assertEqual(config["dns"]["rules"], [{"domain": ["headscale.mado.moe"], "server": "lan-dns"}])
+                            self.assertFalse(any(item["tag"] == "local-dns" for item in config["dns"]["servers"]))
+                        else:
+                            self.assertIn({"type": "local", "tag": "local-dns"}, config["dns"]["servers"])
+                            expected_dns_rules = [{"rule_set": ["geosite-cn"], "server": "local-dns"}]
+                            if server_name == "sachi":
+                                expected_dns_rules.insert(0, {"domain": ["headscale.mado.moe"], "server": "local-dns"})
+                            self.assertEqual(config["dns"]["rules"], expected_dns_rules)
                         self.assertTrue(config["dns"]["reverse_mapping"])
                         direct = next(item for item in config["outbounds"] if item["tag"] == "direct")
                         self.assertEqual(direct["connect_timeout"], "5s")

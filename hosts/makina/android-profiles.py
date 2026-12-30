@@ -129,13 +129,19 @@ def profile(uuid, server_name, mode, tailnet=False, tailnet_auth_key=None, hyste
         ]
     else:
         proxy_outbounds = [outbound]
+    dns_servers = [
+        {"type": "udp", "tag": "bootstrap", "server": "9.9.9.9", "detour": "direct"},
+        {"type": "https", "tag": "remote-dns", "server": "1.1.1.1", "path": "/dns-query", "detour": "proxy"},
+    ]
+    dns_rules = []
+    if not spoofed:
+        dns_servers.insert(0, {"type": "local", "tag": "local-dns"})
+        dns_rules.append({"rule_set": ["geosite-cn"], "server": "local-dns"})
     result = {
         "log": {"level": "warn"},
         "dns": {
-            "servers": [
-                {"type": "udp", "tag": "bootstrap", "server": "9.9.9.9", "detour": "direct"},
-                {"type": "https", "tag": "remote-dns", "server": "1.1.1.1", "path": "/dns-query", "detour": "proxy"},
-            ],
+            "servers": dns_servers,
+            **({"rules": dns_rules} if dns_rules else {}),
             "final": "remote-dns",
         },
         # Keep TUN addresses inside the VPN route. SFA protects outbound sockets;
@@ -178,8 +184,7 @@ def profile(uuid, server_name, mode, tailnet=False, tailnet_auth_key=None, hyste
             # Sachi's LAN DNS returns its private address. Resolving through
             # the proxy returns the public address and reaches the router's
             # TLS service instead of Headscale on this LAN.
-            result["dns"]["servers"].insert(0, {"type": "local", "tag": "lan-dns"})
-            result["dns"]["rules"] = [{"domain": ["headscale.mado.moe"], "server": "lan-dns"}]
+            result["dns"]["rules"].insert(0, {"domain": ["headscale.mado.moe"], "server": "local-dns"})
         endpoint = {
             "type": "tailscale",
             "tag": "tailscale",
@@ -197,7 +202,7 @@ def profile(uuid, server_name, mode, tailnet=False, tailnet_auth_key=None, hyste
         # Headscale uses control_resolver while DERP hostnames use the default
         # dual-stack resolver.
         if not spoofed and server_name == "sachi":
-            endpoint["domain_resolver"] = "lan-dns"
+            endpoint["domain_resolver"] = "local-dns"
         if tailnet_auth_key:
             endpoint["auth_key"] = tailnet_auth_key
         result["endpoints"] = [endpoint]
